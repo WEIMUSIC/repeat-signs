@@ -518,6 +518,44 @@ body.duel #revBtn,body.duel #qNext,body.duel #allSel{display:none!important}
 body.duel .allt{pointer-events:none}
 body.duel .revealbar::after{content:'⏳ 大家答完就會自動公布答案';font-weight:900;color:#6636a3}
 body.duel .fbrow::after{content:'⏳ 馬上進到下一步…';font-weight:900;color:#6636a3}
+
+#qzmgr{position:fixed;inset:0;overflow:auto;background:var(--bg);padding:14px 20px;font-size:20px;z-index:50}
+.qzlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:14px}
+.qzc{background:#fff;border-radius:18px;padding:14px 16px;border:4px solid #2e7de0;display:flex;flex-direction:column;gap:6px}
+.qzc.closed{border-color:#ccc;background:#f8f6f1}
+.qzct{display:flex;align-items:center;gap:10px}.qzct b{font-size:1.3em;flex:1}
+.qzst{font-weight:900;font-size:.85em;color:#888}.qzst.on{color:#2e9e5b}
+.qzmeta{color:var(--muted);font-size:.9em}.qzbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.qzin{font:inherit;font-size:1.1em;width:100%;padding:.3em .5em;border:3px solid var(--line);border-radius:12px}
+.qzsum{display:flex;gap:18px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 16px;margin-bottom:10px;align-items:center}.qzsum b{font-size:1.3em;color:#2e7de0}
+.qzqrate{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 16px;margin-bottom:10px;align-items:center;font-size:.8em}
+.qzqrate>b{margin-right:8px}.qzqrate span{background:#eef6ee;border-radius:10px;padding:4px 8px;text-align:center}.qzqrate span.low{background:#fde8e8;color:#c0392b}
+.qztab{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+.qztab th{background:#3d3556;color:#fff;padding:8px;font-size:.85em}.qztab td{padding:6px 10px;border-top:1px solid #f0ebe0;text-align:center}
+.qztab td.sc{font-weight:900;font-size:1.2em;color:#2e7de0}.qztab td.sc.low{color:#d64545}.qztab .allow{color:#2e9e5b;font-weight:900}
+#qzs{max-width:1100px;margin:0 auto;padding:12px 16px 40px;font-size:clamp(17px,2.4vw,26px)}
+.qzhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#3d3556;color:#fff;border-radius:14px;padding:8px 16px;margin-bottom:10px}.qzhead b{font-size:1.2em}
+.qzlogin{background:#fff;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px;align-items:center;max-width:520px;margin:30px auto}
+.qzlogin label{display:flex;align-items:center;gap:12px;font-weight:900;font-size:1.2em}
+.qzlogin input{font:inherit;font-size:1.2em;width:8em;padding:.25em .4em;border:3px solid #2e7de0;border-radius:12px;text-align:center}
+.qzbar{display:flex;justify-content:space-between;gap:10px;font-weight:900;margin-bottom:6px}.qzprog b{font-size:1.3em;color:#2e7de0}
+.qzdots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.qzdot{width:2.1em;height:2.1em;border-radius:50%;border:3px solid #cfc6b4;background:#fff;font:inherit;font-size:.8em;font-weight:900;cursor:pointer}
+.qzdot.done{background:#2e7de0;color:#fff;border-color:#2e7de0}.qzdot.cur{outline:4px solid #e4572e;outline-offset:1px}
+.qzdot.g{background:#2e9e5b;border-color:#2e9e5b}.qzdot.b{background:#d64545;border-color:#d64545}
+.qzq,.qzrv{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.qzt{font-weight:900;color:#6f6a7c;font-size:.85em}
+.qzq .prompt,.qzrv .prompt{font-size:1.15em}
+.qzq svg.score,.qzrv svg.score{width:100%;max-height:40vh}
+.qzq .opt{font-size:1.1em;min-height:3em}.qzq .opt svg.score{max-height:20vh}
+.opt.pick{border-color:#2e7de0;background:#e8f1ff;box-shadow:0 0 0 3px #2e7de0}
+.qzexp{margin-top:10px;padding:10px 14px;border-radius:12px;background:#f6f1e6;font-size:.85em}.qzexp.g{background:#e3f5e8}.qzexp.b{background:#fde8e8}
+.qznav{display:flex;gap:12px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.qzdone{background:#fff;border-radius:20px;padding:24px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.qzscore{font-size:4.5em;font-weight:900;line-height:1;color:#2e9e5b}.qzscore.b{color:#d64545}.qzscore small{font-size:.35em}
+.qzrvh{margin:22px 0 10px}.qzrv{margin-bottom:12px;border-left:10px solid #2e9e5b}.qzrv.b{border-left-color:#d64545}
+.qzrv .opt{cursor:default}.qzrv .mine{background:#3d3556;color:#fff;border-radius:8px;padding:0 .4em;font-size:.75em}
+@media (max-width:760px){.qzlist{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2266,7 +2304,7 @@ async function showWatch(W){
   if(!FB_CFG){box.innerHTML='<div class="rmsg">⚠️ 還沒有設定 Firebase，沒辦法觀看。</div>';return;}
   const surl=pageURL({duel:W,cn:CN});
   box.innerHTML=`<div class="whead"><b>👀 ${esc(CN)}・學生對戰</b><span class="wcode">班級碼 <b>${W}</b></span><span style="flex:1"></span>
-      <button class="btn" id="wQr">📱 收起 QR Code</button><button class="btn" id="wCsv">📥 下載成績</button><button class="btn" id="wClr">🧹 清除已結束的遊戲間</button><button class="btn" id="wCls">🏫 換班級</button><button class="btn" id="wBack">◀ 回大富翁</button></div>
+      <button class="btn" id="wQz" style="background:#2e7de0;color:#fff">📝 學習單測驗</button><button class="btn" id="wQr">📱 收起 QR Code</button><button class="btn" id="wCsv">📥 下載成績</button><button class="btn" id="wClr">🧹 清除已結束的遊戲間</button><button class="btn" id="wCls">🏫 換班級</button><button class="btn" id="wBack">◀ 回大富翁</button></div>
     <div class="wintro" id="wIntro"><div>${qrSvg(surl,210)}</div><div><h2>請學生用平板掃描 QR Code</h2>
       <ol><li>每組<b>一個人按「我來開遊戲間」</b>，他的平板會當棋盤。</li><li>其他人按「加入同學的遊戲間」，輸入棋盤上的<b>遊戲間碼</b>。</li><li>開始後，每一組的狀況會出現在下面。</li></ol>
       <div class="curl"><input readonly value="${surl}"></div></div></div>
@@ -2282,6 +2320,7 @@ async function showWatch(W){
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`學生對戰成績_${CN||W}.csv`;a.click();};
   let dba,games={};
   try{dba=await fbAdapter(FB_CFG);}catch(e){box.querySelector('#wGrid').innerHTML='<div class="rmsg">⚠️ 連不上 Firebase</div>';return;}
+  box.querySelector('#wQz').onclick=()=>showQuizMgr(W,CN,dba);
   box.querySelector('#wClr').onclick=()=>{Object.entries(games).forEach(([c,g])=>{if(g&&(g.over||Date.now()-g.t>120000))dba.remove('rooms/'+W+'/games/'+c);});};
   const draw=()=>{
     const all=Object.entries(games||{}).filter(([,g])=>g&&g.players);
@@ -2314,6 +2353,208 @@ function renderDuelJoin(st,box){
     chooseRole(k);});
 }
 
+
+/* ================= 學習單測驗模式 ================= */
+function seedRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function strSeed(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+const QZ_FB={end:'交卷後看答案',instant:'每題馬上知道對錯',score:'只給分數'};
+const QZ_RT={once:'只能考一次',best:'可重考・取最高分',last:'可重考・取最後一次'};
+function qzScoreOf(r,cfg){if(!r)return null;const a=cfg.retake==='best'?(r.best||r.last):(r.last||r.best);return a||null;}
+// 用同一個種子產生題目：全班題目一樣
+function qzMakeQuestions(cfg){
+  const oldR=Math.random,oldS=S;
+  Math.random=seedRng(cfg.seed);
+  S={theme:cfg.theme||'repeat',level:cfg.level,musSel:cfg.musSel||null,teams:[]};
+  const out=[],seen=new Set();
+  try{for(let tries=0;out.length<cfg.n&&tries<cfg.n*12;tries++){const q=makeQ(cfg.level);const key=q.svg?('S|'+q.svg):(q.prompt+'|'+q.options.map(o=>o.html).sort().join('|'));if(seen.has(key))continue;seen.add(key);out.push(q);}}
+  finally{Math.random=oldR;S=oldS;}
+  out.forEach((q,i)=>q.no=i);
+  return out;
+}
+// 每位學生題目順序、選項順序不同
+function qzForStudent(qs0,cfg,seat){
+  const r=seedRng(strSeed(cfg.seed+':'+seat));
+  const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  return sh(qs0).map(q=>Object.assign({},q,{options:sh(q.options)}));
+}
+async function qzDb(){FB_CFG=FB_CFG||await getCfg();if(!FB_CFG)throw new Error('nocfg');return fbAdapter(FB_CFG);}
+const qzOnce=(dba,path)=>new Promise(res=>{let off=null,done=false;off=dba.onValue(path,v=>{if(done)return;done=true;res(v);try{typeof off==='function'&&setTimeout(off,0);}catch(e){}});setTimeout(()=>{if(!done){done=true;res(null);}},10000);});
+
+/* ---------- 老師：測驗管理 ---------- */
+async function showQuizMgr(W,CN,dba){
+  let box=$('#qzmgr');if(box)box.remove();
+  box=document.createElement('div');box.id='qzmgr';document.body.appendChild(box);
+  let quizzes={},view=null;
+  const close=()=>{box.remove();};
+  const fmtT=t=>{if(!t)return'';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;};
+  const qurl=id=>pageURL({quiz:W,q:id,cn:CN});
+  const drawList=()=>{
+    const list=Object.entries(quizzes||{}).filter(([,q])=>q&&q.cfg).sort((a,b)=>b[1].cfg.t-a[1].cfg.t);
+    box.innerHTML=`<div class="whead"><b>📝 ${esc(CN)}・學習單測驗</b><span style="flex:1"></span><button class="btn good" id="qzNew">＋ 新增測驗</button><button class="btn" id="qzBack">◀ 回學生對戰</button></div>
+      <div class="qzlist">${list.map(([id,q])=>{const c=q.cfg,n=Object.keys(q.res||{}).length;return `<div class="qzc${c.open?'':' closed'}">
+        <div class="qzct"><b>${esc(c.name)}</b><span class="qzst ${c.open?'on':''}">${c.open?'🟢 開放作答中':'⚪ 已關閉'}</span></div>
+        <div class="qzmeta">${c.n} 題・${lvLabel(c.level)}・${QZ_FB[c.fb]}・${QZ_RT[c.retake]}</div>
+        <div class="qzmeta">已交卷 <b>${n}</b> 人・建立於 ${fmtT(c.t)}</div>
+        <div class="qzbtns"><button class="btn primary" data-res="${id}">📊 看成績</button><button class="btn" data-qr="${id}">📱 QR Code／連結</button><button class="btn" data-tog="${id}">${c.open?'⏸ 關閉作答':'▶ 開放作答'}</button><button class="mini" data-del="${id}">🗑</button></div></div>`;}).join('')||'<div class="rmsg">還沒有測驗，按右上角「＋ 新增測驗」。</div>'}</div>`;
+    box.querySelector('#qzBack').onclick=close;
+    box.querySelector('#qzNew').onclick=newQuiz;
+    box.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{view=b.dataset.res;drawRes();});
+    box.querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>showQr(b.dataset.qr));
+    box.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{const id=b.dataset.tog;dba.set('rooms/'+W+'/quizzes/'+id+'/cfg/open',!quizzes[id].cfg.open);});
+    box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const id=b.dataset.del;const v=await modal({manual:true,title:`刪除「${esc(quizzes[id].cfg.name)}」？`,html:'這份測驗和所有學生的成績都會刪除，無法復原。<br>建議先「看成績 → 下載成績」。',buttons:[{label:'取消',v:0},{label:'刪除',v:1,cls:'primary'}]});if(v)dba.remove('rooms/'+W+'/quizzes/'+id);});
+  };
+  const showQr=id=>{const u=qurl(id),c=quizzes[id].cfg;modal({manual:true,title:`📱 ${esc(c.name)}`,html:`<div style="text-align:center">${qrSvg(u,300)}<p>學生掃描 QR Code，或把下面的連結貼到 Google Classroom</p><div class="curl"><input readonly value="${u}" onclick="this.select()"></div>${c.open?'':'<p style="color:#d64545;font-weight:900">⚠️ 這份測驗目前是關閉的，學生進不去，記得按「開放作答」。</p>'}</div>`,buttons:[{label:'複製連結',v:2},{label:'關閉',v:1,cls:'primary'}]}).then(v=>{if(v===2){try{navigator.clipboard.writeText(u);toast('已複製連結');}catch(e){}}});};
+  const newQuiz=()=>{
+    let lv=1,n=10,fbm='end',rt='once';
+    const ov=document.createElement('div');ov.className='ov';
+    const draw=()=>{ov.innerHTML=`<div class="md setup duelmd"><h1>📝 新增學習單測驗</h1>
+      <div class="sec">測驗名稱</div><input id="qzN" class="qzin" maxlength="20" placeholder="例如：反覆記號學習單（一）" value="${esc(ov.dataset.nm||'')}">
+      <div class="sec">題目主題</div><div class="seg"><button class="on">‖: 反覆記號</button>${typeof MUS_LOCKED!=='undefined'&&MUS_LOCKED?'<button class="locked" disabled>🔒 音樂家的生平</button>':''}</div>
+      <div class="sec">難易度</div><div class="seg" id="qzL">${[1,2,3].map(v=>`<button data-v="${v}" class="${lv===v?'on':''}">${lvLabel(v)}</button>`).join('')}</div>
+      <div class="sec">題數</div><div class="seg" id="qzNn">${[5,10,15,20,25,30].map(v=>`<button data-v="${v}" class="${n===v?'on':''}">${v} 題</button>`).join('')}</div>
+      <div class="sec">什麼時候知道對錯？</div><div class="seg" id="qzF">${Object.entries(QZ_FB).map(([k,v])=>`<button data-v="${k}" class="${fbm===k?'on':''}">${v}</button>`).join('')}</div>
+      <div class="sec">重考規則</div><div class="seg" id="qzR">${Object.entries(QZ_RT).map(([k,v])=>`<button data-v="${k}" class="${rt===k?'on':''}">${v}</button>`).join('')}</div>
+      <p class="wtip">同一份測驗全班題目相同，但每個人的題目順序和選項順序會打亂，避免互相看答案。</p>
+      <div class="btns"><button class="btn" id="qzC">取消</button><button class="btn good big" id="qzOk">建立測驗 ▶</button></div></div>`;
+      const nm=ov.querySelector('#qzN');nm.oninput=()=>{ov.dataset.nm=nm.value;};
+      ov.querySelectorAll('#qzL button').forEach(b=>b.onclick=()=>{lv=+b.dataset.v;draw();});
+      ov.querySelectorAll('#qzNn button').forEach(b=>b.onclick=()=>{n=+b.dataset.v;draw();});
+      ov.querySelectorAll('#qzF button').forEach(b=>b.onclick=()=>{fbm=b.dataset.v;draw();});
+      ov.querySelectorAll('#qzR button').forEach(b=>b.onclick=()=>{rt=b.dataset.v;draw();});
+      ov.querySelector('#qzC').onclick=()=>ov.remove();
+      ov.querySelector('#qzOk').onclick=async()=>{const name=(ov.dataset.nm||'').trim()||`反覆記號學習單（${lvLabel(lv)}）`;
+        const id=newRoomCode(),cfg={name,level:lv,n,fb:fbm,retake:rt,open:true,seed:Math.floor(Math.random()*2**31),theme:'repeat',t:Date.now()};
+        await dba.set('rooms/'+W+'/quizzes/'+id+'/cfg',cfg);ov.remove();setTimeout(()=>showQr(id),400);};
+    };
+    draw();document.body.appendChild(ov);
+  };
+  const drawRes=()=>{
+    const q=quizzes[view];if(!q){view=null;drawList();return;}
+    const c=q.cfg,R=q.res||{},rows=Object.entries(R).map(([seat,r])=>({seat:+seat,r,g:qzScoreOf(r,c)})).sort((a,b)=>a.seat-b.seat);
+    const gs=rows.filter(x=>x.g).map(x=>x.g.sc),avg=gs.length?Math.round(gs.reduce((a,b)=>a+b,0)/gs.length):0;
+    const qn=c.n,cr=Array(qn).fill(0),ct=Array(qn).fill(0);
+    rows.forEach(x=>{if(x.g&&x.g.okl)String(x.g.okl).split('').forEach((v,i)=>{if(i<qn){ct[i]++;if(v==='1')cr[i]++;}});});
+    box.innerHTML=`<div class="whead"><b>📊 ${esc(c.name)}</b><span class="wcode">${esc(CN)}</span><span style="flex:1"></span>
+        <button class="btn" id="pvB">👀 看題目和答案</button><button class="btn" id="qrB">📱 QR Code</button><button class="btn" id="csvB">📥 下載成績</button><button class="btn" id="bkB">◀ 回測驗列表</button></div>
+      <div class="qzsum"><span>已交卷 <b>${rows.length}</b> 人</span><span>平均 <b>${avg}</b> 分</span><span>${qn} 題・${lvLabel(c.level)}・${QZ_FB[c.fb]}・${QZ_RT[c.retake]}</span><span class="qzst ${c.open?'on':''}">${c.open?'🟢 開放作答中':'⚪ 已關閉'}</span></div>
+      <div class="qzqrate"><b>各題答對率</b>${cr.map((v,i)=>{const p=ct[i]?Math.round(v/ct[i]*100):0;return `<span class="${ct[i]&&p<50?'low':''}" title="第${i+1}題">第${i+1}題<br><b>${ct[i]?p+'%':'—'}</b></span>`;}).join('')}</div>
+      <table class="qztab"><tr><th>座號</th><th>姓名</th><th>成績</th><th>答對</th><th>次數</th><th>交卷時間</th><th></th></tr>
+      ${rows.map(x=>`<tr><td>${x.seat}</td><td>${esc(x.r.name||'')}</td><td class="sc ${x.g&&x.g.sc<60?'low':''}">${x.g?x.g.sc:'—'}</td><td>${x.g?`${x.g.c}/${x.g.n}`:''}</td><td>${x.r.tries||0}${c.retake==='once'&&x.r.allow?' <small class="allow">可重考</small>':''}</td><td>${fmtT(x.g&&x.g.t)}</td>
+        <td>${c.retake==='once'?(x.r.allow?`<button class="mini" data-noallow="${x.seat}">取消重考</button>`:`<button class="mini" data-allow="${x.seat}">開放重考</button>`):''}<button class="mini" data-rm="${x.seat}">刪除</button></td></tr>`).join('')||'<tr><td colspan="7" class="rmsg">還沒有人交卷</td></tr>'}</table>
+      <p class="wtip">成績＝答對題數 ÷ 總題數 × 100。「只能考一次」時，可以按「開放重考」讓個別學生再考一次（以重考成績為準）。</p>`;
+    box.querySelector('#bkB').onclick=()=>{view=null;drawList();};
+    box.querySelector('#qrB').onclick=()=>showQr(view);
+    box.querySelector('#pvB').onclick=()=>{const Q=qzMakeQuestions(c),L='ABCD';const ov=document.createElement('div');ov.className='ov';
+      ov.innerHTML=`<div class="md setup duelmd" style="max-height:94vh;overflow:auto"><h1>👀 ${esc(c.name)}・題目和答案</h1><p class="wtip">這是題目的原始順序（和「各題答對率」的題號一致）；學生畫面上的題目和選項順序會打亂。</p>
+        ${Q.map((q,k)=>{const p=ct[k]?Math.round(cr[k]/ct[k]*100)+'%':'—';return `<div class="qzrv"><div class="qzt">第 ${k+1} 題・${q.title}・答對率 ${p}</div><div class="prompt">${q.prompt}</div>${q.svg?`<div class="svgwrap">${q.svg}</div>`:''}<div class="opts${q.one?' one':''}">${q.options.map((o,j)=>`<div class="opt${o.ok?' ok':''}"><span class="lt">${L[j]}</span><span style="flex:1">${o.html}</span></div>`).join('')}</div><div class="qzexp">${q.explain||''}</div></div>`;}).join('')}
+        <div class="btns"><button class="btn primary" id="pvX">關閉</button></div></div>`;
+      document.body.appendChild(ov);ov.querySelector('#pvX').onclick=()=>ov.remove();};
+    box.querySelectorAll('[data-allow]').forEach(b=>b.onclick=()=>dba.set(`rooms/${W}/quizzes/${view}/res/${b.dataset.allow}/allow`,true));
+    box.querySelectorAll('[data-noallow]').forEach(b=>b.onclick=()=>dba.set(`rooms/${W}/quizzes/${view}/res/${b.dataset.noallow}/allow`,false));
+    box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const v=await modal({manual:true,title:`刪除 ${b.dataset.rm} 號的成績？`,html:'刪除後這位學生可以重新作答。',buttons:[{label:'取消',v:0},{label:'刪除',v:1,cls:'primary'}]});if(v)dba.remove(`rooms/${W}/quizzes/${view}/res/${b.dataset.rm}`);});
+    box.querySelector('#csvB').onclick=()=>{const head=['班級','測驗','座號','姓名','成績','答對','題數','次數','交卷時間'];for(let i=0;i<qn;i++)head.push('第'+(i+1)+'題');
+      const out=[head];rows.forEach(x=>{const g=x.g||{};const r=[CN,c.name,x.seat,x.r.name||'',g.sc??'',g.c??'',g.n??'',x.r.tries||0,fmtT(g.t)];const ok=String(g.okl||'');for(let i=0;i<qn;i++)r.push(ok[i]==='1'?'O':ok[i]==='0'?'X':'');out.push(r);});
+      const csv='﻿'+out.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${CN}_${c.name}_成績.csv`;a.click();};
+  };
+  box.innerHTML='<div class="rmsg">⏳ 載入中…</div>';
+  dba.onValue('rooms/'+W+'/quizzes',v=>{quizzes=v||{};if(!box.isConnected)return;if(view)drawRes();else drawList();});
+}
+
+/* ---------- 學生：作答頁 ---------- */
+async function showQuizStudent(W,QID){
+  document.querySelectorAll('.ov').forEach(o=>o.remove());$('#app').style.display='none';
+  const box=document.createElement('div');box.id='qzs';document.body.appendChild(box);
+  box.innerHTML='<div class="rmsg">⏳ 載入測驗中…</div>';
+  let dba;try{dba=await qzDb();}catch(e){box.innerHTML='<div class="rmsg">⚠️ 連不上網路，請重新整理再試一次。</div>';return;}
+  const base=`rooms/${W}/quizzes/${QID}`;
+  const cfg=await qzOnce(dba,base+'/cfg');
+  if(!cfg){box.innerHTML='<div class="rmsg">⚠️ 找不到這份測驗，請確認 QR Code 或連結是否正確。</div>';return;}
+  const CN=qs.get('cn')||'';
+  const head=`<div class="qzhead"><b>📝 ${esc(cfg.name)}</b><span>${CN?esc(CN)+'・':''}${cfg.n} 題・${lvLabel(cfg.level)}</span></div>`;
+  if(!cfg.open){box.innerHTML=head+'<div class="rmsg">⏸ 老師還沒開放作答，或已經結束了。</div>';return;}
+  const LS='rm_qz_'+W+'_'+QID;
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(LS)||'null');}catch(e){}
+  // 輸入座號姓名
+  const login=()=>{
+    box.innerHTML=head+`<div class="qzlogin"><h2>請輸入你的座號和名字</h2>
+      <label>座號<input id="qzSeat" type="number" min="1" max="60" inputmode="numeric" value="${saved?saved.seat:''}"></label>
+      <label>姓名<input id="qzName" maxlength="10" value="${saved?esc(saved.name):''}"></label>
+      <div class="dlmsg" id="qzMsg"></div>
+      <button class="btn good big" id="qzGo">開始作答 ▶</button>
+      <p class="wtip">${QZ_FB[cfg.fb]}・${QZ_RT[cfg.retake]}</p></div>`;
+    box.querySelector('#qzGo').onclick=async()=>{
+      const seat=parseInt(box.querySelector('#qzSeat').value,10),name=box.querySelector('#qzName').value.trim();
+      const msg=box.querySelector('#qzMsg');
+      if(!(seat>=1&&seat<=60)){msg.textContent='請輸入正確的座號';return;}if(!name){msg.textContent='請輸入名字';return;}
+      msg.textContent='⏳ 確認中…';
+      const r=await qzOnce(dba,`${base}/res/${seat}`);
+      if(r&&r.name&&r.name!==name){const v=await modal({manual:true,title:`${seat} 號已經有人交過卷`,html:`交卷的名字是「${esc(r.name)}」。<br>如果是你，請輸入一樣的名字；如果座號打錯了，請改正。`,buttons:[{label:'我打錯了',v:0},{label:'就是我',v:1,cls:'primary'}]});if(!v){msg.textContent='';return;}}
+      if(r&&cfg.retake==='once'&&(r.tries||0)>=1&&!r.allow){showDone(r,null,seat);return;}
+      start(seat,name,r);
+    };
+  };
+  const start=(seat,name,prev)=>{
+    const Q=qzForStudent(qzMakeQuestions(cfg),cfg,seat);
+    let st=saved&&saved.seat===seat&&saved.qs===cfg.seed&&saved.ans?saved:{seat,name,qs:cfg.seed,ans:Array(Q.length).fill(-1),cur:0,t0:Date.now()};
+    st.name=name;
+    const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){}};keep();
+    const L='ABCD';
+    const draw=()=>{
+      const i=st.cur,q=Q[i],a=st.ans[i],inst=cfg.fb==='instant',locked=inst&&a>=0;
+      const left=st.ans.filter(x=>x<0).length;
+      box.innerHTML=head+`<div class="qzbar"><span>${esc(seat+' 號 '+name)}</span><span class="qzprog">第 <b>${i+1}</b> / ${Q.length} 題</span><span>還沒答 ${left} 題</span></div>
+        <div class="qzdots">${Q.map((_,k)=>`<button class="qzdot${k===i?' cur':''}${st.ans[k]>=0?' done':''}${inst&&st.ans[k]>=0?(Q[k].options[st.ans[k]].ok?' g':' b'):''}" data-k="${k}">${k+1}</button>`).join('')}</div>
+        <div class="qzq"><div class="qzt">${q.title}</div><div class="prompt">${q.prompt}</div>${q.svg?`<div class="svgwrap">${q.svg}</div>`:''}
+          <div class="opts${q.one?' one':''}">${q.options.map((o,k)=>`<button class="opt${a===k?' pick':''}${locked&&o.ok?' ok':''}${locked&&a===k&&!o.ok?' no':''}" data-i="${k}" ${locked?'disabled':''}><span class="lt">${L[k]}</span><span style="flex:1">${o.html}</span></button>`).join('')}</div>
+          ${locked?`<div class="qzexp ${q.options[a].ok?'g':'b'}"><b>${q.options[a].ok?'✔ 答對了！':'✘ 答錯了'}</b> 正確答案：${L[q.options.findIndex(o=>o.ok)]}<div>${q.explain||''}</div></div>`:''}</div>
+        <div class="qznav"><button class="btn" id="qzPrev" ${i===0?'disabled':''}>◀ 上一題</button>${i<Q.length-1?`<button class="btn primary big" id="qzNext">下一題 ▶</button>`:''}<button class="btn good big" id="qzSub">交卷 ✔</button></div>`;
+      box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{st.ans[i]=+b.dataset.i;keep();tone(660,.06);if(inst){Q[i].options[st.ans[i]].ok?sfx.ok():sfx.no();}draw();});
+      box.querySelectorAll('.qzdot').forEach(b=>b.onclick=()=>{st.cur=+b.dataset.k;keep();draw();});
+      const pv=box.querySelector('#qzPrev');if(pv)pv.onclick=()=>{st.cur--;keep();draw();};
+      const nx=box.querySelector('#qzNext');if(nx)nx.onclick=()=>{st.cur++;keep();draw();};
+      box.querySelector('#qzSub').onclick=submit;
+      window.scrollTo(0,0);
+    };
+    const submit=async()=>{
+      const left=st.ans.filter(x=>x<0).length;
+      const v=await modal({manual:true,title:'確定要交卷嗎？',html:left?`<b style="color:#d64545">還有 ${left} 題沒有作答！</b><br>交卷後就不能再改了。`:'交卷後就不能再改了。',buttons:[{label:'再檢查一下',v:0},{label:'交卷',v:1,cls:'primary'}]});
+      if(!v)return;
+      // 依原始題號記錄對錯
+      const okl=Array(Q.length).fill('0'),pick=Array(Q.length).fill('-');
+      Q.forEach((q,k)=>{const a=st.ans[k];if(a>=0&&q.options[a].ok)okl[q.no]='1';if(a>=0)pick[q.no]='ABCD'[a];});
+      const c=okl.filter(x=>x==='1').length,n=Q.length,sc=Math.round(c/n*100);
+      const att={sc,c,n,t:Date.now(),okl:okl.join(''),dur:Math.round((Date.now()-st.t0)/1000)};
+      const cur=await qzOnce(dba,`${base}/res/${seat}`)||{};
+      const rec={name,tries:(cur.tries||0)+1,last:att,best:(!cur.best||att.sc>=cur.best.sc)?att:cur.best,allow:false};
+      box.innerHTML=head+'<div class="rmsg">⏳ 交卷中…</div>';
+      try{await dba.set(`${base}/res/${seat}`,rec);}catch(e){box.innerHTML=head+'<div class="rmsg">⚠️ 交卷失敗，請檢查網路後再按一次。</div><div class="qznav"><button class="btn good big" id="qzRe">再交一次</button></div>';box.querySelector('#qzRe').onclick=submit;return;}
+      try{localStorage.removeItem(LS);}catch(e){}saved=null;
+      sfx.coin&&sfx.coin();
+      showDone(rec,{Q,ans:st.ans.slice()},seat);
+    };
+    draw();
+  };
+  const showDone=(rec,rev,seat)=>{
+    const g=qzScoreOf(rec,cfg)||rec.last;const L='ABCD';
+    const canRetake=cfg.retake!=='once'||rec.allow;
+    let html=head+`<div class="qzdone"><div class="qzscore ${g.sc>=60?'g':'b'}">${g.sc}<small>分</small></div>
+      <div>答對 <b>${g.c}</b> / ${g.n} 題${cfg.retake!=='once'&&rec.tries>1?`・已作答 ${rec.tries} 次・${cfg.retake==='best'?'成績取最高分':'成績取最後一次'}`:''}</div>
+      ${rev&&cfg.retake!=='once'&&rev?`<div class="wtip">這次得分：${rec.last.sc} 分</div>`:''}
+      ${!rev&&cfg.retake==='once'?'<p class="wtip">你已經交過卷了。如果需要重考，請找老師。</p>':''}
+      ${canRetake?'<button class="btn primary big" id="qzAgain">🔄 再考一次</button>':''}</div>`;
+    if(rev&&cfg.fb==='end'){
+      html+=`<h2 class="qzrvh">📖 對答案</h2>`+rev.Q.map((q,k)=>{const a=rev.ans[k],ci=q.options.findIndex(o=>o.ok),ok=a===ci;return `<div class="qzrv ${ok?'g':'b'}"><div class="qzt">第 ${k+1} 題 ${ok?'✔':'✘'}</div><div class="prompt">${q.prompt}</div>${q.svg?`<div class="svgwrap">${q.svg}</div>`:''}
+        <div class="opts${q.one?' one':''}">${q.options.map((o,j)=>`<div class="opt${o.ok?' ok':''}${j===a&&!o.ok?' no':''}"><span class="lt">${L[j]}</span><span style="flex:1">${o.html}</span>${j===a?'<span class="mine">你的答案</span>':''}</div>`).join('')}</div>
+        ${a<0?'<div class="qzexp b">沒有作答</div>':''}<div class="qzexp">${q.explain||''}</div></div>`;}).join('');
+    }
+    box.innerHTML=html;window.scrollTo(0,0);
+    const ag=box.querySelector('#qzAgain');if(ag)ag.onclick=()=>start(seat,rec.name,rec);
+  };
+  if(saved&&saved.qs===cfg.seed&&saved.seat){const r=await qzOnce(dba,`${base}/res/${saved.seat}`);if(!(r&&cfg.retake==='once'&&(r.tries||0)>=1&&!r.allow)){start(saved.seat,saved.name,r);return;}}
+  login();
+}
+
 let WAKE=null;
 async function keepAwake(){try{if(navigator.wakeLock&&document.visibilityState==='visible'&&!WAKE){WAKE=await navigator.wakeLock.request('screen');WAKE.addEventListener('release',()=>{WAKE=null;});}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;keepAwake();
@@ -2324,7 +2565,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 bindSide();
 $('#rexit').onclick=exitRemote;
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='duelTBtn'){location.href=pageURL({watch:''});}});
-if(qs.get('room')){startTablet();}else if(qs.has('watch')){showWatch((qs.get('watch')||'').toUpperCase());}else if(qs.has('duel')){getCfg().then(c=>{FB_CFG=c;});showDuelLobby();}else{showSetup();getCfg().then(c=>{FB_CFG=c;updateBadge();});}
+if(qs.get('room')){startTablet();}else if(qs.get('quiz')&&qs.get('q')){showQuizStudent(qs.get('quiz').toUpperCase(),qs.get('q').toUpperCase());}else if(qs.has('watch')){showWatch((qs.get('watch')||'').toUpperCase());}else if(qs.has('duel')){getCfg().then(c=>{FB_CFG=c;});showDuelLobby();}else{showSetup();getCfg().then(c=>{FB_CFG=c;updateBadge();});}
 </script>
 </body>
 </html>
