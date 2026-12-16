@@ -865,6 +865,8 @@ function guoQ(level){
   return{title:'🎶 演奏方式題',prompt:`「<b>${x.n}</b>」要怎麼演奏？`,one:true,options,explain:guoExp(x)};
 }
 
+const bgLayer=(k,a)=>`linear-gradient(rgba(255,250,240,${a}),rgba(255,250,240,${a})),url(bg/${k}.jpg) center/cover no-repeat`;
+let LAST_BG='';
 const TH_MAP={guo:'guo',repeat:'repeat','68':'r68',r68:'r68',opera:'opera',mus:'mus',six8:'six8'};
 const topicName=st=>st.topic==='multi'?'混合：'+String(st.themes||'').split(',').map(k=>{const t=TH_MAP[k]||k;return t==='opera'?opWorkName(st.opWork||'general'):t==='mus'?'音樂家・'+mwName(st.musWho):(TOPICS[t]||TOPICS.repeat).name;}).join('＋'):st.topic==='opera'?opWorkName(st.opWork):st.topic==='mus'?'音樂家・'+mwName(st.musWho):(TOPICS[st.topic]||TOPICS.repeat).name;
 const TOPICS={guo:{name:'國樂器',make:lv=>guoQ(lv)},repeat:{name:'反覆記號',make:lv=>makeQ(lv)},r68:{name:'68 拍',make:lv=>r68Q(lv)},six8:{name:'單拍子與複拍子',make:()=>q68()},mix:{name:'反覆記號＋單拍子與複拍子（混合）',make:lv=>Math.random()<.5?makeQ(lv):q68()},opera:{name:'歌劇',make:lv=>opQ(lv)},mus:{name:'音樂家',make:lv=>mwQ(lv)},multi:{name:'混合主題（從大富翁首頁選）',make:lv=>{const ks=String((S&&S.themes)||'repeat').split(',');const t=TH_MAP[pick(ks)]||'repeat';return TOPICS[t].make(lv);}}};
@@ -1332,6 +1334,7 @@ function renderMap(){
   $('#mapWrap').querySelectorAll('.cell.sel').forEach(el=>el.onclick=()=>doPick(curPicker(),el.dataset.id));
 }
 function renderSide(){
+  {const k=S.topic==='multi'?'home':S.topic==='r68'||S.topic==='six8'?'68':S.topic==='mix'?'repeat':S.topic;if(k!==LAST_BG&&$('#mapWrap')){LAST_BG=k;$('#mapWrap').style.background=`${bgLayer(k,.35)},#fffaf0`;}}
   $('#clsName').textContent=`${S.className||''}${S.className?'・':''}${S.mode==='brawl'?'大亂鬥・':''}${topicName(S)}・${LV_NAME[S.level]}`;
   const c=$('#clock');c.innerHTML=`<span data-t="clock">${clockText()}</span><button class="mini" id="bPause">${S.paused?'▶ 繼續':'⏸ 暫停'}</button>`;
   c.classList.toggle('warn',S.end.mode==='time'&&S.end.left<=60);

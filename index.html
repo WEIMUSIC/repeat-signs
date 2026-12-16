@@ -651,6 +651,9 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
 .gamesw button{font:inherit;cursor:pointer;border:4px solid #e6dcc8;background:#fff;border-radius:18px;padding:8px 22px;display:flex;flex-direction:column;align-items:center;min-width:240px}
 .gamesw button b{font-size:1.25em}.gamesw button small{color:var(--muted)}
 .gamesw button.on{border-color:#e4572e;background:#fff3ec;box-shadow:0 4px 0 #e4572e}
+.ov.ovhome{background:#bfe0f5 url(bg/home.jpg) center/cover no-repeat}
+.ov.ovhome .md.setup.cover{background:rgba(255,250,240,.93);box-shadow:0 10px 40px rgba(40,80,120,.25)}
+.ov.ovhome .thc{background:rgba(255,255,255,.92)}
 </style>
 </head>
 <body>
@@ -941,6 +944,9 @@ const ERA_NAME={b:'巴洛克時期',c:'古典時期',r:'浪漫時期'};
 const MUS_LOCKED=true;
 const MLV_NAME={1:'三年級',2:'四年級',3:'五年級',4:'六年級'};
 const curTheme=()=>(S&&S.theme)||'repeat';
+const bgLayer=(k,a)=>`linear-gradient(rgba(255,250,240,${a}),rgba(255,250,240,${a})),url(bg/${k}.jpg) center/cover no-repeat`;
+const bgKey=st=>st&&Array.isArray(st.themes)&&st.themes.length>1?'home':((st&&st.theme)||'repeat');
+let LAST_BG='';
 const THEME_NAME={repeat:'反復記號','68':'6/8 拍',guo:'國樂器',opera:'歌劇',mus:'音樂家'};
 const TH_IC={repeat:'‖:',guo:'🏮','68':'🎵',opera:'🎭',mus:'🎼'};
 const TH_COL={repeat:'#e4572e',guo:'#c0392b','68':'#2e86de',opera:'#b8860b',mus:'#6636a3'};
@@ -1550,6 +1556,7 @@ function renderCenter(){
   if(!S||!$('#turnName'))return;
   const t=cur();
   const bi=avImg(t,S.cur);$('#turnName').innerHTML=(bi?`<img class="beast" src="${bi}" style="background:#fff;border-radius:50%;margin-right:.2em">`:'')+t.name;$('#turnName').style.background=t.color;
+  {const k=bgKey(S);if(k!==LAST_BG&&$('#center')){LAST_BG=k;$('#center').style.background=`${bgLayer(k,.45)},linear-gradient(160deg,#fffaf0,#fdeccc)`;}}
   $('#lvChip').textContent=isMulti(S)?`${S.className?S.className+'・':''}🔀 ${unTs68(thLabel(S))}・${lvLabel(S.level)}`:`${S.className?S.className+'・':''}${curTheme()==='mus'?`🎼 音樂家・${mwName(S.musWho)}・`:curTheme()==='guo'?'🏮 國樂器・':curTheme()==='68'?'🎵 68 拍・':curTheme()==='opera'?`🎭 ${opWorkName(S.opWork)}・`:'‖: 反復記號・'}${lvLabel(S.level)}`;
   $('#log').innerHTML=S.log.map(l=>`<div><i style="background:${l.c}"></i>${l.msg}</div>`).join('');
   $('#rollBtn').disabled=!!S.busy||!!S.over;
@@ -2567,6 +2574,7 @@ function showSetup(prefill=''){
   const STEPS=['難易度','班級與隊伍','勝利條件'];
   const draw=()=>{
     slots=loadSlots();const ns=Object.keys(slots).length,T=multiC()?{ic:'🔀',name:cfg.themes.map(k=>thOf(k).name).join('＋'),col:'#7a4fbf'}:thOf(cfg.theme);const MX=Array.isArray(cfg.mixSel);
+    ov.classList.toggle('ovhome',page==='cover');ov.style.background=page==='wz'?`${bgLayer(multiC()?'home':cfg.theme,.15)},#cfd9e8`:'';
     if(page==='cover'){
       ov.innerHTML=`<div class='md setup cover'><div class='cvhead'><div class='cvbeasts'>${BEAST.slice(0,5).map((b,i)=>`<img src='${b}' style='animation-delay:${i*.25}s'>`).join('')}</div><h1 class='cvt'>🎵 學樂大富翁</h1><div class='gamesw'><button data-g='mono' class='${GAME==='mono'?'on':''}'><b>🎲 學樂大富翁</b><small>擲骰子、答題目、買地蓋房子</small></button><button data-g='battle' class='${GAME==='battle'?'on':''}'><b>🏰 音樂搶地盤</b><small>各組用平板答題、搶格子</small></button></div><p class='lead'>${MX?'🔀 <b>勾選 2 個以上主題</b>，混在同一局裡考':(GAME==='battle'?'<b>先選一個主題</b>，接著設定搶地盤的組數和模式～':'擲骰子、答題目、買地蓋房子！<b>先選一個主題</b>開始吧～')}</p></div>
         <div class='thcards${MX?' mixing':''}'>${THEMES.map(t=>{const sel=MX&&cfg.mixSel.includes(t.k);return `<button class='thc${t.lock?' locked':''}${sel?' sel':''}' data-th='${t.k}' style='--c:${t.col}' ${t.lock?'disabled':''}>${MX&&!t.lock?`<span class='thck'>${sel?'✔':''}</span>`:''}<span class='thi'>${t.ic}</span><b>${t.name}</b><small>${t.lock?`🔒 準備中${t.sub?'<br>'+t.sub:''}`:t.sub}</small>${t.lock?'':`<span class='thgo'>${MX?(sel?'✔ 已選':'點一下加入'):GAME==='battle'?'玩搶地盤 ▶':'開新遊戲 ▶'}</span>`}</button>`;}).join('')}</div>
