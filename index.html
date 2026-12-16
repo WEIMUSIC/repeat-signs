@@ -652,7 +652,27 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
 .gpc{font:inherit;cursor:pointer;border:6px solid var(--c);border-radius:28px;background:rgba(255,255,255,.95);padding:28px 16px 22px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 8px 0 var(--c);transition:transform .15s}
 .gpc:hover{transform:translateY(-4px)}.gpc .gpi{font-size:5em;line-height:1}.gpc b{font-size:2em;color:var(--c)}.gpc small{color:var(--muted);font-size:1.05em;line-height:1.5}
 .gpc .thgo{background:var(--c);color:#fff;border-radius:999px;padding:6px 22px;font-weight:900;font-size:1.1em}
-.gamepick{max-width:min(900px,94vw)!important}
+.gpstage{width:100%;max-width:1200px;text-align:center;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;padding-top:4vh}
+.gptitle{margin:0;font-size:clamp(34px,6vmin,64px);font-weight:900;color:#fff;-webkit-text-stroke:5px #3d3556;paint-order:stroke fill;text-shadow:0 5px 0 #3d3556,0 10px 22px rgba(0,0,0,.3)}
+.gpsub{margin:6px 0 0;font-size:clamp(16px,2.6vmin,24px);font-weight:900;color:#3d3556;text-shadow:0 0 8px #fff,0 0 14px #fff}
+.gpportals{display:flex;justify-content:center;gap:clamp(20px,6vw,110px);margin-top:9vh}
+.gpp{font:inherit;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;position:relative;width:clamp(220px,25vw,320px);padding:0}
+.gpholo{margin-top:3vh;font-size:clamp(90px,15vmin,160px);line-height:1;animation:gpfloat 3.2s ease-in-out infinite;filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 26px var(--c2)) saturate(1.2);opacity:.96;position:relative;z-index:2}
+.gpp[data-g='battle'] .gpholo{animation-delay:-1.6s}
+@keyframes gpfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.gpname{margin-top:0;font-size:clamp(26px,4.6vmin,46px);font-weight:900;color:#fff;-webkit-text-stroke:4px var(--c2);paint-order:stroke fill;text-shadow:0 0 12px var(--c),0 0 26px var(--c);position:relative;z-index:2}
+.gpdesc{margin-top:6px;font-size:clamp(14px,2.1vmin,19px);font-weight:900;color:#2d2640;background:rgba(255,255,255,.75);border-radius:999px;padding:3px 14px;position:relative;z-index:2}
+.gpbase{position:relative;width:110%;flex:none;height:clamp(80px,13vh,140px);margin-top:-1vh;z-index:1}
+.gpglow{position:absolute;left:8%;right:8%;top:25%;bottom:25%;border-radius:50%;background:radial-gradient(ellipse,var(--c) 0,transparent 70%);opacity:.55;animation:beam 2.4s ease-in-out infinite}
+.gpbase .mcirc{position:absolute;left:0;top:50%;width:100%;transform:translateY(-50%) scaleY(.34);filter:drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 12px var(--c2))}
+.gpbeam{position:absolute;left:24%;width:52%;bottom:50%;height:230%;background:linear-gradient(to top,var(--c),transparent);opacity:.32;clip-path:polygon(0 100%,100% 100%,78% 0,22% 0);pointer-events:none;animation:beam 2.4s ease-in-out infinite}
+@keyframes beam{50%{opacity:.18}}
+.mcirc{width:100%;display:block;overflow:visible}.mrot,.mrot2{transform-box:view-box;transform-origin:0 0}.mrot{animation:mspin 24s linear infinite;transform-origin:center}.mrot2{animation:mspin 14s linear infinite reverse;transform-origin:center}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.gpp:hover .gpholo,.gpp:focus-visible .gpholo{filter:drop-shadow(0 0 16px var(--c)) drop-shadow(0 0 40px var(--c2)) brightness(1.1)}
+.gpp:hover .mcirc{filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 26px var(--c2)) brightness(1.3)}
+.gpp:active{transform:scale(.97)}
+.gplinks{margin-top:3vh;display:flex;gap:10px;justify-content:center}
 .gamesw button{font:inherit;cursor:pointer;border:4px solid #e6dcc8;background:#fff;border-radius:18px;padding:8px 22px;display:flex;flex-direction:column;align-items:center;min-width:240px}
 .gamesw button b{font-size:1.25em}.gamesw button small{color:var(--muted)}
 .gamesw button.on{border-color:#e4572e;background:#fff3ec;box-shadow:0 4px 0 #e4572e}
@@ -2581,10 +2601,13 @@ function showSetup(prefill=''){
     slots=loadSlots();const ns=Object.keys(slots).length,T=multiC()?{ic:'🔀',name:cfg.themes.map(k=>thOf(k).name).join('＋'),col:'#7a4fbf'}:thOf(cfg.theme);const MX=Array.isArray(cfg.mixSel);
     ov.classList.toggle('ovhome',page==='cover'||page==='game');ov.style.background=page==='wz'?`${bgLayer(multiC()?'home':cfg.theme,.15)},#cfd9e8`:'';
     if(page==='game'){
-      ov.innerHTML=`<div class='md setup cover gamepick'><div class='cvhead'><div class='cvbeasts'>${BEAST.slice(0,5).map((b,i)=>`<img src='${b}' style='animation-delay:${i*.25}s'>`).join('')}</div><h1 class='cvt'>🎵 音樂遊戲樂園</h1><p class='lead'>今天要玩哪一個遊戲？</p></div>
-        <div class='gpcards'><button class='gpc' data-g='mono' style='--c:#e4572e'><span class='gpi'>🎲</span><b>學樂大富翁</b><small>擲骰子、答題目、買地蓋房子<br>全班分組在大螢幕前一起玩</small><span class='thgo'>選這個 ▶</span></button>
-        <button class='gpc' data-g='battle' style='--c:#3d7bd9'><span class='gpi'>🏰</span><b>音樂搶地盤</b><small>各組用平板答題、搶格子<br>答對就能佔領土地</small><span class='thgo'>選這個 ▶</span></button></div>
-        <div class='cvlinks'><button class='mini' id='tutBtn'>🎬 遊戲說明動畫</button>${HAS_FB?`<button class='mini' id='fbGuideBtn'>📖 平板連線設定教學</button>`:''}</div></div>`;
+      const circ=(c)=>`<svg class='mcirc' viewBox='-110 -110 220 220'><g class='mrot' fill='none' stroke='${c}' stroke-width='2.6'><circle r='104'/><circle r='96' stroke-dasharray='3 5'/><circle r='70'/><circle r='44' stroke-width='1'/><polygon points='${[0,1,2,3,4].map(k=>{const a=-Math.PI/2+k*4*Math.PI/5;return (96*Math.cos(a)).toFixed(1)+','+(96*Math.sin(a)).toFixed(1);}).join(' ')}'/><polygon points='${[0,1,2,3,4,5].map(k=>{const a=k*Math.PI/3;return (70*Math.cos(a)).toFixed(1)+','+(70*Math.sin(a)).toFixed(1);}).join(' ')}' stroke-width='1'/>${Array.from({length:12},(_,k)=>{const a=k*Math.PI/6;return `<text x='${(83*Math.cos(a)).toFixed(1)}' y='${(83*Math.sin(a)+4).toFixed(1)}' fill='${c}' stroke='none' font-size='12' text-anchor='middle'>${'♪♫♩♬'[k%4]}</text>`;}).join('')}</g><g class='mrot2' fill='none' stroke='${c}' stroke-width='1'><circle r='58' stroke-dasharray='8 4 2 4'/><circle r='22'/></g></svg>`;
+      ov.innerHTML=`<div class='gpstage'><h1 class='gptitle'>🎵 音樂遊戲樂園</h1><p class='gpsub'>今天要玩哪一個遊戲？</p>
+        <div class='gpportals'>
+          <button class='gpp' data-g='mono' style='--c:#ffb347;--c2:#ff6a3d'><div class='gpname'>學樂大富翁</div><div class='gpdesc'>擲骰子、答題目、買地蓋房子</div><div class='gpholo'>🎲</div><div class='gpbase'><i class='gpbeam'></i><i class='gpglow'></i>${circ('#ffb040')}</div></button>
+          <button class='gpp' data-g='battle' style='--c:#6fd3ff;--c2:#3d7bd9'><div class='gpname'>音樂搶地盤</div><div class='gpdesc'>各組用平板答題、搶格子</div><div class='gpholo'>🏰</div><div class='gpbase'><i class='gpbeam'></i><i class='gpglow'></i>${circ('#4cc3ff')}</div></button>
+        </div>
+        <div class='gplinks'><button class='mini' id='tutBtn'>🎬 遊戲說明動畫</button>${HAS_FB?`<button class='mini' id='fbGuideBtn'>📖 平板連線設定教學</button>`:''}</div></div>`;
     }else if(page==='cover'){
       ov.innerHTML=`<div class='md setup cover'><div class='cvhead'><div class='cvbeasts'>${BEAST.slice(0,5).map((b,i)=>`<img src='${b}' style='animation-delay:${i*.25}s'>`).join('')}</div><div class='gamesw'><button class='btn' id='toGame'>◀ 換遊戲</button><b class='gname'>${GAME==='battle'?'🏰 音樂搶地盤':'🎲 學樂大富翁'}</b></div><p class='lead'>${MX?'🔀 <b>勾選 2 個以上主題</b>，混在同一局裡考':(GAME==='battle'?'<b>先選一個主題</b>，接著設定搶地盤的組數和模式～':'擲骰子、答題目、買地蓋房子！<b>先選一個主題</b>開始吧～')}</p></div>
         <div class='thcards${MX?' mixing':''}'>${THEMES.map(t=>{const sel=MX&&cfg.mixSel.includes(t.k);return `<button class='thc${t.lock?' locked':''}${sel?' sel':''}' data-th='${t.k}' style='--c:${t.col}' ${t.lock?'disabled':''}>${MX&&!t.lock?`<span class='thck'>${sel?'✔':''}</span>`:''}<span class='thi'>${t.ic}</span><b>${t.name}</b><small>${t.lock?`🔒 準備中${t.sub?'<br>'+t.sub:''}`:t.sub}</small>${t.lock?'':`<span class='thgo'>${MX?(sel?'✔ 已選':'點一下加入'):GAME==='battle'?'玩搶地盤 ▶':'開新遊戲 ▶'}</span>`}</button>`;}).join('')}</div>
@@ -2604,7 +2627,7 @@ function showSetup(prefill=''){
     const on=(sel,fn)=>{const e=ov.querySelector(sel);if(e)e.onclick=fn;};
     ov.querySelectorAll('.thc').forEach(b=>b.onclick=()=>{if(b.disabled)return;if(MX){const k=b.dataset.th,i=cfg.mixSel.indexOf(k);if(i>=0)cfg.mixSel.splice(i,1);else cfg.mixSel.push(k);sfx.coin();draw();return;}cfg.themes=null;if(GAME==='battle'){sfx.coin();toBattle(b.dataset.th==='68'?'r68':b.dataset.th);return;}if(cfg.theme!==b.dataset.th){cfg.theme=b.dataset.th;cfg.level=1;}page='wz';step=1;sfx.coin();draw();});
     on('#cvRes',()=>{page='resume';draw();});
-    ov.querySelectorAll('.gpc').forEach(b=>b.onclick=()=>{GAME=b.dataset.g;try{localStorage.setItem('mm_game',GAME);}catch(e){}page='cover';sfx.coin();draw();});
+    ov.querySelectorAll('.gpp').forEach(b=>b.onclick=()=>{GAME=b.dataset.g;try{localStorage.setItem('mm_game',GAME);}catch(e){}page='cover';sfx.coin();draw();});
     on('#toGame',()=>{page='game';cfg.mixSel=null;draw();});
     on('#mixOn',()=>{cfg.mixSel=multiC()?cfg.themes.slice():[];draw();});
     on('#mixNo',()=>{cfg.mixSel=null;draw();});
