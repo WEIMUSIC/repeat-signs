@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>學樂大富翁（平板連線版）</title>
+<title>樂來樂好玩｜Do來玩！神獸音樂島</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fbf3e4;--ink:#2b2a33;--muted:#6f6a7c;--line:#e6dbc6;--accent:#e4572e;--good:#2e9e5b;--bad:#d64545;--card:#fff;--board:#3d3556}
@@ -673,6 +673,8 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
 .gpp:hover .gpholo,.gpp:focus-visible .gpholo{filter:drop-shadow(0 0 16px var(--c)) drop-shadow(0 0 40px var(--c2)) brightness(1.1)}
 .gpp:hover .mcirc{filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 26px var(--c2)) brightness(1.3)}
 .gpp:active{transform:scale(.97)}
+.gpask{margin:4px 0 0;font-size:clamp(14px,2vmin,18px);font-weight:700;color:rgba(255,255,255,.75);text-shadow:0 2px 3px rgba(20,10,60,.7)}
+.gpsub{font-size:clamp(18px,3.2vmin,30px)!important}
 .gplinks{margin-top:3vh;display:flex;gap:10px;justify-content:center}
 .gplinks .mini{background:rgba(30,25,70,.55);color:#fff;border:1px solid rgba(255,255,255,.35)}
 .gamesw button{font:inherit;cursor:pointer;border:4px solid #e6dcc8;background:#fff;border-radius:18px;padding:8px 22px;display:flex;flex-direction:column;align-items:center;min-width:240px}
@@ -2048,7 +2050,7 @@ function showSetup(prefill=''){
     ov.classList.toggle('ovhome',page==='cover'||page==='game');ov.style.background=page==='wz'?`${bgLayer(multiC()?'home':cfg.theme,.15)},#cfd9e8`:'';
     if(page==='game'){
       const circ=(c)=>`<svg class='mcirc' viewBox='-110 -110 220 220'><g fill='none' stroke='${c}' stroke-width='2.6'><circle r='104'/><circle r='96' stroke-dasharray='3 5'/><circle r='70'/><circle r='44' stroke-width='1'/><polygon points='${[0,1,2,3,4].map(k=>{const a=-Math.PI/2+k*4*Math.PI/5;return (96*Math.cos(a)).toFixed(1)+','+(96*Math.sin(a)).toFixed(1);}).join(' ')}'/><polygon points='${[0,1,2,3,4,5].map(k=>{const a=k*Math.PI/3;return (70*Math.cos(a)).toFixed(1)+','+(70*Math.sin(a)).toFixed(1);}).join(' ')}' stroke-width='1'/>${Array.from({length:12},(_,k)=>{const a=k*Math.PI/6;return `<text x='${(83*Math.cos(a)).toFixed(1)}' y='${(83*Math.sin(a)+4).toFixed(1)}' fill='${c}' stroke='none' font-size='12' text-anchor='middle'>${'♪♫♩♬'[k%4]}</text>`;}).join('')}<animateTransform attributeName='transform' type='rotate' from='0 0 0' to='360 0 0' dur='24s' repeatCount='indefinite'/></g><g fill='none' stroke='${c}' stroke-width='1'><circle r='58' stroke-dasharray='8 4 2 4'/><circle r='22'/><animateTransform attributeName='transform' type='rotate' from='360 0 0' to='0 0 0' dur='14s' repeatCount='indefinite'/></g></svg>`;
-      ov.innerHTML=`<div class='gpstage'><h1 class='gptitle'>✦ 音樂遊戲樂園 ✦</h1><p class='gpsub'>今天要玩哪一個遊戲？</p>
+      ov.innerHTML=`<div class='gpstage'><h1 class='gptitle'>✦ 樂來樂好玩 ✦</h1><p class='gpsub'>Do來玩！神獸音樂島</p><p class='gpask'>今天要玩哪一個遊戲？</p>
         <div class='gpportals'>
           <button class='gpp' data-g='mono' style='--c:#ffb347;--c2:#ff6a3d'><div class='gpname'>學樂大富翁</div><div class='gpdesc'>擲骰子、答題目、買地蓋房子</div><div class='gpholo'><img class='gpimg' src='bg/dice.webp' alt='骰子' onerror="this.replaceWith('🎲')"></div><div class='gpbase'><i class='gpbeam'></i><i class='gpglow'></i>${circ('#ffb040')}</div></button>
           <button class='gpp' data-g='battle' style='--c:#6fd3ff;--c2:#3d7bd9'><div class='gpname'>音樂搶地盤</div><div class='gpdesc'>各組用平板答題、搶格子</div><div class='gpholo'><img class='gpimg' src='bg/castle.webp' alt='城堡' onerror="this.replaceWith('🏰')"></div><div class='gpbase'><i class='gpbeam'></i><i class='gpglow'></i>${circ('#4cc3ff')}</div></button>
