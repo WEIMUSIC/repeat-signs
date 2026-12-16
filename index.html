@@ -653,17 +653,17 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
 .gpc:hover{transform:translateY(-4px)}.gpc .gpi{font-size:5em;line-height:1}.gpc b{font-size:2em;color:var(--c)}.gpc small{color:var(--muted);font-size:1.05em;line-height:1.5}
 .gpc .thgo{background:var(--c);color:#fff;border-radius:999px;padding:6px 22px;font-weight:900;font-size:1.1em}
 .gpstage{width:100%;max-width:1200px;text-align:center;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;padding-top:4vh}
-.gptitle{margin:0;font-size:clamp(34px,6vmin,64px);font-weight:900;color:#fff;-webkit-text-stroke:5px #3d3556;paint-order:stroke fill;text-shadow:0 5px 0 #3d3556,0 10px 22px rgba(0,0,0,.3)}
-.gpsub{margin:6px 0 0;font-size:clamp(16px,2.6vmin,24px);font-weight:900;color:#3d3556;text-shadow:0 0 8px #fff,0 0 14px #fff}
+.gptitle{margin:0;font-size:clamp(34px,6vmin,64px);font-weight:900;color:#fff;letter-spacing:.06em;text-shadow:0 0 10px rgba(190,170,255,.9),0 0 28px rgba(140,120,255,.7),0 2px 4px rgba(20,10,60,.6)}
+.gpsub{margin:8px 0 0;font-size:clamp(16px,2.6vmin,24px);font-weight:700;color:rgba(255,255,255,.88);letter-spacing:.08em;text-shadow:0 0 8px rgba(120,100,255,.8),0 2px 3px rgba(20,10,60,.6)}
 .gpportals{display:flex;justify-content:center;gap:clamp(20px,6vw,110px);margin-top:5vh}
 .gpp{font:inherit;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;position:relative;width:clamp(220px,25vw,320px);padding:0}
 .gpholo{margin-top:3vh;font-size:clamp(90px,15vmin,160px);line-height:1;animation:gpfloat 3.2s ease-in-out infinite;filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 26px var(--c2)) saturate(1.2);opacity:.96;position:relative;z-index:2}
 .gpp[data-g='battle'] .gpholo{animation-delay:-1.6s}
 .gpholo{height:1.75em;display:flex;align-items:center;justify-content:center}.gpimg{height:100%;width:auto;display:block}
 @keyframes gpfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
-.gpname{margin-top:0;font-size:clamp(26px,4.6vmin,46px);font-weight:900;color:#fff;-webkit-text-stroke:4px var(--c2);paint-order:stroke fill;text-shadow:0 0 12px var(--c),0 0 26px var(--c);position:relative;z-index:2}
-.gpdesc{margin-top:6px;font-size:clamp(14px,2.1vmin,19px);font-weight:900;color:#2d2640;background:rgba(255,255,255,.75);border-radius:999px;padding:3px 14px;position:relative;z-index:2}
-.gpbase{position:relative;width:96%;flex:none;height:clamp(80px,13vh,140px);margin-top:-1vh;z-index:1}
+.gpname{margin-top:0;font-size:clamp(26px,4.6vmin,46px);font-weight:900;color:#fff;letter-spacing:.05em;text-shadow:0 0 10px var(--c),0 0 26px var(--c2),0 2px 4px rgba(20,10,60,.6);position:relative;z-index:2}
+.gpdesc{margin-top:6px;font-size:clamp(14px,2.1vmin,19px);font-weight:700;color:rgba(255,255,255,.9);text-shadow:0 0 6px var(--c2),0 2px 3px rgba(20,10,60,.7);position:relative;z-index:2}
+.gpbase{position:relative;width:88%;flex:none;height:clamp(80px,13vh,140px);margin-top:-3vh;z-index:1}
 .gpglow{position:absolute;left:8%;right:8%;top:25%;bottom:25%;border-radius:50%;background:radial-gradient(ellipse,var(--c) 0,transparent 70%);opacity:.55;animation:beam 2.4s ease-in-out infinite}
 .gpbase .mcirc{position:absolute;left:0;top:50%;width:100%;transform:translateY(-50%) scaleY(.34);filter:drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 12px var(--c2))}
 .gpbeam{position:absolute;left:24%;width:52%;bottom:50%;height:230%;background:linear-gradient(to top,var(--c),transparent);opacity:.32;clip-path:polygon(0 100%,100% 100%,78% 0,22% 0);pointer-events:none;animation:beam 2.4s ease-in-out infinite}
@@ -674,10 +674,11 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
 .gpp:hover .mcirc{filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 26px var(--c2)) brightness(1.3)}
 .gpp:active{transform:scale(.97)}
 .gplinks{margin-top:3vh;display:flex;gap:10px;justify-content:center}
+.gplinks .mini{background:rgba(30,25,70,.55);color:#fff;border:1px solid rgba(255,255,255,.35)}
 .gamesw button{font:inherit;cursor:pointer;border:4px solid #e6dcc8;background:#fff;border-radius:18px;padding:8px 22px;display:flex;flex-direction:column;align-items:center;min-width:240px}
 .gamesw button b{font-size:1.25em}.gamesw button small{color:var(--muted)}
 .gamesw button.on{border-color:#e4572e;background:#fff3ec;box-shadow:0 4px 0 #e4572e}
-.ov.ovhome{background:#bfe0f5 url(bg/home.jpg) center/cover no-repeat}
+.ov.ovhome{background:#2a2560 url(bg/home_night.jpg) center/cover no-repeat}
 .ov.ovhome .md.setup.cover{background:rgba(255,250,240,.93);box-shadow:0 10px 40px rgba(40,80,120,.25)}
 .ov.ovhome .thc{background:rgba(255,255,255,.92)}
 </style>
@@ -2603,7 +2604,7 @@ function showSetup(prefill=''){
     ov.classList.toggle('ovhome',page==='cover'||page==='game');ov.style.background=page==='wz'?`${bgLayer(multiC()?'home':cfg.theme,.15)},#cfd9e8`:'';
     if(page==='game'){
       const circ=(c)=>`<svg class='mcirc' viewBox='-110 -110 220 220'><g fill='none' stroke='${c}' stroke-width='2.6'><circle r='104'/><circle r='96' stroke-dasharray='3 5'/><circle r='70'/><circle r='44' stroke-width='1'/><polygon points='${[0,1,2,3,4].map(k=>{const a=-Math.PI/2+k*4*Math.PI/5;return (96*Math.cos(a)).toFixed(1)+','+(96*Math.sin(a)).toFixed(1);}).join(' ')}'/><polygon points='${[0,1,2,3,4,5].map(k=>{const a=k*Math.PI/3;return (70*Math.cos(a)).toFixed(1)+','+(70*Math.sin(a)).toFixed(1);}).join(' ')}' stroke-width='1'/>${Array.from({length:12},(_,k)=>{const a=k*Math.PI/6;return `<text x='${(83*Math.cos(a)).toFixed(1)}' y='${(83*Math.sin(a)+4).toFixed(1)}' fill='${c}' stroke='none' font-size='12' text-anchor='middle'>${'♪♫♩♬'[k%4]}</text>`;}).join('')}<animateTransform attributeName='transform' type='rotate' from='0 0 0' to='360 0 0' dur='24s' repeatCount='indefinite'/></g><g fill='none' stroke='${c}' stroke-width='1'><circle r='58' stroke-dasharray='8 4 2 4'/><circle r='22'/><animateTransform attributeName='transform' type='rotate' from='360 0 0' to='0 0 0' dur='14s' repeatCount='indefinite'/></g></svg>`;
-      ov.innerHTML=`<div class='gpstage'><h1 class='gptitle'>🎵 音樂遊戲樂園</h1><p class='gpsub'>今天要玩哪一個遊戲？</p>
+      ov.innerHTML=`<div class='gpstage'><h1 class='gptitle'>✦ 音樂遊戲樂園 ✦</h1><p class='gpsub'>今天要玩哪一個遊戲？</p>
         <div class='gpportals'>
           <button class='gpp' data-g='mono' style='--c:#ffb347;--c2:#ff6a3d'><div class='gpname'>學樂大富翁</div><div class='gpdesc'>擲骰子、答題目、買地蓋房子</div><div class='gpholo'><img class='gpimg' src='bg/dice.webp' alt='骰子' onerror="this.replaceWith('🎲')"></div><div class='gpbase'><i class='gpbeam'></i><i class='gpglow'></i>${circ('#ffb040')}</div></button>
           <button class='gpp' data-g='battle' style='--c:#6fd3ff;--c2:#3d7bd9'><div class='gpname'>音樂搶地盤</div><div class='gpdesc'>各組用平板答題、搶格子</div><div class='gpholo'><img class='gpimg' src='bg/castle.webp' alt='城堡' onerror="this.replaceWith('🏰')"></div><div class='gpbase'><i class='gpbeam'></i><i class='gpglow'></i>${circ('#4cc3ff')}</div></button>
