@@ -633,6 +633,12 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
 .opev{margin:8px 0 0;display:flex;flex-direction:column;gap:4px;font-size:.62em}
 .opev>div{background:#fff8e6;border:2px solid #e8d7a8;border-radius:10px;padding:4px 10px}
 .ophelp{font-size:.85em;max-height:70vh;overflow:auto}.ophelp h3{margin:12px 0 6px}.ophelp ol{margin:0;padding-left:1.4em;line-height:1.7}
+
+.opworks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:6px}
+.opw{font:inherit;cursor:pointer;border:4px solid #e6dcc8;background:#fff;border-radius:20px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.opw span{font-size:1.8em}.opw b{font-size:1.3em}.opw small{color:var(--muted)}
+.opw.on{border-color:#b8860b;background:#fff8e6;box-shadow:0 4px 0 #b8860b}
+.opw.locked{opacity:.5;filter:grayscale(.7);cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -996,6 +1002,10 @@ function editMusSel(){
 
 /* ---------- 主題：歌劇（魔笛） ---------- */
 const OP_LV_TXT={1:'歌劇是什麼、演唱方式、序曲；《魔笛》的作曲家、角色、誰唱哪首歌',2:'＋詠嘆調與朗誦調、間奏、演唱聲部、故事經過',3:'＋演出經過順序、音樂手法、二重唱、速度、故事順序與結局'};
+const OP_WORKS=[{k:'general',ic:'🎼',n:'歌劇',sub:'歌劇小知識'},{k:'magic',ic:'🪄',n:'魔笛',sub:'莫札特'},{k:'turandot',ic:'🐉',n:'杜蘭朵',sub:'普契尼・🔒 準備中',lock:true}];
+const OP_WLV={general:{1:'歌劇是什麼、演唱方式、管弦樂團伴奏、序曲',2:'＋詠嘆調與朗誦調、間奏、每一幕的組成',3:'＋演出經過的順序、朗誦調的用途、二重唱'},magic:{1:'《魔笛》的作曲家、角色、誰唱哪首歌、寶物',2:'＋演唱聲部、詠嘆調、角色個性、故事經過',3:'＋音樂手法、二重唱聲部、速度、故事順序與結局'}};
+const opWorkName=w=>w==='general'?'歌劇小知識':'歌劇《魔笛》';
+const opWorkSeg=(cur,id)=>`<div class='opworks' id='${id}'>${OP_WORKS.map(w=>`<button class='opw${cur===w.k?' on':''}${w.lock?' locked':''}' data-w='${w.k}' ${w.lock?'disabled':''}><span>${w.ic}</span><b>${w.n}</b><small>${w.sub}</small></button>`).join('')}</div>`;
 const OP_CHARS=[
   {n:'塔米諾',who:'王子，被巨蟒追趕而昏倒，後來愛上帕米娜'},
   {n:'帕米娜',who:'夜后的女兒，塔米諾要解救的公主'},
@@ -1009,20 +1019,20 @@ const OP_SONGS=[
   {n:'快樂的捕鳥人',who:'帕帕基諾',v:'男中音',k:'詠嘆調',sp:'行板',f:'用八分音符、十六分音符搭配附點音符，讓樂曲輕快活潑'},
   {n:'捕鳥人二重唱',who:'帕帕基諾和帕帕基娜',v:'男中音和女高音',k:'二重唱',sp:'快板',f:'兩人很高興認識對方，不斷呼喚對方的名字'}];
 const OP_Q=[
-  {lv:1,p:'歌劇是以什麼為主體的綜合表演藝術？',a:'聲樂和器樂',d:['說話和朗讀','繪畫和雕刻','體操和舞蹈'],e:'歌劇是以<b>聲樂和器樂</b>為主體，結合戲劇、音樂、文學、舞蹈、舞臺布景、燈光、服裝、道具等的綜合表演藝術。'},
-  {lv:1,p:'歌劇裡的演唱方式，可以分為哪三種？',a:'獨唱、重唱、合唱',d:['獨奏、協奏、交響','說話、朗讀、背誦','口哨、拍手、踏腳'],e:'歌劇的演唱方式可以分為<b>獨唱、重唱和合唱</b>。'},
-  {lv:1,p:'歌劇演出時，通常由什麼現場伴奏？',a:'管弦樂團',d:['國樂團','播放錄音','只有一把吉他'],e:'歌劇由<b>管弦樂團</b>現場伴奏。'},
-  {lv:1,p:'一齣歌劇演出時，通常最先出現的是什麼？',a:'序曲',d:['間奏','第一幕','詠嘆調'],e:'歌劇演出通常是：<b>序曲</b> → 第一幕 → 間奏 → 第二幕 → 間奏 → 第三幕。'},
-  {lv:2,p:'歌劇的獨唱曲，可以分為哪兩種？',a:'詠嘆調和朗誦調',d:['二重唱和合唱','序曲和間奏','獨奏和協奏'],e:'歌劇的獨唱曲可以分為<b>詠嘆調</b>和<b>朗誦調</b>。'},
-  {lv:2,p:'主要用來表達主角內心感情的獨唱曲是？',a:'詠嘆調',d:['朗誦調','序曲','間奏'],e:'<b>詠嘆調</b>主要用來表達主角內心的感情，有時比較抒情，有時比較激動、有戲劇性。'},
-  {lv:2,p:'節奏和說話很接近、曲調起伏比較小的獨唱曲是？',a:'朗誦調',d:['詠嘆調','合唱','序曲'],e:'<b>朗誦調</b>的節奏和說話的方式很接近，曲調的起伏比較小。'},
-  {lv:2,p:'歌劇裡，幕和幕之間演奏的音樂叫做什麼？',a:'間奏',d:['序曲','朗誦調','詠嘆調'],e:'演出經過：序曲 → 第一幕 → <b>間奏</b> → 第二幕 → <b>間奏</b> → 第三幕。'},
-  {lv:2,p:'歌劇的每一幕，通常是由什麼組成的？',a:'聲樂加上管弦樂伴奏',d:['只有樂器演奏','只有演員說話','只有舞蹈表演'],e:'每一幕通常是<b>聲樂＋管弦樂伴奏</b>。'},
-  {lv:3,p:'下面哪一個是歌劇演出的正確經過？',a:'序曲 → 第一幕 → 間奏 → 第二幕',d:['第一幕 → 序曲 → 第二幕 → 間奏','序曲 → 間奏 → 第一幕 → 第二幕','間奏 → 第一幕 → 序曲 → 第二幕'],e:'歌劇演出通常是：<b>序曲 → 第一幕 → 間奏 → 第二幕 → 間奏 → 第三幕</b>。'},
-  {lv:3,p:'朗誦調在歌劇中主要用來做什麼？',a:'對話或說明劇情',d:['表達主角激動的內心感情','在歌劇開始前暖場','在換幕時讓觀眾休息'],e:'<b>朗誦調</b>是歌劇中用來<b>對話或說明劇情</b>的。'},
-  {lv:3,p:'關於「詠嘆調」，哪一個說法正確？',a:'有時抒情，有時激動、比較有戲劇性',d:['節奏很像說話，起伏很小','一定要很多人一起唱','只有樂器演奏，沒有人唱'],e:'詠嘆調表達主角內心的感情，<b>有時比較抒情，有時比較激動、比較戲劇性</b>。'},
+  {g:1,lv:1,p:'歌劇是以什麼為主體的綜合表演藝術？',a:'聲樂和器樂',d:['說話和朗讀','繪畫和雕刻','體操和舞蹈'],e:'歌劇是以<b>聲樂和器樂</b>為主體，結合戲劇、音樂、文學、舞蹈、舞臺布景、燈光、服裝、道具等的綜合表演藝術。'},
+  {g:1,lv:1,p:'歌劇裡的演唱方式，可以分為哪三種？',a:'獨唱、重唱、合唱',d:['獨奏、協奏、交響','說話、朗讀、背誦','口哨、拍手、踏腳'],e:'歌劇的演唱方式可以分為<b>獨唱、重唱和合唱</b>。'},
+  {g:1,lv:1,p:'歌劇演出時，通常由什麼現場伴奏？',a:'管弦樂團',d:['國樂團','播放錄音','只有一把吉他'],e:'歌劇由<b>管弦樂團</b>現場伴奏。'},
+  {g:1,lv:1,p:'一齣歌劇演出時，通常最先出現的是什麼？',a:'序曲',d:['間奏','第一幕','詠嘆調'],e:'歌劇演出通常是：<b>序曲</b> → 第一幕 → 間奏 → 第二幕 → 間奏 → 第三幕。'},
+  {g:1,lv:2,p:'歌劇的獨唱曲，可以分為哪兩種？',a:'詠嘆調和朗誦調',d:['二重唱和合唱','序曲和間奏','獨奏和協奏'],e:'歌劇的獨唱曲可以分為<b>詠嘆調</b>和<b>朗誦調</b>。'},
+  {g:1,lv:2,p:'主要用來表達主角內心感情的獨唱曲是？',a:'詠嘆調',d:['朗誦調','序曲','間奏'],e:'<b>詠嘆調</b>主要用來表達主角內心的感情，有時比較抒情，有時比較激動、有戲劇性。'},
+  {g:1,lv:2,p:'節奏和說話很接近、曲調起伏比較小的獨唱曲是？',a:'朗誦調',d:['詠嘆調','合唱','序曲'],e:'<b>朗誦調</b>的節奏和說話的方式很接近，曲調的起伏比較小。'},
+  {g:1,lv:2,p:'歌劇裡，幕和幕之間演奏的音樂叫做什麼？',a:'間奏',d:['序曲','朗誦調','詠嘆調'],e:'演出經過：序曲 → 第一幕 → <b>間奏</b> → 第二幕 → <b>間奏</b> → 第三幕。'},
+  {g:1,lv:2,p:'歌劇的每一幕，通常是由什麼組成的？',a:'聲樂加上管弦樂伴奏',d:['只有樂器演奏','只有演員說話','只有舞蹈表演'],e:'每一幕通常是<b>聲樂＋管弦樂伴奏</b>。'},
+  {g:1,lv:3,p:'下面哪一個是歌劇演出的正確經過？',a:'序曲 → 第一幕 → 間奏 → 第二幕',d:['第一幕 → 序曲 → 第二幕 → 間奏','序曲 → 間奏 → 第一幕 → 第二幕','間奏 → 第一幕 → 序曲 → 第二幕'],e:'歌劇演出通常是：<b>序曲 → 第一幕 → 間奏 → 第二幕 → 間奏 → 第三幕</b>。'},
+  {g:1,lv:3,p:'朗誦調在歌劇中主要用來做什麼？',a:'對話或說明劇情',d:['表達主角激動的內心感情','在歌劇開始前暖場','在換幕時讓觀眾休息'],e:'<b>朗誦調</b>是歌劇中用來<b>對話或說明劇情</b>的。'},
+  {g:1,lv:3,p:'關於「詠嘆調」，哪一個說法正確？',a:'有時抒情，有時激動、比較有戲劇性',d:['節奏很像說話，起伏很小','一定要很多人一起唱','只有樂器演奏，沒有人唱'],e:'詠嘆調表達主角內心的感情，<b>有時比較抒情，有時比較激動、比較戲劇性</b>。'},
   {lv:1,p:'歌劇《魔笛》是哪一位音樂家創作的？',a:'莫札特',d:['貝多芬','巴赫','海頓'],e:'《魔笛》是<b>莫札特</b>創作的歌劇。'},
-  {lv:1,p:'「歌劇」是什麼樣的表演？',a:'用歌唱表達人物的對話和情感，結合戲劇、舞蹈、服裝、舞臺',d:['只有樂器演奏，沒有人唱歌','只有說話，沒有音樂的戲劇','只有跳舞，沒有唱歌'],e:'歌劇是<b>用歌唱傳達劇中人物的對話與情感</b>，並結合戲劇、舞蹈、服裝、舞臺的表演形式。'},
+  {g:1,lv:1,p:'「歌劇」是什麼樣的表演？',a:'用歌唱表達人物的對話和情感，結合戲劇、舞蹈、服裝、舞臺',d:['只有樂器演奏，沒有人唱歌','只有說話，沒有音樂的戲劇','只有跳舞，沒有唱歌'],e:'歌劇是<b>用歌唱傳達劇中人物的對話與情感</b>，並結合戲劇、舞蹈、服裝、舞臺的表演形式。'},
   {lv:1,p:'〈復仇的火焰〉是《魔笛》裡哪一個角色唱的？',a:'夜后',d:['帕米娜','帕帕基諾','塔米諾'],e:'〈復仇的火焰〉是<b>夜后</b>唱的，把夜后的角色特質和緊張的劇情表現得淋漓盡致。'},
   {lv:1,p:'〈快樂的捕鳥人〉唱的是《魔笛》裡哪一個角色？',a:'帕帕基諾',d:['塔米諾','薩拉斯妥','夜后'],e:'〈快樂的捕鳥人〉唱的是捕鳥人<b>帕帕基諾</b>。'},
   {lv:1,p:'〈捕鳥人二重唱〉是哪兩個角色一起唱的？',a:'帕帕基諾和帕帕基娜',d:['塔米諾和帕米娜','夜后和帕米娜','塔米諾和帕帕基諾'],e:'〈捕鳥人二重唱〉是<b>帕帕基諾</b>和他的女性朋友<b>帕帕基娜</b>一起唱的。'},
@@ -1034,7 +1044,7 @@ const OP_Q=[
   {lv:2,p:'〈復仇的火焰〉是由哪一種聲部演唱的？',a:'女高音',d:['男中音','男高音','女低音'],e:'〈復仇的火焰〉由<b>女高音</b>演唱。'},
   {lv:2,p:'〈快樂的捕鳥人〉是由哪一種聲部演唱的？',a:'男中音',d:['女高音','男高音','女中音'],e:'〈快樂的捕鳥人〉由<b>男中音</b>演唱。'},
   {lv:2,p:'〈復仇的火焰〉和〈快樂的捕鳥人〉都是著名的哪一種歌曲？',a:'詠嘆調',d:['二重唱','序曲','合唱曲'],e:'這兩首都是著名的<b>詠嘆調</b>。'},
-  {lv:2,p:'「詠嘆調」是什麼樣的歌曲？',a:'歌劇中抒發情感的歌曲，讓戲劇更有張力',d:['歌劇開始前，樂團演奏的曲子','全部演員一起合唱的歌','沒有歌詞、只有樂器的曲子'],e:'詠嘆調是<b>歌劇中抒發情感的歌曲</b>，讓戲劇更有張力。'},
+  {g:1,lv:2,p:'「詠嘆調」是什麼樣的歌曲？',a:'歌劇中抒發情感的歌曲，讓戲劇更有張力',d:['歌劇開始前，樂團演奏的曲子','全部演員一起合唱的歌','沒有歌詞、只有樂器的曲子'],e:'詠嘆調是<b>歌劇中抒發情感的歌曲</b>，讓戲劇更有張力。'},
   {lv:2,p:'捕鳥人帕帕基諾是什麼樣個性的角色？',a:'詼諧逗趣',d:['兇狠可怕','悲傷憂鬱','嚴肅冷酷'],e:'帕帕基諾是個<b>詼諧逗趣</b>的角色。'},
   {lv:2,p:'〈捕鳥人二重唱〉的歌詞大意是什麼？',a:'兩人很高興認識對方，不斷呼喚對方的名字',d:['夜后要女兒去報仇','塔米諾看了肖像愛上公主','捕鳥人抱怨抓不到鳥'],e:'歌詞描述帕帕基諾和帕帕基娜<b>很高興認識對方，不斷呼喚對方的名字</b>。'},
   {lv:2,p:'故事一開始，塔米諾王子被什麼追趕而昏倒？',a:'巨蟒',d:['獅子','老鷹','強盜'],e:'塔米諾王子被<b>巨蟒</b>追趕，體力不支昏倒了。'},
@@ -1043,7 +1053,7 @@ const OP_Q=[
   {lv:2,p:'塔米諾發誓要從誰那裡把帕米娜救出來？',a:'薩拉斯妥',d:['夜后','帕帕基諾','三名侍女'],e:'塔米諾發誓要從<b>薩拉斯妥</b>那裡把帕米娜救出來。'},
   {lv:3,p:'〈復仇的火焰〉用什麼音樂手法，表現夜后的特質和緊張的氣氛？',a:'快速同音反覆且斷奏的高音群',d:['緩慢又溫柔的長音','低沉連貫的旋律','輕輕搖晃的搖籃曲節奏'],e:'〈復仇的火焰〉用<b>快速同音反覆且斷奏的高音群</b>，表現夜后的角色特質和緊張的劇情氣氛。'},
   {lv:3,p:'〈快樂的捕鳥人〉用了哪些音符，讓樂曲更輕快活潑？',a:'八分音符、十六分音符，搭配附點音符',d:['全音符和二分音符','只用四分音符','很多延長記號'],e:'〈快樂的捕鳥人〉用<b>八分音符和十六分音符，並搭配附點音符</b>，讓樂曲更輕快活潑。'},
-  {lv:3,p:'歌劇常用「二重唱」，主要是為了什麼？',a:'凸顯兩個角色音色的對比，讓音樂更有戲劇性',d:['讓歌曲變得比較短','讓其中一個人可以休息','讓樂團不用演奏'],e:'二重唱可以<b>凸顯兩個角色音色的對比</b>，表現出更有戲劇性的音樂效果。'},
+  {g:1,lv:3,p:'歌劇常用「二重唱」，主要是為了什麼？',a:'凸顯兩個角色音色的對比，讓音樂更有戲劇性',d:['讓歌曲變得比較短','讓其中一個人可以休息','讓樂團不用演奏'],e:'二重唱可以<b>凸顯兩個角色音色的對比</b>，表現出更有戲劇性的音樂效果。'},
   {lv:3,p:'〈捕鳥人二重唱〉裡，帕帕基諾和帕帕基娜分別由什麼聲部演唱？',a:'帕帕基諾：男中音；帕帕基娜：女高音',d:['帕帕基諾：女高音；帕帕基娜：男中音','帕帕基諾：男高音；帕帕基娜：女低音','帕帕基諾：男低音；帕帕基娜：女中音'],e:'帕帕基諾由<b>男中音</b>、帕帕基娜由<b>女高音</b>演唱，兩種音色形成對比。'},
   {lv:3,p:'〈快樂的捕鳥人〉的速度是？',a:'行板',d:['甚快板','快板','慢板'],e:'〈快樂的捕鳥人〉是<b>行板</b>；〈復仇的火焰〉是甚快板；〈捕鳥人二重唱〉是快板。'},
   {lv:3,p:'〈復仇的火焰〉的速度是？',a:'甚快板',d:['行板','慢板','中板'],e:'〈復仇的火焰〉是<b>甚快板</b>，速度非常快。'},
@@ -1054,6 +1064,8 @@ const OP_Q=[
 const OP_EVENTS=['塔米諾被巨蟒追趕而昏倒','三名侍女救了塔米諾，給他看帕米娜的肖像','塔米諾愛上帕米娜，發誓要救她','侍女送塔米諾魔笛、送帕帕基諾銀鈴','塔米諾接受薩拉斯妥的試煉','塔米諾和帕米娜一起通過考驗'];
 function opQ(level){
   const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const W=(S&&S.opWork)||'magic';
+  if(W==='general'){const pool=OP_Q.filter(q=>q.g&&q.lv<=level),cur=pool.filter(q=>q.lv===level);const q=Math.random()<.6&&cur.length?pick(cur):pick(pool);return{title:'🎭 歌劇小知識',prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};}
   if(level>=3&&Math.random()<.25){
     const idx=shuffle([0,1,2,3,4,5]).slice(0,3).sort((a,b)=>a-b),mk=['①','②','③'];
     const shown=shuffle(idx.slice());
@@ -1066,7 +1078,7 @@ function opQ(level){
     const c=pick(OP_CHARS),others=shuffle(OP_CHARS.filter(x=>x!==c)).slice(0,3);
     return{title:'🎭 角色配對題',prompt:`《魔笛》裡，哪一個角色是：<b>${c.who}</b>？`,options:shuffle([{html:c.n,ok:true},...others.map(o=>({html:o.n,ok:false}))]),explain:`<b>${c.n}</b>：${c.who}。`};
   }
-  const pool=OP_Q.filter(q=>q.lv<=level),cur=pool.filter(q=>q.lv===level);
+  const pool=OP_Q.filter(q=>!q.g&&q.lv<=level),cur=pool.filter(q=>q.lv===level);
   const q=Math.random()<.6&&cur.length?pick(cur):pick(pool);
   return{title:'🎭 歌劇《魔笛》',prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};
 }
@@ -1360,7 +1372,7 @@ function renderCenter(){
   if(!S||!$('#turnName'))return;
   const t=cur();
   const bi=avImg(t,S.cur);$('#turnName').innerHTML=(bi?`<img class="beast" src="${bi}" style="background:#fff;border-radius:50%;margin-right:.2em">`:'')+t.name;$('#turnName').style.background=t.color;
-  $('#lvChip').textContent=`${S.className?S.className+'・':''}${curTheme()==='mus'?'🎼 音樂家・':curTheme()==='guo'?'🏮 國樂器・':curTheme()==='68'?'🎵 68 拍・':curTheme()==='opera'?'🎭 歌劇・':'‖: 反復記號・'}${lvLabel(S.level)}`;
+  $('#lvChip').textContent=`${S.className?S.className+'・':''}${curTheme()==='mus'?'🎼 音樂家・':curTheme()==='guo'?'🏮 國樂器・':curTheme()==='68'?'🎵 68 拍・':curTheme()==='opera'?`🎭 ${opWorkName(S.opWork)}・`:'‖: 反復記號・'}${lvLabel(S.level)}`;
   $('#log').innerHTML=S.log.map(l=>`<div><i style="background:${l.c}"></i>${l.msg}</div>`).join('');
   $('#rollBtn').disabled=!!S.busy||!!S.over;
   const rr=roles(t);$('#rolesBox').innerHTML=rr?rolesHtml(rr):'';$('#rollTxt').innerHTML=t.cpu?'🤖 電腦回合…':rr?`${gemSeat(t,rr.roll)}<br>擲骰子`:'擲骰子';if(t.cpu)$('#rollBtn').disabled=true;
@@ -2347,7 +2359,7 @@ function showSetup(prefill=''){
   const thOf=k=>THEMES.find(t=>t.k===k)||THEMES[0];
   const ov=document.createElement('div');ov.className='ov';
   const lvHtml=()=>cfg.theme==='mus'?`<div class='lvcards' style='grid-template-columns:repeat(5,1fr)'>${[1,2,3,4,0].map(v=>v===0?`<button class='lvc${cfg.level===0?' on':''}' data-lv='0'><b>✏️ 自選</b>自己挑要考哪幾位音樂家</button>`:`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${MLV_NAME[v]}</b>${v>1?`<small style='color:var(--muted)'>前面年級全部＋</small><br>`:''}${MUS.filter(m=>m.g===v+2).map(m=>m.name).join('、')}</button>`).join('')}</div>${cfg.level===0?musPickerHtml(cfg.musSel):''}<div class='stip'>選年級：會考到該年級以前學過的所有音樂家；選「自選」：只考您勾選的音樂家。</div>`
-    :cfg.theme==='opera'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${OP_LV_TXT[v]}</button>`).join('')}</div><div class='stip'>目前題目是莫札特的歌劇《魔笛》；《杜蘭朵》題目準備中。</div>`
+    :cfg.theme==='opera'?`<div class='sec'>選擇內容</div>${opWorkSeg(cfg.opWork||'general','wzOw')}<div class='sec'>難易度</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${OP_WLV[cfg.opWork||'general'][v]}</button>`).join('')}</div><div class='stip'>「歌劇」考歌劇的基本知識；「魔笛」考莫札特《魔笛》的角色、劇情和曲目；《杜蘭朵》準備中。</div>`
     :cfg.theme==='68'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${ts68(R68_LV_TXT[v])}</button>`).join('')}</div><div class='stip'>音符會畫在一條線的節奏譜上，建議五年級學過 6/8 拍後使用。</div>`
     :cfg.theme==='guo'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${GUO_LV_TXT[v]}</button>`).join('')}</div><div class='stip'>題型有樂器分類、猜猜我是誰；中級以上加找不同類、演奏方式。</div>`
     :`<div class='lvcards'><button class='lvc${cfg.level===1?' on':''}' data-lv='1'><b>初級</b>建議三、四年級<br>‖: :‖ 反復記號、終止線</button><button class='lvc${cfg.level===2?' on':''}' data-lv='2'><b>中級</b>建議四、五年級<br>＋第一、二反復（1. 2.）、D.C.、Fine</button><button class='lvc${cfg.level===3?' on':''}' data-lv='3'><b>高級</b>建議五、六年級<br>＋${inlSegno()} D.S.、To Coda、${inlCoda()} Coda</button></div>`;
@@ -2382,7 +2394,7 @@ function showSetup(prefill=''){
     }else{
       ov.innerHTML=`<div class='md setup wz' style='--c:${T.col}'><div class='wzhead'><button class='btn' id='wzHome'>◀ 換主題</button><div class='wzth'><span class='thi sm'>${T.ic}</span>${T.name}</div>
         <div class='wzsteps'>${STEPS.map((n,i)=>`<button class='wzs${step===i+1?' on':''}${step>i+1?' done':''}' data-step='${i+1}'><i>${step>i+1?'✔':i+1}</i>${n}</button>`).join('')}</div></div>
-        <div class='wzbody'>${step===1?`<div class='sec'>選擇難易度</div>${lvHtml()}`:step===2?teamHtml():endHtml()}</div>
+        <div class='wzbody'>${step===1?`${cfg.theme==='opera'?'':`<div class='sec'>選擇難易度</div>`}${lvHtml()}`:step===2?teamHtml():endHtml()}</div>
         <div class='btns'>${step>1?`<button class='btn' id='wzPrev'>◀ 上一步</button>`:''}${step<3?`<button class='btn primary big' id='wzNext'>下一步 ▶</button>`:`<button class='btn good big' id='go'>開始遊戲 ▶</button>`}</div></div>`;
     }
     const on=(sel,fn)=>{const e=ov.querySelector(sel);if(e)e.onclick=fn;};
@@ -2398,6 +2410,7 @@ function showSetup(prefill=''){
     on('#wzNext',()=>{if(step===1&&cfg.theme==='mus'&&cfg.level===0&&!cfg.musSel.length){toast('請至少選 1 位音樂家');return;}step++;cfg.pick=null;draw();ov.querySelector('.md').scrollTop=0;});
     ov.querySelectorAll('.wzs').forEach(b=>b.onclick=()=>{step=+b.dataset.step;cfg.pick=null;draw();});
     on('#advTog',()=>{adv=!adv;draw();});
+    ov.querySelectorAll('#wzOw .opw').forEach(b=>b.onclick=()=>{if(b.disabled)return;cfg.opWork=b.dataset.w;draw();});
     ov.querySelectorAll('.lvc').forEach(b=>b.onclick=()=>{const v=+b.dataset.lv;if(v===0&&cfg.level!==0&&!cfg.musSel.length)MUS.filter(m=>m.g<=Math.max(cfg.level,1)+2).forEach(m=>cfg.musSel.push(m.id));cfg.level=v;draw();});
     if(page==='wz'&&step===1&&cfg.theme==='mus'&&cfg.level===0)bindMusPicker(ov,cfg.musSel,draw);
     ov.querySelectorAll('#segN button').forEach(b=>b.onclick=()=>{cfg.n=+b.dataset.n;draw();});
@@ -2438,7 +2451,7 @@ function showSetup(prefill=''){
       if(cfg.solo)teams.forEach((t,k)=>{if(k>0)t.cpu=true;});
       if(cfg.members)teams=await editSeats(teams,cfg.members,true,cfg.className);
       if(cfg.order==='dice')teams=await decideOrder(teams);
-      S={boardVer:BOARD_VER,className:cfg.className,teams,props:{},cur:0,round:1,theme:cfg.theme,level:cfg.level,musSel:cfg.theme==='mus'&&cfg.level===0?cfg.musSel.slice():null,timer:cfg.timer,log:[],busy:false,sound:SOUND,over:false,end:{mode:cfg.endMode,left:cfg.minutes*60,rounds:cfg.rounds,score:cfg.score,paused:false},allAnswer:cfg.allAnswer,allBonus:cfg.allBonus,members:cfg.members,solo:cfg.solo,cpuAcc:cfg.cpuAcc};
+      S={boardVer:BOARD_VER,className:cfg.className,teams,props:{},cur:0,round:1,theme:cfg.theme,level:cfg.level,musSel:cfg.theme==='mus'&&cfg.level===0?cfg.musSel.slice():null,timer:cfg.timer,log:[],busy:false,sound:SOUND,over:false,end:{mode:cfg.endMode,left:cfg.minutes*60,rounds:cfg.rounds,score:cfg.score,paused:false},allAnswer:cfg.allAnswer,allBonus:cfg.allBonus,members:cfg.members,solo:cfg.solo,cpuAcc:cfg.cpuAcc,opWork:cfg.theme==='opera'?(cfg.opWork||'general'):undefined};
       start();setTimeout(announceTurn,400);log(`遊戲開始！主題：${ts68(THEME_NAME[curTheme()])}・${lvLabel(S.level)}`);log(`遊玩順序：${S.teams.map(t=>t.name).join(' → ')}`);save();
     });
   };
@@ -2483,7 +2496,7 @@ function showDuelLobby(){
   ov.querySelector('#dlHost').onclick=()=>{ov.remove();showDuelHostSetup(W);};
 }
 function showDuelHostSetup(W){
-  let n=3,level=1,minutes=15,tb=0,theme='repeat';const names=['','','','','',''];
+  let n=3,level=1,minutes=15,tb=0,theme='repeat',opw='general';const names=['','','','','',''];
   const ov=document.createElement('div');ov.className='ov';
   const draw=()=>{
     ov.innerHTML=`<div class="md setup duelmd"><h1>🏠 開遊戲間</h1>
@@ -2494,7 +2507,7 @@ function showDuelHostSetup(W){
       <div class="sec">2. 每個人的名字（可以寫座號或名字）</div>
       <div class="dnames">${Array.from({length:n},(_,k)=>`<label style="--c:${TEAM_COLORS[k]}"><img src="${BEAST[k]}"><span>${k===0?'你（開遊戲間）':'玩家 '+(k+1)}</span><input data-k="${k}" maxlength="8" value="${esc(names[k])}" placeholder="${k===0?'你的名字':'名字或座號'}"></label>`).join('')}</div>
       <div class="sec">3. 題目主題</div>
-      <div class="seg" id="dsTh"><button data-v="guo" class="${theme==='guo'?'on':''}">🏮 國樂器</button><button data-v="repeat" class="${theme==='repeat'?'on':''}">‖: 反復記號</button><button data-v="68" class="${theme==='68'?'on':''}">🎵 ${TS68} 拍</button><button data-v="opera" class="${theme==='opera'?'on':''}">🎭 歌劇</button></div>
+      <div class="seg" id="dsTh"><button data-v="guo" class="${theme==='guo'?'on':''}">🏮 國樂器</button><button data-v="repeat" class="${theme==='repeat'?'on':''}">‖: 反復記號</button><button data-v="68" class="${theme==='68'?'on':''}">🎵 ${TS68} 拍</button><button data-v="opera" class="${theme==='opera'?'on':''}">🎭 歌劇</button></div>${theme==='opera'?opWorkSeg(opw,'dsOw'):''}
       <div class="sec">難易度</div>
       <div class="seg" id="dsL"><button data-v="1" class="${level===1?'on':''}">初級</button><button data-v="2" class="${level===2?'on':''}">中級</button><button data-v="3" class="${level===3?'on':''}">高級</button></div>
       <div class="sec">4. 遊戲時間</div>
@@ -2506,12 +2519,13 @@ function showDuelHostSetup(W){
     ov.querySelectorAll('#dsT button').forEach(b=>b.onclick=()=>{minutes=+b.dataset.v;draw();});
     ov.querySelectorAll('#dsTb button').forEach(b=>b.onclick=()=>{tb=+b.dataset.v;draw();});
     ov.querySelectorAll('#dsTh button').forEach(b=>b.onclick=()=>{theme=b.dataset.v;draw();});
+    ov.querySelectorAll('#dsOw .opw').forEach(b=>b.onclick=()=>{if(!b.disabled){opw=b.dataset.w;draw();}});
     ov.querySelector('#dsBack').onclick=()=>{ov.remove();showDuelLobby();};
     ov.querySelector('#dsGo').onclick=()=>{
       if(!tb){toast('請先選你們是第幾桌');ov.querySelector('#dsTb').scrollIntoView({block:'center'});return;}
       const teams=Array.from({length:n},(_,k)=>({no:k+1,av:k,name:(names[k]||'').trim()||(k===0?'玩家 1':'玩家 '+(k+1)),color:TEAM_COLORS[k],money:1000,pos:0,skip:0,qn:0,qc:0}));
       ov.remove();
-      S={boardVer:BOARD_VER,className:'學生對戰',teams,props:{},cur:0,round:1,theme,level,musSel:null,timer:30,log:[],busy:false,sound:SOUND,over:false,
+      S={boardVer:BOARD_VER,className:'學生對戰',teams,props:{},cur:0,round:1,theme,level,opWork:theme==='opera'?opw:undefined,musSel:null,timer:30,log:[],busy:false,sound:SOUND,over:false,
         end:{mode:'time',left:minutes*60,rounds:8,score:'assets',paused:false},allAnswer:true,allBonus:20,members:0,solo:false,cpuAcc:.7,
         duel:{w:W||'',host:0,tb}};
       S.roomCode=newRoomCode();
@@ -2694,7 +2708,7 @@ function qzScoreOf(r,cfg){if(!r)return null;const a=cfg.retake==='best'?(r.best|
 function qzMakeQuestions(cfg){
   const oldR=Math.random,oldS=S;
   Math.random=seedRng(cfg.seed);
-  S={theme:cfg.theme||'repeat',level:cfg.level,musSel:cfg.musSel||null,teams:[]};
+  S={theme:cfg.theme||'repeat',level:cfg.level,musSel:cfg.musSel||null,opWork:cfg.opWork||'magic',teams:[]};
   const out=[],seen=new Set();
   try{for(let tries=0;out.length<cfg.n&&tries<cfg.n*12;tries++){const q=makeQ(cfg.level);const key=q.svg?('S|'+q.svg):(q.prompt+'|'+q.options.map(o=>o.html).sort().join('|'));if(seen.has(key))continue;seen.add(key);out.push(q);}}
   finally{Math.random=oldR;S=oldS;}
@@ -2788,11 +2802,11 @@ async function showQuizMgr(W,CN,dba){
   };
   const showQr=id=>{const u=qurl(id),c=quizzes[id].cfg;modal({manual:true,title:`📱 ${esc(c.name)}`,html:`<div style="text-align:center">${qrSvg(u,300)}<p>學生掃描 QR Code，或把下面的連結貼到 Google Classroom</p>${urlBox(u)}${c.open?'':'<p style="color:#d64545;font-weight:900">⚠️ 這份測驗目前是關閉的，學生進不去，記得按「開放作答」。</p>'}</div>`,buttons:[{label:'複製連結',v:2},{label:'關閉',v:1,cls:'primary'}]}).then(v=>{if(v===2){try{navigator.clipboard.writeText(u);toast('已複製連結');}catch(e){}}});};
   const newQuiz=()=>{
-    let lv=1,n=10,fbm='end',rt='once',th='repeat';
+    let lv=1,n=10,fbm='end',rt='once',th='repeat',opw='general';
     const ov=document.createElement('div');ov.className='ov';
     const draw=()=>{ov.innerHTML=`<div class="md setup duelmd"><h1>📝 新增學習單測驗</h1>
       <div class="sec">測驗名稱</div><input id="qzN" class="qzin" maxlength="20" placeholder="例如：反復記號學習單（一）" value="${esc(ov.dataset.nm||'')}">
-      <div class="sec">題目主題</div><div class="seg" id="qzTh"><button data-v="guo" class="${th==='guo'?'on':''}">🏮 國樂器</button><button data-v="repeat" class="${th==='repeat'?'on':''}">‖: 反復記號</button><button data-v="68" class="${th==='68'?'on':''}">🎵 ${TS68} 拍</button><button data-v="opera" class="${th==='opera'?'on':''}">🎭 歌劇</button>${typeof MUS_LOCKED!=='undefined'&&MUS_LOCKED?'<button class="locked" disabled>🔒 音樂家的生平</button>':''}</div>
+      <div class="sec">題目主題</div><div class="seg" id="qzTh"><button data-v="guo" class="${th==='guo'?'on':''}">🏮 國樂器</button><button data-v="repeat" class="${th==='repeat'?'on':''}">‖: 反復記號</button><button data-v="68" class="${th==='68'?'on':''}">🎵 ${TS68} 拍</button><button data-v="opera" class="${th==='opera'?'on':''}">🎭 歌劇</button>${typeof MUS_LOCKED!=='undefined'&&MUS_LOCKED?'<button class="locked" disabled>🔒 音樂家的生平</button>':''}</div>${th==='opera'?opWorkSeg(opw,'qzOw'):''}
       <div class="sec">難易度</div><div class="seg" id="qzL">${[1,2,3].map(v=>`<button data-v="${v}" class="${lv===v?'on':''}">${lvLabel(v)}</button>`).join('')}</div>
       <div class="sec">題數</div><div class="seg" id="qzNn">${[5,10,15,20,25,30].map(v=>`<button data-v="${v}" class="${n===v?'on':''}">${v} 題</button>`).join('')}</div>
       <div class="sec">什麼時候知道對錯？</div><div class="seg" id="qzF">${Object.entries(QZ_FB).map(([k,v])=>`<button data-v="${k}" class="${fbm===k?'on':''}">${v}</button>`).join('')}</div>
@@ -2805,9 +2819,10 @@ async function showQuizMgr(W,CN,dba){
       ov.querySelectorAll('#qzF button').forEach(b=>b.onclick=()=>{fbm=b.dataset.v;draw();});
       ov.querySelectorAll('#qzR button').forEach(b=>b.onclick=()=>{rt=b.dataset.v;draw();});
       ov.querySelectorAll('#qzTh button').forEach(b=>b.onclick=()=>{th=b.dataset.v;draw();});
+      ov.querySelectorAll('#qzOw .opw').forEach(b=>b.onclick=()=>{if(!b.disabled){opw=b.dataset.w;draw();}});
       ov.querySelector('#qzC').onclick=()=>ov.remove();
-      ov.querySelector('#qzOk').onclick=async()=>{const name=(ov.dataset.nm||'').trim()||`${unTs68(THEME_NAME[th])}學習單（${LV_NAME[lv]}）`;
-        const id=newRoomCode(),cfg={name,level:lv,n,fb:fbm,retake:rt,open:true,seed:Math.floor(Math.random()*2**31),theme:th,t:Date.now()};
+      ov.querySelector('#qzOk').onclick=async()=>{const name=(ov.dataset.nm||'').trim()||`${th==='opera'?opWorkName(opw):unTs68(THEME_NAME[th])}學習單（${LV_NAME[lv]}）`;
+        const id=newRoomCode(),cfg={name,level:lv,n,fb:fbm,retake:rt,open:true,seed:Math.floor(Math.random()*2**31),theme:th,opWork:th==='opera'?opw:undefined,t:Date.now()};
         await dba.set('rooms/'+W+'/quizzes/'+id+'/cfg',cfg);ov.remove();setTimeout(()=>showQr(id),400);};
     };
     draw();document.body.appendChild(ov);
