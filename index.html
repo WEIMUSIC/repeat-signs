@@ -647,7 +647,12 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
 .thc.sel{box-shadow:0 0 0 5px var(--c)}.thc.sel .thck{background:var(--c)}
 .mixlv{font-size:.82em;text-align:left;margin-top:4px;display:flex;gap:5px;align-items:flex-start}
 .mixlv i{font-style:normal;color:#fff;border-radius:6px;padding:0 .3em;font-size:.85em;flex:none}
-.gamesw{display:flex;gap:12px;justify-content:center;margin:6px 0 2px}
+.gamesw{display:flex;gap:14px;justify-content:center;align-items:center;margin:2px 0 2px}.gamesw .gname{font-size:1.6em}
+.gpcards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:22px 0 18px}
+.gpc{font:inherit;cursor:pointer;border:6px solid var(--c);border-radius:28px;background:rgba(255,255,255,.95);padding:28px 16px 22px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 8px 0 var(--c);transition:transform .15s}
+.gpc:hover{transform:translateY(-4px)}.gpc .gpi{font-size:5em;line-height:1}.gpc b{font-size:2em;color:var(--c)}.gpc small{color:var(--muted);font-size:1.05em;line-height:1.5}
+.gpc .thgo{background:var(--c);color:#fff;border-radius:999px;padding:6px 22px;font-weight:900;font-size:1.1em}
+.gamepick{max-width:min(900px,94vw)!important}
 .gamesw button{font:inherit;cursor:pointer;border:4px solid #e6dcc8;background:#fff;border-radius:18px;padding:8px 22px;display:flex;flex-direction:column;align-items:center;min-width:240px}
 .gamesw button b{font-size:1.25em}.gamesw button small{color:var(--muted)}
 .gamesw button.on{border-color:#e4572e;background:#fff3ec;box-shadow:0 4px 0 #e4572e}
@@ -2538,7 +2543,7 @@ function showFbGuide(){
 function showSetup(prefill=''){
   document.querySelectorAll('.ov').forEach(o=>o.remove());
   const HAS_FB=typeof fbAdapter==='function';
-  let slots=loadSlots(),page='cover',step=1,adv=false,GAME=(()=>{try{return localStorage.getItem('mm_game')||'mono';}catch(e){return 'mono';}})();
+  let slots=loadSlots(),page='game',step=1,adv=false,GAME=(()=>{try{return localStorage.getItem('mm_game')||'mono';}catch(e){return 'mono';}})();
   const toBattle=(topic,themes)=>{location.href='battle.html?setup=1&topic='+encodeURIComponent(topic)+(themes?'&themes='+encodeURIComponent(themes):'')+(MOCK?'&mock=1':'');};
   let cfg={themes:null,mix:'rand',mixSel:null,solo:false,cpuN:1,cpuAcc:.7,musSel:[],theme:'repeat',className:prefill,n:4,level:1,money:1000,timer:0,order:'dice',endMode:'time',minutes:20,rounds:8,score:'money',allAnswer:true,allBonus:20,members:6,names:DEFAULT_NAMES.slice(),av:[null,null,null,null,null,null],pick:null};
   const THEMES=[{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'歌劇小知識、《魔笛》、《杜蘭朵》',col:'#b8860b'},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'浦契尼、李姆斯基-柯薩科夫',col:'#6636a3'}];
@@ -2574,12 +2579,17 @@ function showSetup(prefill=''){
   const STEPS=['難易度','班級與隊伍','勝利條件'];
   const draw=()=>{
     slots=loadSlots();const ns=Object.keys(slots).length,T=multiC()?{ic:'🔀',name:cfg.themes.map(k=>thOf(k).name).join('＋'),col:'#7a4fbf'}:thOf(cfg.theme);const MX=Array.isArray(cfg.mixSel);
-    ov.classList.toggle('ovhome',page==='cover');ov.style.background=page==='wz'?`${bgLayer(multiC()?'home':cfg.theme,.15)},#cfd9e8`:'';
-    if(page==='cover'){
-      ov.innerHTML=`<div class='md setup cover'><div class='cvhead'><div class='cvbeasts'>${BEAST.slice(0,5).map((b,i)=>`<img src='${b}' style='animation-delay:${i*.25}s'>`).join('')}</div><h1 class='cvt'>🎵 學樂大富翁</h1><div class='gamesw'><button data-g='mono' class='${GAME==='mono'?'on':''}'><b>🎲 學樂大富翁</b><small>擲骰子、答題目、買地蓋房子</small></button><button data-g='battle' class='${GAME==='battle'?'on':''}'><b>🏰 音樂搶地盤</b><small>各組用平板答題、搶格子</small></button></div><p class='lead'>${MX?'🔀 <b>勾選 2 個以上主題</b>，混在同一局裡考':(GAME==='battle'?'<b>先選一個主題</b>，接著設定搶地盤的組數和模式～':'擲骰子、答題目、買地蓋房子！<b>先選一個主題</b>開始吧～')}</p></div>
+    ov.classList.toggle('ovhome',page==='cover'||page==='game');ov.style.background=page==='wz'?`${bgLayer(multiC()?'home':cfg.theme,.15)},#cfd9e8`:'';
+    if(page==='game'){
+      ov.innerHTML=`<div class='md setup cover gamepick'><div class='cvhead'><div class='cvbeasts'>${BEAST.slice(0,5).map((b,i)=>`<img src='${b}' style='animation-delay:${i*.25}s'>`).join('')}</div><h1 class='cvt'>🎵 音樂遊戲樂園</h1><p class='lead'>今天要玩哪一個遊戲？</p></div>
+        <div class='gpcards'><button class='gpc' data-g='mono' style='--c:#e4572e'><span class='gpi'>🎲</span><b>學樂大富翁</b><small>擲骰子、答題目、買地蓋房子<br>全班分組在大螢幕前一起玩</small><span class='thgo'>選這個 ▶</span></button>
+        <button class='gpc' data-g='battle' style='--c:#3d7bd9'><span class='gpi'>🏰</span><b>音樂搶地盤</b><small>各組用平板答題、搶格子<br>答對就能佔領土地</small><span class='thgo'>選這個 ▶</span></button></div>
+        <div class='cvlinks'><button class='mini' id='tutBtn'>🎬 遊戲說明動畫</button>${HAS_FB?`<button class='mini' id='fbGuideBtn'>📖 平板連線設定教學</button>`:''}</div></div>`;
+    }else if(page==='cover'){
+      ov.innerHTML=`<div class='md setup cover'><div class='cvhead'><div class='cvbeasts'>${BEAST.slice(0,5).map((b,i)=>`<img src='${b}' style='animation-delay:${i*.25}s'>`).join('')}</div><div class='gamesw'><button class='btn' id='toGame'>◀ 換遊戲</button><b class='gname'>${GAME==='battle'?'🏰 音樂搶地盤':'🎲 學樂大富翁'}</b></div><p class='lead'>${MX?'🔀 <b>勾選 2 個以上主題</b>，混在同一局裡考':(GAME==='battle'?'<b>先選一個主題</b>，接著設定搶地盤的組數和模式～':'擲骰子、答題目、買地蓋房子！<b>先選一個主題</b>開始吧～')}</p></div>
         <div class='thcards${MX?' mixing':''}'>${THEMES.map(t=>{const sel=MX&&cfg.mixSel.includes(t.k);return `<button class='thc${t.lock?' locked':''}${sel?' sel':''}' data-th='${t.k}' style='--c:${t.col}' ${t.lock?'disabled':''}>${MX&&!t.lock?`<span class='thck'>${sel?'✔':''}</span>`:''}<span class='thi'>${t.ic}</span><b>${t.name}</b><small>${t.lock?`🔒 準備中${t.sub?'<br>'+t.sub:''}`:t.sub}</small>${t.lock?'':`<span class='thgo'>${MX?(sel?'✔ 已選':'點一下加入'):GAME==='battle'?'玩搶地盤 ▶':'開新遊戲 ▶'}</span>`}</button>`;}).join('')}</div>
         <div class='mixbar'>${MX?`<span>已選 <b>${cfg.mixSel.length}</b> 個：${cfg.mixSel.map(k=>thOf(k).name).join('＋')||'—'}</span><button class='btn' id='mixNo'>取消複選</button><button class='btn primary big' id='mixGo' ${cfg.mixSel.length<2?'disabled':''}>下一步 ▶</button>`:`<button class='btn mixon' id='mixOn'>🔀 混合多個主題（複選）</button>`}</div>
-        <div class='cvbtns'>${ns?`<button class='cvb' id='cvRes'><span>📚</span><b>繼續上次的班級</b><small>${ns} 個存檔</small></button>`:''}${HAS_FB?`<button class='cvb' id='cvDuel'><span>🎮</span><b>學生對戰</b><small>學生自己連線・老師觀看</small></button><button class='cvb' id='cvQz'><span>📝</span><b>學習單測驗</b><small>成績可下載 Excel</small></button>`:''}<button class='cvb' id='tutBtn'><span>🎬</span><b>遊戲說明動畫</b><small>第一次玩先看</small></button></div>
+        <div class='cvbtns'${GAME==='battle'?" style='display:none'":''}>${ns?`<button class='cvb' id='cvRes'><span>📚</span><b>繼續上次的班級</b><small>${ns} 個存檔</small></button>`:''}${HAS_FB?`<button class='cvb' id='cvDuel'><span>🎮</span><b>學生對戰</b><small>學生自己連線・老師觀看</small></button><button class='cvb' id='cvQz'><span>📝</span><b>學習單測驗</b><small>成績可下載 Excel</small></button>`:''}<button class='cvb' id='tutBtn'><span>🎬</span><b>遊戲說明動畫</b><small>第一次玩先看</small></button></div>
         <div class='cvlinks'>${HAS_FB?`<button class='mini' id='fbGuideBtn'>📖 平板連線設定教學</button>`:`<button class='mini' id='toRemote'>📱 這台當平板遙控器</button>`}<button class='mini' id='expBtn'>📤 匯出全部進度</button><button class='mini' id='impBtn'>📥 匯入進度</button></div></div>`;
     }else if(page==='resume'){
       ov.innerHTML=`<div class='md setup'><div class='wzhead'><button class='btn' id='wzHome'>◀ 回首頁</button><h1>📚 繼續上次的班級</h1></div>
@@ -2594,7 +2604,8 @@ function showSetup(prefill=''){
     const on=(sel,fn)=>{const e=ov.querySelector(sel);if(e)e.onclick=fn;};
     ov.querySelectorAll('.thc').forEach(b=>b.onclick=()=>{if(b.disabled)return;if(MX){const k=b.dataset.th,i=cfg.mixSel.indexOf(k);if(i>=0)cfg.mixSel.splice(i,1);else cfg.mixSel.push(k);sfx.coin();draw();return;}cfg.themes=null;if(GAME==='battle'){sfx.coin();toBattle(b.dataset.th==='68'?'r68':b.dataset.th);return;}if(cfg.theme!==b.dataset.th){cfg.theme=b.dataset.th;cfg.level=1;}page='wz';step=1;sfx.coin();draw();});
     on('#cvRes',()=>{page='resume';draw();});
-    ov.querySelectorAll('.gamesw button').forEach(b=>b.onclick=()=>{GAME=b.dataset.g;try{localStorage.setItem('mm_game',GAME);}catch(e){}draw();});
+    ov.querySelectorAll('.gpc').forEach(b=>b.onclick=()=>{GAME=b.dataset.g;try{localStorage.setItem('mm_game',GAME);}catch(e){}page='cover';sfx.coin();draw();});
+    on('#toGame',()=>{page='game';cfg.mixSel=null;draw();});
     on('#mixOn',()=>{cfg.mixSel=multiC()?cfg.themes.slice():[];draw();});
     on('#mixNo',()=>{cfg.mixSel=null;draw();});
     on('#mixGo',()=>{if(cfg.mixSel.length<2){toast('請至少選 2 個主題');return;}const ord=THEMES.map(t=>t.k).filter(k=>cfg.mixSel.includes(k));if(GAME==='battle'){toBattle('multi',ord.join(','));return;}if(!multiC()||cfg.themes.join()!==ord.join())cfg.level=1;cfg.themes=ord;cfg.theme=ord[0];cfg.mixSel=null;page='wz';step=1;sfx.coin();draw();});
