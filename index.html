@@ -567,6 +567,42 @@ body.duel .fbrow::after{content:'⏳ 馬上進到下一步…';font-weight:900;c
 .ubcopy{flex:none;font:inherit;font-weight:900;border:0;border-radius:12px;padding:.45em .9em;background:#ffcf3f;color:#3d3556;box-shadow:0 3px 0 #c99a12;cursor:pointer;white-space:nowrap}
 .ubcopy:active{transform:translateY(2px);box-shadow:0 1px 0 #c99a12}.ubcopy.done{background:#7fdc9a;box-shadow:0 3px 0 #3c9c5a}
 .cgrid>div{min-width:0}
+.md.setup.cover{max-width:min(1150px,96vw);text-align:center;background:linear-gradient(180deg,#fff8ec,#fff 40%)}
+.cvhead{position:relative;padding-top:4px}
+.cvbeasts{display:flex;justify-content:center;gap:10px;margin-bottom:-6px}
+.cvbeasts img{width:64px;height:64px;object-fit:contain;animation:cvbob 2.4s ease-in-out infinite}
+@keyframes cvbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.cvt{font-size:2.6em!important;margin:6px 0 2px!important;letter-spacing:.08em}
+.cover .lead{font-size:1.15em}
+.thcards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0 14px}
+.thc{position:relative;font:inherit;cursor:pointer;border:5px solid var(--c);border-radius:24px;background:#fff;padding:20px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 var(--c);transition:transform .12s}
+.thc:hover:not(:disabled){transform:translateY(-4px)}
+.thc:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
+.thi{display:inline-flex;align-items:center;justify-content:center;width:2.4em;height:2.4em;border-radius:50%;background:var(--c);color:#fff;font-size:1.8em;font-weight:900;font-family:serif}
+.thi.sm{font-size:.9em;width:2em;height:2em}
+.thc b{font-size:1.45em;color:var(--c)}
+.thc small{color:var(--muted);font-size:.85em;line-height:1.35;min-height:2.6em}
+.thgo{margin-top:4px;background:var(--c);color:#fff;font-weight:900;border-radius:999px;padding:.25em 1em;font-size:.95em}
+.thc.locked{opacity:.5;filter:grayscale(.7);cursor:not-allowed;box-shadow:none}
+.cvbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cvb{font:inherit;cursor:pointer;border:3px solid #e6dcc8;background:#fffaf0;border-radius:18px;padding:10px 18px;display:flex;flex-direction:column;align-items:center;min-width:170px;gap:2px}
+.cvb>span{font-size:1.8em}.cvb b{font-size:1.05em}.cvb small{color:var(--muted);font-size:.78em}
+.cvb:hover{border-color:#e4572e}
+.cvlinks{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.wzhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.wzhead h1{margin:0}
+.wzth{display:flex;align-items:center;gap:8px;font-weight:900;font-size:1.4em;color:var(--c)}
+.wzsteps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.wzs{font:inherit;font-weight:900;border:3px solid #e6dcc8;background:#fff;border-radius:999px;padding:.25em .9em .25em .3em;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--muted)}
+.wzs i{font-style:normal;width:1.6em;height:1.6em;border-radius:50%;background:#e6dcc8;color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.wzs.on{border-color:var(--c);color:var(--c)}.wzs.on i{background:var(--c)}
+.wzs.done{color:#2e9e5b;border-color:#bfe5cb}.wzs.done i{background:#2e9e5b}
+.wz .wzbody{min-height:300px}
+.stip{font-size:.8em;color:var(--muted);margin-top:6px}
+.advtog{display:block;width:100%;text-align:left;font:inherit;font-weight:900;margin-top:16px;padding:10px 14px;border:3px dashed #cfc6b4;border-radius:14px;background:#fffaf0;cursor:pointer}
+.advtog small{font-weight:400;color:var(--muted);font-size:.8em;margin-left:6px}
+.advbox{border:3px dashed #cfc6b4;border-top:0;border-radius:0 0 14px 14px;padding:4px 14px 14px;margin-top:-6px}
+@media (max-width:900px){.thcards{grid-template-columns:1fr 1fr}.wzsteps{margin-left:0}}
 </style>
 </head>
 <body>
@@ -2096,62 +2132,64 @@ function showFbGuide(){
 /* ---------- setup ---------- */
 function showSetup(prefill=''){
   document.querySelectorAll('.ov').forEach(o=>o.remove());
-  let slots=loadSlots();
+  const HAS_FB=typeof fbAdapter==='function';
+  let slots=loadSlots(),page='cover',step=1,adv=false;
   let cfg={solo:false,cpuN:1,cpuAcc:.7,musSel:[],theme:'repeat',className:prefill,n:4,level:1,money:1000,timer:0,order:'dice',endMode:'time',minutes:20,rounds:8,score:'money',allAnswer:true,allBonus:20,members:6,names:DEFAULT_NAMES.slice(),av:[null,null,null,null,null,null],pick:null};
+  const THEMES=[{k:'repeat',ic:'‖:',name:'反覆記號',sub:'反覆記號、第一二反覆、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:'6/8',name:'6/8 拍',sub:'八分音符為一拍、一小節六拍',col:'#2e86de',lock:true},{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'mus',ic:'🎼',name:'音樂家的生平',sub:'課本裡的音樂家和他們的作品',col:'#6636a3',lock:typeof MUS_LOCKED!=='undefined'&&MUS_LOCKED}];
+  const thOf=k=>THEMES.find(t=>t.k===k)||THEMES[0];
   const ov=document.createElement('div');ov.className='ov';
+  const lvHtml=()=>cfg.theme==='mus'?`<div class='lvcards' style='grid-template-columns:repeat(5,1fr)'>${[1,2,3,4,0].map(v=>v===0?`<button class='lvc${cfg.level===0?' on':''}' data-lv='0'><b>✏️ 自選</b>自己挑要考哪幾位音樂家</button>`:`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${MLV_NAME[v]}</b>${v>1?`<small style='color:var(--muted)'>前面年級全部＋</small><br>`:''}${MUS.filter(m=>m.g===v+2).map(m=>m.name).join('、')}</button>`).join('')}</div>${cfg.level===0?musPickerHtml(cfg.musSel):''}<div class='stip'>選年級：會考到該年級以前學過的所有音樂家；選「自選」：只考您勾選的音樂家。</div>`
+    :cfg.theme==='guo'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${GUO_LV_TXT[v]}</button>`).join('')}</div><div class='stip'>題型有樂器分類、猜猜我是誰；中級以上加找不同類、演奏方式。</div>`
+    :`<div class='lvcards'><button class='lvc${cfg.level===1?' on':''}' data-lv='1'><b>初級</b>建議三、四年級<br>‖: :‖ 反覆記號、終止線</button><button class='lvc${cfg.level===2?' on':''}' data-lv='2'><b>中級</b>建議四、五年級<br>＋第一、二反覆（1. 2.）、D.C.、Fine</button><button class='lvc${cfg.level===3?' on':''}' data-lv='3'><b>高級</b>建議五、六年級<br>＋${inlSegno()} D.S.、To Coda、${inlCoda()} Coda</button></div>`;
+  const teamHtml=()=>`<div class='sec'>班級名稱</div><input id='clsIn' class='clsin' value='${cfg.className}' maxlength='12' placeholder='例如：301、五年二班' list='clsList'><datalist id='clsList'>${Object.keys(slots).map(n=>`<option value='${n}'>`).join('')}</datalist><div class='stip'>用班級名稱存檔，下次可以從「繼續上次的班級」接著玩。</div>
+    <div class='sec'>遊戲模式</div><div class='seg' id='segMode'><button data-solo='0' class='${cfg.solo?'':'on'}'>👥 分組對戰</button><button data-solo='1' class='${cfg.solo?'on':''}'>🤖 單人對戰電腦</button></div>
+    ${cfg.solo?`<div class='sec'>電腦對手</div><div class='seg' id='segCpu'>${[1,2,3].map(n=>`<button data-c='${n}' class='${cfg.cpuN===n?'on':''}'>🤖 ${n} 台電腦</button>`).join('')}</div><div class='seg' id='segAcc' style='margin-top:8px'>${[[.5,'簡單（答對率約 5 成）'],[.7,'普通（約 7 成）'],[.9,'困難（約 9 成）']].map(([v,l])=>`<button data-a2='${v}' class='${cfg.cpuAcc===v?'on':''}'>${l}</button>`).join('')}</div>`:`<div class='sec'>隊伍數量</div><div class='seg' id='segN'>${[2,3,4,5,6].map(n=>`<button data-n='${n}' class='${cfg.n===n?'on':''}'>${n} 隊</button>`).join('')}</div>`}
+    <div class='sec'>隊名與頭像（點頭像可以自己選）</div><div class='names'>${Array.from({length:cfg.n},(_,k)=>`<div style='display:flex;align-items:center;gap:6px'><button class='avbtn${cfg.pick===k?' on':''}' data-av='${k}' title='點我換頭像' style='border-color:${TEAM_COLORS[k]}'>${cfg.av[k]==null?`<span style='background:#fff;color:${TEAM_COLORS[k]};font-size:22px'>?</span>`:cfg.av[k]>=0?`<img src='${BEAST[cfg.av[k]]}'>`:`<span style='background:${TEAM_COLORS[k]}'>${k+1}</span>`}</button><input data-k='${k}' value='${cfg.names[k]}' maxlength='8' style='border-color:${TEAM_COLORS[k]};color:${TEAM_COLORS[k]}'></div>`).join('')}</div>
+    ${cfg.pick!=null&&cfg.pick<cfg.n?`<div class='avpick'><div style='font-weight:900;margin-bottom:6px;color:${TEAM_COLORS[cfg.pick]}'>幫「${cfg.names[cfg.pick]||DEFAULT_NAMES[cfg.pick]}」選頭像：</div><div class='avopts'>${[...BEAST.keys(),-1].map(a=>{const own=a>=0?cfg.av.slice(0,cfg.n).indexOf(a):-1;const taken=own>=0&&own!==cfg.pick;return `<button class='avopt${cfg.av[cfg.pick]===a?' on':''}${taken?' taken':''}' data-a='${a}' ${taken?'disabled':''}>${a>=0?`<img src='${BEAST[a]}'>`:`<span class='num' style='background:${TEAM_COLORS[cfg.pick]}'>${cfg.pick+1}</span>`}<div>${a>=0?BEAST_NAME[a]:'數字'}</div>${taken?`<small style='background:${TEAM_COLORS[own]}'>${cfg.names[own]||DEFAULT_NAMES[own]} 已選</small>`:''}</button>`;}).join('')}</div><div class='stip'>已經被別組選走的頭像不能再選；沒選頭像的組，開始時會自動分配。</div></div>`:''}`;
+  const endHtml=()=>`<div class='sec'>勝利條件</div><div class='seg' id='segE'>${[['time','⏱ 限定時間'],['rounds','🔁 限定回合'],['manual','老師手動結束']].map(([v,l])=>`<button data-e='${v}' class='${cfg.endMode===v?'on':''}'>${l}</button>`).join('')}</div>
+    ${cfg.endMode==='time'?`<div class='seg' id='segMin' style='margin-top:8px'>${[10,15,20,25,30,40].map(v=>`<button data-v='${v}' class='${cfg.minutes===v?'on':''}'>${v} 分鐘</button>`).join('')}</div>`:''}
+    ${cfg.endMode==='rounds'?`<div class='seg' id='segR' style='margin-top:8px'>${[5,8,10,12,15].map(v=>`<button data-v='${v}' class='${cfg.rounds===v?'on':''}'>每組 ${v} 輪</button>`).join('')}</div>`:''}
+    <div class='seg' id='segS' style='margin-top:8px'>${[['money','♪ 音符幣最多的組獲勝'],['assets','🏠 總資產最多（音符幣＋土地）']].map(([v,l])=>`<button data-s='${v}' class='${cfg.score===v?'on':''}'>${l}</button>`).join('')}</div>
+    <div class='stip'>${cfg.endMode==='time'?'時間到時，會讓正在進行的那一組走完，再自動結算。':cfg.endMode==='rounds'?`每一組都走完 ${cfg.rounds} 次後，自動結算。`:'按右側「🏁 結束遊戲、宣布冠軍」時結算。'}</div>
+    <button class='advtog' id='advTog'>${adv?'▼':'▶'} ⚙️ 進階設定 <small>起始音符幣、遊玩順序、答題時間${cfg.solo?'':'、組員輪流、全班同時作答'}</small></button>
+    ${adv?`<div class='advbox'><div class='sec'>每隊起始 ${CI}音符幣</div><div class='seg' id='segM'>${[800,1000,1500].map(n=>`<button data-m='${n}' class='${cfg.money===n?'on':''}'>${CI}${n}</button>`).join('')}</div>
+      ${cfg.solo?'':`<div class='sec'>遊玩順序</div><div class='seg' id='segO'><button data-o='dice' class='${cfg.order==='dice'?'on':''}'>🎲 各組擲骰子比大小</button><button data-o='fixed' class='${cfg.order==='fixed'?'on':''}'>照組別順序</button></div>`}
+      <div class='sec'>答題時間</div><div class='seg' id='segT'>${[[0,'不限時'],[20,'20 秒'],[30,'30 秒'],[60,'60 秒']].map(([v,l])=>`<button data-t='${v}' class='${cfg.timer===v?'on':''}'>${l}</button>`).join('')}</div>
+      ${cfg.solo?'':`<div class='sec'>組員輪流任務（每組人數）</div><div class='seg' id='segP'>${[[0,'不使用'],[3,'3 人'],[4,'4 人'],[5,'5 人'],[6,'6 人']].map(([v,l])=>`<button data-p='${v}' class='${cfg.members===v?'on':''}'>${l}</button>`).join('')}</div><div class='stip'>每位組員發一顆寶石當作身分：${cfg.members?GEMS.slice(0,cfg.members).map((g,i)=>gemHtml(i+1)).join(' '):''}。每輪自動換人擔任 🎲擲骰手、🙋答題手，開始時會請您登記寶石座號。</div>
+      <div class='sec'>全班同時作答</div><div class='seg' id='segA'>${[[0,'關閉（只有輪到的組作答）'],[10,'開啟・答對 +10'],[20,'開啟・答對 +20'],[30,'開啟・答對 +30']].map(([v,l])=>`<button data-a='${v}' class='${(cfg.allAnswer?cfg.allBonus:0)===v?'on':''}'>${l}</button>`).join('')}</div>`}</div>`:''}`;
+  const STEPS=['難易度','班級與隊伍','勝利條件'];
   const draw=()=>{
-    ov.innerHTML=`<div class="md setup">
-      <h1>🎵 學樂大富翁</h1>
-      <p class="lead">分組輪流擲骰子、答音樂題目來買地蓋房子！適合三～六年級音樂課，難易度可以隨時調整。</p>
-      <div class="row" style="gap:10px;margin-bottom:10px"><button class="btn primary" id="tutBtn" style="flex:none">🎬 先看遊戲說明動畫</button><button class="btn" id="fbGuideBtn" style="flex:none">📖 平板連線設定教學</button><button class="btn" id="duelTBtn" style="flex:none;background:#8e5cd9;color:#fff">🎮 學生對戰（老師觀看）</button></div>
-      ${Object.keys(slots).length?`<div class="sec">📚 已存的班級進度（存在這台電腦）</div><div class="slots">${Object.entries(slots).sort((a,b)=>b[1].at-a[1].at).map(([nm,sl])=>{const st=sl.s,d=new Date(sl.at);return `<div class="slot"><div class="sn">${nm}</div><div class="si">${st.teams.length} 組・${st.theme==='mus'?'音樂家':st.theme==='guo'?'國樂器':'反覆記號'}・${lvLabel(st.level,st.theme)}・${slotStatus(st)}</div><div class="si">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 存檔</div><div class="row" style="margin-top:6px"><button class="btn good" data-res="${encodeURIComponent(nm)}">▶ 繼續</button><button class="btn" data-del="${encodeURIComponent(nm)}" title="刪除">🗑</button></div></div>`;}).join('')}</div>`:''}
-      <div class="row" style="margin:8px 0 0;justify-content:flex-end;gap:8px"><button class="mini" id="expBtn">📤 匯出全部進度</button><button class="mini" id="impBtn">📥 匯入進度</button></div>
-      <div class="sec">0. 開新遊戲：班級名稱</div>
-      <input id="clsIn" class="clsin" value="${cfg.className}" maxlength="12" placeholder="例如：301、五年二班" list="clsList"><datalist id="clsList">${Object.keys(slots).map(n=>`<option value="${n}">`).join('')}</datalist>
-      <div style="font-size:.8em;color:var(--muted);margin-top:4px">每一班用自己的名字存檔，遊戲進行中會自動存檔；下次打開時，在上面的班級進度按「繼續」就能接著玩。</div>
-      <div class="sec">1. 題目主題</div>
-      <div class="seg" id="segTh"><button data-th="repeat" class="${cfg.theme==='repeat'?'on':''}">‖: 反覆記號</button><button data-th="guo" class="${cfg.theme==='guo'?'on':''}">🏮 國樂器</button><button data-th="mus" class="${cfg.theme==='mus'?'on':''}${MUS_LOCKED?' locked':''}" ${MUS_LOCKED?'disabled title="準備中"':''}>${MUS_LOCKED?'🔒 ':''}🎼 音樂家的生平</button></div>
-      <div class="sec">遊戲模式</div>
-      <div class="seg" id="segMode"><button data-solo="0" class="${cfg.solo?'':'on'}">👥 分組對戰</button><button data-solo="1" class="${cfg.solo?'on':''}">🤖 單人對戰電腦</button></div>
-      <div class="sec">難易度</div>
-      ${cfg.theme==='mus'?`<div class="lvcards" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,0].map(v=>v===0?`<button class="lvc${cfg.level===0?' on':''}" data-lv="0"><b>✏️ 自選</b>自己挑要考哪幾位音樂家</button>`:`<button class="lvc${cfg.level===v?' on':''}" data-lv="${v}"><b>${MLV_NAME[v]}</b>${v>1?'<small style="color:var(--muted)">前面年級全部＋</small><br>':''}${MUS.filter(m=>m.g===v+2).map(m=>m.name).join('、')}</button>`).join('')}</div>
-      ${cfg.level===0?musPickerHtml(cfg.musSel):''}
-      <div style="font-size:.8em;color:var(--muted);margin-top:4px">選年級：會考到該年級以前學過的所有音樂家；選「自選」：只考您勾選的音樂家。題型有作品配對、生平故事、稱號，四年級以上加國籍，五年級以上加音樂時期。</div>`:`<div class="lvcards">
-        ${cfg.theme==='guo'?[1,2,3].map(v=>`<button class="lvc${cfg.level===v?' on':''}" data-lv="${v}"><b>${LV_NAME[v]}</b>${GUO_LV_TXT[v]}</button>`).join(''):`
-        <button class="lvc${cfg.level===1?' on':''}" data-lv="1"><b>初級</b>建議三、四年級<br>‖: :‖ 反覆記號、終止線</button>
-        <button class="lvc${cfg.level===2?' on':''}" data-lv="2"><b>中級</b>建議四、五年級<br>＋第一、二反覆（1. 2.）、D.C.、Fine</button>
-        <button class="lvc${cfg.level===3?' on':''}" data-lv="3"><b>高級</b>建議五、六年級<br>＋${inlSegno()} D.S.、To Coda、${inlCoda()} Coda</button>`}
-      </div>`}
-${cfg.solo?`<div class="sec">2. 電腦對手</div>
-      <div class="seg" id="segCpu">${[1,2,3].map(n=>`<button data-c="${n}" class="${cfg.cpuN===n?'on':''}">🤖 ${n} 台電腦</button>`).join('')}</div>
-      <div class="seg" id="segAcc" style="margin-top:8px">${[[.5,'簡單（答對率約 5 成）'],[.7,'普通（約 7 成）'],[.9,'困難（約 9 成）']].map(([v,l])=>`<button data-a2="${v}" class="${cfg.cpuAcc===v?'on':''}">${l}</button>`).join('')}</div>`:`      <div class="sec">2. 隊伍數量</div>
-      <div class="seg" id="segN">${[2,3,4,5,6].map(n=>`<button data-n="${n}" class="${cfg.n===n?'on':''}">${n} 隊</button>`).join('')}</div>`}
-      <div class="sec">3. 隊名與頭像（點頭像可以自己選）</div>
-      <div class="names">${Array.from({length:cfg.n},(_,k)=>`<div style="display:flex;align-items:center;gap:6px"><button class="avbtn${cfg.pick===k?' on':''}" data-av="${k}" title="點我換頭像" style="border-color:${TEAM_COLORS[k]}">${cfg.av[k]==null?`<span style="background:#fff;color:${TEAM_COLORS[k]};font-size:22px">?</span>`:cfg.av[k]>=0?`<img src="${BEAST[cfg.av[k]]}">`:`<span style="background:${TEAM_COLORS[k]}">${k+1}</span>`}</button><input data-k="${k}" value="${cfg.names[k]}" maxlength="8" style="border-color:${TEAM_COLORS[k]};color:${TEAM_COLORS[k]}"></div>`).join('')}</div>
-      ${cfg.pick!=null&&cfg.pick<cfg.n?`<div class="avpick"><div style="font-weight:900;margin-bottom:6px;color:${TEAM_COLORS[cfg.pick]}">幫「${cfg.names[cfg.pick]||DEFAULT_NAMES[cfg.pick]}」選頭像：</div><div class="avopts">${[...BEAST.keys(),-1].map(a=>{const own=a>=0?cfg.av.slice(0,cfg.n).indexOf(a):-1;const taken=own>=0&&own!==cfg.pick;return `<button class="avopt${cfg.av[cfg.pick]===a?' on':''}${taken?' taken':''}" data-a="${a}" ${taken?'disabled':''}>${a>=0?`<img src="${BEAST[a]}">`:`<span class="num" style="background:${TEAM_COLORS[cfg.pick]}">${cfg.pick+1}</span>`}<div>${a>=0?BEAST_NAME[a]:'數字'}</div>${taken?`<small style="background:${TEAM_COLORS[own]}">${cfg.names[own]||DEFAULT_NAMES[own]} 已選</small>`:''}</button>`;}).join('')}</div><div style="font-size:.8em;color:var(--muted);margin-top:6px">已經被別組選走的頭像不能再選；先選先贏喔！沒選頭像的組，開始遊戲時會自動分配。</div></div>`:''}
-      <div class="sec">4. 每隊起始 ${CI}音符幣</div>
-      <div class="seg" id="segM">${[800,1000,1500].map(n=>`<button data-m="${n}" class="${cfg.money===n?'on':''}">${CI}${n}</button>`).join('')}</div>
-${cfg.solo?"":`      <div class="sec">5. 遊玩順序</div>
-      <div class="seg" id="segO"><button data-o="dice" class="${cfg.order==='dice'?'on':''}">🎲 各組擲骰子比大小</button><button data-o="fixed" class="${cfg.order==='fixed'?'on':''}">照組別順序</button></div>`}
-      <div class="sec">6. 答題時間</div>
-      <div class="seg" id="segT">${[[0,'不限時'],[20,'20 秒'],[30,'30 秒'],[60,'60 秒']].map(([v,l])=>`<button data-t="${v}" class="${cfg.timer===v?'on':''}">${l}</button>`).join('')}</div>
-${cfg.solo?"":`      <div class="sec">7. 組員輪流任務（每組人數）</div>
-      <div class="seg" id="segP">${[[0,'不使用'],[3,'3 人'],[4,'4 人'],[5,'5 人'],[6,'6 人']].map(([v,l])=>`<button data-p="${v}" class="${cfg.members===v?'on':''}">${l}</button>`).join('')}</div>
-      <div style="font-size:.8em;color:var(--muted);margin-top:6px">每位組員發一顆寶石當作身分：${cfg.members?GEMS.slice(0,cfg.members).map((g,i)=>gemHtml(i+1)).join(' '):''}。每輪會自動換人擔任 🎲擲骰手、🙋答題手。人數不同的組，照最多人的組設定；按「開始遊戲」後會請您登記每顆寶石的同學座號；沒有人的寶石留空，輪到時會自動跳過。</div>
-      <div class="sec">8. 全班同時作答</div>
-      <div class="seg" id="segA">${[[0,'關閉（只有輪到的組作答）'],[10,'開啟・答對 +10'],[20,'開啟・答對 +20'],[30,'開啟・答對 +30']].map(([v,l])=>`<button data-a="${v}" class="${(cfg.allAnswer?cfg.allBonus:0)===v?'on':''}">${l}</button>`).join('')}</div>
-      <div style="font-size:.8em;color:var(--muted);margin-top:6px">每一題全部的組都用 A、B、C、D 答案卡一起作答；公布答案後，老師點選答對的其他組加分。</div>`}
-      <div class="sec">9. 勝利條件</div>
-      <div class="seg" id="segE">${[['time','⏱ 限定時間'],['rounds','🔁 限定回合'],['manual','老師手動結束']].map(([v,l])=>`<button data-e="${v}" class="${cfg.endMode===v?'on':''}">${l}</button>`).join('')}</div>
-      ${cfg.endMode==='time'?`<div class="seg" id="segMin" style="margin-top:8px">${[10,15,20,25,30,40].map(v=>`<button data-v="${v}" class="${cfg.minutes===v?'on':''}">${v} 分鐘</button>`).join('')}</div>`:''}
-      ${cfg.endMode==='rounds'?`<div class="seg" id="segR" style="margin-top:8px">${[5,8,10,12,15].map(v=>`<button data-v="${v}" class="${cfg.rounds===v?'on':''}">每組 ${v} 輪</button>`).join('')}</div>`:''}
-      <div class="seg" id="segS" style="margin-top:8px">${[['money','♪ 音符幣最多的組獲勝'],['assets','🏠 總資產最多（音符幣＋土地）']].map(([v,l])=>`<button data-s="${v}" class="${cfg.score===v?'on':''}">${l}</button>`).join('')}</div>
-      <div style="font-size:.8em;color:var(--muted);margin-top:6px">${cfg.endMode==='time'?`時間到時，會讓正在進行的那一組走完，再自動結算。遊戲中可以暫停計時或加時。`:cfg.endMode==='rounds'?`每一組都走完 ${cfg.rounds} 次後，自動結算。`:'按右側「🏁 結束遊戲、宣布冠軍」時結算。'}</div>
-      <div class="btns"><button class="btn primary big" id="go">開始遊戲 ▶</button></div>
-    </div>`;
+    slots=loadSlots();const ns=Object.keys(slots).length,T=thOf(cfg.theme);
+    if(page==='cover'){
+      ov.innerHTML=`<div class='md setup cover'><div class='cvhead'><div class='cvbeasts'>${BEAST.slice(0,5).map((b,i)=>`<img src='${b}' style='animation-delay:${i*.25}s'>`).join('')}</div><h1 class='cvt'>🎵 學樂大富翁</h1><p class='lead'>擲骰子、答題目、買地蓋房子！<b>先選一個主題</b>開始吧～</p></div>
+        <div class='thcards'>${THEMES.map(t=>`<button class='thc${t.lock?' locked':''}' data-th='${t.k}' style='--c:${t.col}' ${t.lock?'disabled':''}><span class='thi'>${t.ic}</span><b>${t.name}</b><small>${t.lock?'🔒 準備中':t.sub}</small>${t.lock?'':`<span class='thgo'>開新遊戲 ▶</span>`}</button>`).join('')}</div>
+        <div class='cvbtns'>${ns?`<button class='cvb' id='cvRes'><span>📚</span><b>繼續上次的班級</b><small>${ns} 個存檔</small></button>`:''}${HAS_FB?`<button class='cvb' id='cvDuel'><span>🎮</span><b>學生對戰</b><small>學生自己連線・老師觀看</small></button><button class='cvb' id='cvQz'><span>📝</span><b>學習單測驗</b><small>成績可下載 Excel</small></button>`:''}<button class='cvb' id='tutBtn'><span>🎬</span><b>遊戲說明動畫</b><small>第一次玩先看</small></button></div>
+        <div class='cvlinks'>${HAS_FB?`<button class='mini' id='fbGuideBtn'>📖 平板連線設定教學</button>`:`<button class='mini' id='toRemote'>📱 這台當平板遙控器</button>`}<button class='mini' id='expBtn'>📤 匯出全部進度</button><button class='mini' id='impBtn'>📥 匯入進度</button></div></div>`;
+    }else if(page==='resume'){
+      ov.innerHTML=`<div class='md setup'><div class='wzhead'><button class='btn' id='wzHome'>◀ 回首頁</button><h1>📚 繼續上次的班級</h1></div>
+        ${ns?`<div class='slots'>${Object.entries(slots).sort((a,b)=>b[1].at-a[1].at).map(([nm,sl])=>{const st=sl.s,d=new Date(sl.at);return `<div class='slot'><div class='sn'>${nm}</div><div class='si'>${st.teams.length} 組・${THEME_NAME[st.theme]||'反覆記號'}・${lvLabel(st.level,st.theme)}・${slotStatus(st)}</div><div class='si'>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 存檔</div><div class='row' style='margin-top:6px'><button class='btn good' data-res='${encodeURIComponent(nm)}'>▶ 繼續</button><button class='btn' data-del='${encodeURIComponent(nm)}' title='刪除'>🗑</button></div></div>`;}).join('')}</div>`:`<div class='rmsg'>還沒有存檔</div>`}
+        <div class='row' style='margin-top:10px;justify-content:flex-end;gap:8px'><button class='mini' id='expBtn'>📤 匯出全部進度</button><button class='mini' id='impBtn'>📥 匯入進度</button></div></div>`;
+    }else{
+      ov.innerHTML=`<div class='md setup wz' style='--c:${T.col}'><div class='wzhead'><button class='btn' id='wzHome'>◀ 換主題</button><div class='wzth'><span class='thi sm'>${T.ic}</span>${T.name}</div>
+        <div class='wzsteps'>${STEPS.map((n,i)=>`<button class='wzs${step===i+1?' on':''}${step>i+1?' done':''}' data-step='${i+1}'><i>${step>i+1?'✔':i+1}</i>${n}</button>`).join('')}</div></div>
+        <div class='wzbody'>${step===1?`<div class='sec'>選擇難易度</div>${lvHtml()}`:step===2?teamHtml():endHtml()}</div>
+        <div class='btns'>${step>1?`<button class='btn' id='wzPrev'>◀ 上一步</button>`:''}${step<3?`<button class='btn primary big' id='wzNext'>下一步 ▶</button>`:`<button class='btn good big' id='go'>開始遊戲 ▶</button>`}</div></div>`;
+    }
+    const on=(sel,fn)=>{const e=ov.querySelector(sel);if(e)e.onclick=fn;};
+    ov.querySelectorAll('.thc').forEach(b=>b.onclick=()=>{if(b.disabled)return;if(cfg.theme!==b.dataset.th){cfg.theme=b.dataset.th;cfg.level=1;}page='wz';step=1;sfx.coin();draw();});
+    on('#cvRes',()=>{page='resume';draw();});
+    on('#cvDuel',()=>{location.href=pageURL({watch:''});});
+    on('#cvQz',()=>{location.href=pageURL({watch:'',qz:'1'});});
+    on('#tutBtn',showTutorial);
+    on('#fbGuideBtn',()=>{if(typeof showFbGuide==='function')showFbGuide();});
+    on('#toRemote',()=>{if(typeof enterRemote==='function')enterRemote();});
+    on('#wzHome',()=>{page='cover';cfg.pick=null;draw();});
+    on('#wzPrev',()=>{step--;cfg.pick=null;draw();});
+    on('#wzNext',()=>{if(step===1&&cfg.theme==='mus'&&cfg.level===0&&!cfg.musSel.length){toast('請至少選 1 位音樂家');return;}step++;cfg.pick=null;draw();ov.querySelector('.md').scrollTop=0;});
+    ov.querySelectorAll('.wzs').forEach(b=>b.onclick=()=>{step=+b.dataset.step;cfg.pick=null;draw();});
+    on('#advTog',()=>{adv=!adv;draw();});
     ov.querySelectorAll('.lvc').forEach(b=>b.onclick=()=>{const v=+b.dataset.lv;if(v===0&&cfg.level!==0&&!cfg.musSel.length)MUS.filter(m=>m.g<=Math.max(cfg.level,1)+2).forEach(m=>cfg.musSel.push(m.id));cfg.level=v;draw();});
-    ov.querySelectorAll('#segTh button').forEach(b=>b.onclick=()=>{if(b.disabled)return;cfg.theme=b.dataset.th;cfg.level=1;draw();});
-    if(cfg.theme==='mus'&&cfg.level===0)bindMusPicker(ov,cfg.musSel,draw);
+    if(page==='wz'&&step===1&&cfg.theme==='mus'&&cfg.level===0)bindMusPicker(ov,cfg.musSel,draw);
     ov.querySelectorAll('#segN button').forEach(b=>b.onclick=()=>{cfg.n=+b.dataset.n;draw();});
     ov.querySelectorAll('#segMode button').forEach(b=>b.onclick=()=>{cfg.solo=b.dataset.solo==='1';if(cfg.solo){cfg.n=1+cfg.cpuN;cfg.names[0]=cfg.names[0]==='第一組'?'玩家':cfg.names[0];for(let k=1;k<6;k++)cfg.names[k]=`電腦 ${k}`;}else{cfg.n=4;cfg.names=DEFAULT_NAMES.slice();}draw();});
     ov.querySelectorAll('#segCpu button').forEach(b=>b.onclick=()=>{cfg.cpuN=+b.dataset.c;cfg.n=1+cfg.cpuN;draw();});
@@ -2168,31 +2206,21 @@ ${cfg.solo?"":`      <div class="sec">7. 組員輪流任務（每組人數）</d
     ov.querySelectorAll('.names input').forEach(inp=>inp.oninput=()=>{cfg.names[+inp.dataset.k]=inp.value;});
     ov.querySelectorAll('.avbtn').forEach(b=>b.onclick=()=>{const k=+b.dataset.av;cfg.pick=cfg.pick===k?null:k;draw();});
     ov.querySelectorAll('.avopt').forEach(b=>b.onclick=()=>{if(b.disabled)return;const a=+b.dataset.a,k=cfg.pick;if(a>=0){const o=cfg.av.slice(0,cfg.n).indexOf(a);if(o>=0&&o!==k)return;}cfg.av[k]=a;cfg.pick=null;sfx.coin();draw();});
-    ov.querySelector('#tutBtn').onclick=showTutorial;
-    ov.querySelector('#fbGuideBtn').onclick=showFbGuide;
-    const ci=ov.querySelector('#clsIn');ci.oninput=()=>{cfg.className=ci.value;};
+    {const ci=ov.querySelector('#clsIn');if(ci)ci.oninput=()=>{cfg.className=ci.value;};}
     ov.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{const nm=decodeURIComponent(b.dataset.res);const sl=loadSlots()[nm];if(!sl)return;S=migrateBoard(sl.s);S.busy=false;S.className=nm;SOUND=S.sound!==false;if(S.end&&S.end.mode==='time'&&!S.over&&S.end.left>0)S.end.paused=true;ov.remove();start();log(`載入「${nm}」的進度`);toast(`📚 已載入「${nm}」${S.end&&S.end.paused&&S.end.mode==='time'?'，計時已暫停，按 ▶ 繼續':''}`);setTimeout(()=>{if(!S.over)announceTurn();},500);});
-    ov.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const nm=decodeURIComponent(b.dataset.del);const v=await modal({manual:true,title:`刪除「${nm}」的進度？`,html:'刪除後就不能復原了。',buttons:[{label:'取消',v:0},{label:'刪除',v:1,cls:'primary'}]});if(v){const o=loadSlots();delete o[nm];writeSlots(o);slots=o;draw();}});
-    ov.querySelector('#expBtn').onclick=async()=>{const txt=btoa(unescape(encodeURIComponent(JSON.stringify(loadSlots()))));
-      const box=modal({manual:true,title:'📤 匯出全部班級進度',html:`<p style="font-size:.85em">把下面這串文字複製起來（例如貼到 Email 或記事本），到另一台電腦按「📥 匯入進度」貼上，就能接著玩。</p><textarea id="expTa" class="ta" readonly>${txt}</textarea><div style="margin-top:8px"><button class="btn primary" id="cpBtn">📋 複製</button> <span id="cpMsg" style="color:var(--good);font-weight:700"></span></div>`,buttons:[{label:'關閉',v:1}]});
+    ov.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const nm=decodeURIComponent(b.dataset.del);const v=await modal({manual:true,title:`刪除「${nm}」的進度？`,html:'刪除後就不能復原了。',buttons:[{label:'取消',v:0},{label:'刪除',v:1,cls:'primary'}]});if(v){const o=loadSlots();delete o[nm];writeSlots(o);draw();}});
+    on('#expBtn',async()=>{const txt=btoa(unescape(encodeURIComponent(JSON.stringify(loadSlots()))));
+      const box=modal({manual:true,title:'📤 匯出全部班級進度',html:`<p style='font-size:.85em'>把下面這串文字複製起來（例如貼到 Email 或記事本），到另一台電腦按「📥 匯入進度」貼上，就能接著玩。</p><textarea id='expTa' class='ta' readonly>${txt}</textarea><div style='margin-top:8px'><button class='btn primary' id='cpBtn'>📋 複製</button> <span id='cpMsg' style='color:var(--good);font-weight:700'></span></div>`,buttons:[{label:'關閉',v:1}]});
       setTimeout(()=>{const cb=document.querySelector('#cpBtn');if(cb)cb.onclick=async()=>{const ta=document.querySelector('#expTa');ta.select();try{await navigator.clipboard.writeText(txt);document.querySelector('#cpMsg').textContent='已複製！';}catch(e){document.querySelector('#cpMsg').textContent='請按 Ctrl+C 複製選取的文字';}};},50);
-      await box;};
-    ov.querySelector('#impBtn').onclick=()=>{
-      const o2=document.createElement('div');o2.className='ov';o2.style.zIndex=60;
-      o2.innerHTML=`<div class="md" style="max-width:640px"><h2>📥 匯入班級進度</h2><p style="font-size:.85em">貼上從別台電腦「匯出」的文字。同名的班級會被匯入的進度取代。</p><textarea id="impTa" class="ta" placeholder="在這裡貼上…"></textarea><div id="impMsg" style="color:var(--bad);font-weight:700;min-height:1.4em"></div><div class="btns"><button class="btn" id="impNo">取消</button><button class="btn primary" id="impOk">匯入</button></div></div>`;
-      document.body.appendChild(o2);
-      o2.querySelector('#impNo').onclick=()=>o2.remove();
-      o2.querySelector('#impOk').onclick=()=>{
-        try{const data=JSON.parse(decodeURIComponent(escape(atob(o2.querySelector('#impTa').value.trim()))));
-          const ks=Object.keys(data).filter(k=>data[k]&&data[k].s&&data[k].s.teams);if(!ks.length)throw 0;
-          const o=loadSlots();ks.forEach(k=>o[k]=data[k]);writeSlots(o);slots=o;o2.remove();toast(`📥 匯入了 ${ks.length} 個班級的進度`);draw();
-        }catch(e){o2.querySelector('#impMsg').textContent='這段文字看不懂，請確認有完整複製。';}
-      };
-    };
-    ov.querySelector('#go').onclick=async()=>{
-      if(cfg.theme==='mus'&&cfg.level===0&&!cfg.musSel.length){toast('請至少選 1 位音樂家');return;}
+      await box;});
+    on('#impBtn',()=>{const o2=document.createElement('div');o2.className='ov';o2.style.zIndex=60;
+      o2.innerHTML=`<div class='md' style='max-width:640px'><h2>📥 匯入班級進度</h2><p style='font-size:.85em'>貼上從別台電腦「匯出」的文字。同名的班級會被匯入的進度取代。</p><textarea id='impTa' class='ta' placeholder='在這裡貼上…'></textarea><div id='impMsg' style='color:var(--bad);font-weight:700;min-height:1.4em'></div><div class='btns'><button class='btn' id='impNo'>取消</button><button class='btn primary' id='impOk'>匯入</button></div></div>`;
+      document.body.appendChild(o2);o2.querySelector('#impNo').onclick=()=>o2.remove();
+      o2.querySelector('#impOk').onclick=()=>{try{const data=JSON.parse(decodeURIComponent(escape(atob(o2.querySelector('#impTa').value.trim()))));const ks=Object.keys(data).filter(k=>data[k]&&data[k].s&&data[k].s.teams);if(!ks.length)throw 0;const o=loadSlots();ks.forEach(k=>o[k]=data[k]);writeSlots(o);o2.remove();toast(`📥 匯入了 ${ks.length} 個班級的進度`);draw();}catch(e){o2.querySelector('#impMsg').textContent='這段文字看不懂，請確認有完整複製。';}};});
+    on('#go',async()=>{
+      if(cfg.theme==='mus'&&cfg.level===0&&!cfg.musSel.length){toast('請至少選 1 位音樂家');step=1;draw();return;}
       cfg.className=(cfg.className||'').trim()||'未命名班級';
-      if(loadSlots()[cfg.className]&&!loadSlots()[cfg.className].s.over){const ok=await modal({manual:true,title:`「${cfg.className}」已經有存檔`,html:'開新遊戲會蓋掉這一班原本的進度，確定嗎？（想接著玩請按「取消」，再按上面的「▶ 繼續」）',buttons:[{label:'取消',v:0},{label:'蓋掉，開新遊戲',v:1,cls:'primary'}]});if(!ok)return;}
+      if(loadSlots()[cfg.className]&&!loadSlots()[cfg.className].s.over){const ok=await modal({manual:true,title:`「${cfg.className}」已經有存檔`,html:'開新遊戲會蓋掉這一班原本的進度，確定嗎？（想接著玩請按「取消」，回首頁按「繼續上次的班級」）',buttons:[{label:'取消',v:0},{label:'蓋掉，開新遊戲',v:1,cls:'primary'}]});if(!ok)return;}
       {const used=cfg.av.slice(0,cfg.n).filter(v=>v!=null&&v>=0);const free=[...BEAST.keys()].filter(v=>!used.includes(v));for(let k=0;k<cfg.n;k++)if(cfg.av[k]==null)cfg.av[k]=free.length?free.shift():-1;}
       if(cfg.solo){cfg.members=0;cfg.allAnswer=false;cfg.order='fixed';}
       let teams=Array.from({length:cfg.n},(_,k)=>({no:k+1,av:cfg.av[k],name:(cfg.names[k]||'').trim()||DEFAULT_NAMES[k],color:TEAM_COLORS[k],money:cfg.money,pos:0,skip:0}));
@@ -2202,7 +2230,7 @@ ${cfg.solo?"":`      <div class="sec">7. 組員輪流任務（每組人數）</d
       if(cfg.order==='dice')teams=await decideOrder(teams);
       S={boardVer:BOARD_VER,className:cfg.className,teams,props:{},cur:0,round:1,theme:cfg.theme,level:cfg.level,musSel:cfg.theme==='mus'&&cfg.level===0?cfg.musSel.slice():null,timer:cfg.timer,log:[],busy:false,sound:SOUND,over:false,end:{mode:cfg.endMode,left:cfg.minutes*60,rounds:cfg.rounds,score:cfg.score,paused:false},allAnswer:cfg.allAnswer,allBonus:cfg.allBonus,members:cfg.members,solo:cfg.solo,cpuAcc:cfg.cpuAcc};
       start();setTimeout(announceTurn,400);log(`遊戲開始！主題：${THEME_NAME[curTheme()]}・${lvLabel(S.level)}`);log(`遊玩順序：${S.teams.map(t=>t.name).join(' → ')}`);save();
-    };
+    });
   };
   draw();document.body.appendChild(ov);
 }
@@ -2368,13 +2396,13 @@ function showWatchPicker(){
   document.querySelectorAll('.ov').forEach(o=>o.remove());$('#app').style.display='none';
   let box=$('#watch');if(!box){box=document.createElement('div');box.id='watch';document.body.appendChild(box);}
   const draw=()=>{const a=wClasses();
-    box.innerHTML=`<div class="whead"><b>👀 學生對戰・選擇班級</b><span style="flex:1"></span><button class="btn" id="wBack">◀ 回大富翁</button></div>
+    box.innerHTML=`<div class="whead"><b>${qs.get('qz')?'📝 學習單測驗':'👀 學生對戰'}・選擇班級</b><span style="flex:1"></span><button class="btn" id="wBack">◀ 回大富翁</button></div>
       <p class="wtip">每一班有自己的 QR Code 和觀看頁，各班的對戰結果會分開保存（存在雲端，換電腦也看得到，只要輸入同一個班級碼）。</p>
       <div class="wcls">${a.map((c,i)=>`<div class="wclsc"><button class="wgo" data-i="${i}"><b>${esc(c.n)}</b><small>班級碼 ${esc(c.w)}</small></button><span class="wclsb"><button class="mini" data-ren="${i}">✏️ 改名</button><button class="mini" data-del="${i}">🗑 刪除</button></span></div>`).join('')||'<div class="rmsg" style="grid-column:1/-1">還沒有班級，請在下面新增。</div>'}</div>
       <div class="wadd"><b>＋ 新增班級</b><input id="wN" maxlength="12" placeholder="班級名稱，例如 301"><input id="wC" maxlength="6" placeholder="班級碼（選填）" style="width:9em;text-transform:uppercase"><button class="btn good" id="wAdd">新增</button>
         <div class="wtip" style="width:100%">班級碼留空會自動產生。若要在另一台電腦看同一班，就在這裡填上原本的班級碼。</div></div>`;
     box.querySelector('#wBack').onclick=()=>{location.href=location.origin+location.pathname+(MOCK?'?mock=1':'');};
-    box.querySelectorAll('.wgo').forEach(b=>b.onclick=()=>{const c=wClasses()[+b.dataset.i];location.href=pageURL({watch:c.w});});
+    box.querySelectorAll('.wgo').forEach(b=>b.onclick=()=>{const c=wClasses()[+b.dataset.i];location.href=pageURL({watch:c.w,qz:qs.get('qz')||''});});
     box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const a=wClasses(),c=a[+b.dataset.del];const v=await modal({manual:true,title:`刪除「${esc(c.n)}」？`,html:'只會從這台電腦的清單移除，雲端上的對戰結果不會刪掉。',buttons:[{label:'取消',v:0},{label:'刪除',v:1,cls:'primary'}]});if(v){a.splice(+b.dataset.del,1);wSaveCls(a);draw();}});
     box.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const a=wClasses(),c=a[+b.dataset.ren];const nn=prompt('新的班級名稱',c.n);if(nn&&nn.trim()){c.n=nn.trim().slice(0,12);wSaveCls(a);draw();}});
     box.querySelector('#wAdd').onclick=()=>{const n=box.querySelector('#wN').value.trim();let w=box.querySelector('#wC').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -2430,6 +2458,7 @@ async function showWatch(W){
     }).join('');
   };
   dba.onValue('rooms/'+W+'/games',v=>{games=v||{};draw();});
+  if(qs.get('qz'))showQuizMgr(W,CN,dba);
   setInterval(draw,5000);
 }
 
