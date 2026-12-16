@@ -632,7 +632,7 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
     <div class="panel" id="duelPanel"></div>
     <div class="panel" id="tchPanel">
       <h3>⚙️ 老師設定（隨時可調）</h3>
-      <label>題目主題 <select id="thSel"><option value="repeat">‖: 反覆記號</option><option value="68">🎵 6/8 拍</option><option value="guo">🏮 國樂器</option><option value="mus">🎼 音樂家的生平</option></select></label>
+      <label>題目主題 <select id="thSel"><option value="repeat">‖: 反覆記號</option><option value="68">🎵 68 拍</option><option value="guo">🏮 國樂器</option><option value="mus">🎼 音樂家的生平</option></select></label>
       <label>難易度
         <select id="lvSel">
           <option value="1">初級：‖: :‖ 反覆</option>
@@ -986,7 +986,7 @@ function editMusSel(){
 /* ---------- 主題：6/8 拍 ---------- */
 const TS68="<span class='ts68'><i>6</i><i>8</i></span>";
 const ts68=h=>typeof h==='string'?h.replace(/6\/8/g,TS68):h;
-const unTs68=h=>String(h||'').replace(/<span class='ts68'><i>6<\/i><i>8<\/i><\/span>/g,'6/8');
+const unTs68=h=>String(h||'').replace(/<span class='ts68'><i>6<\/i><i>8<\/i><\/span>/g,'68').replace(/6\/8/g,'68');
 const R68_V={s:.5,ss:1,e:1,ee:2,eee:3,q:2,qd:3,h:4,hd:6};
 const R68_NAME={e:'八分音符',q:'四分音符',qd:'附點四分音符',h:'二分音符',hd:'附點二分音符',s:'十六分音符',ss:'兩個十六分音符'};
 const R68_LV_TXT={1:'拍號的意思、各種音符在 6/8 拍是幾拍',2:'＋算一小節幾拍、找出完整的小節、還差幾拍',3:'＋補上缺少的音符、和 3/4 拍比較'};
@@ -1024,7 +1024,7 @@ function r68Measure(total){
   }
   return u;
 }
-function r68Q(level){const q=r68Q0(level);q.prompt=ts68(q.prompt);q.explain=ts68(q.explain);q.options.forEach(o=>o.html=ts68(o.html));return q;}
+function r68Q(level){const q=r68Q0(level);q.title=ts68(q.title);q.prompt=ts68(q.prompt);q.explain=ts68(q.explain);q.options.forEach(o=>o.html=ts68(o.html));return q;}
 function r68Q0(level){
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   const types=level===1?[['mean',.3],['val',.45],['fact',.25]]:level===2?[['val',.2],['count',.3],['full',.25],['need',.25]]:[['count',.15],['full',.2],['fill',.3],['cmp',.15],['need',.2]];
@@ -1073,7 +1073,7 @@ function r68Q0(level){
 }
 function showR68Help(){
   const rows=['e','ss','q','qd','h','hd'].map(n=>`<tr><td>${r68Svg([n],{ts:false,bar:false,mini:true})}</td><td><b>${R68_NAME[n]}</b></td><td class='n'>${n==='ss'?'各半拍，合起來 1 拍':r68Beat(R68_V[n])}</td></tr>`).join('');
-  modal({manual:true,title:'📖 6/8 拍小百科',html:ts68(`<p><b>6/8 拍</b>：下面的 8 表示<b>以八分音符為一拍</b>，上面的 6 表示<b>每小節有 6 拍</b>。</p><p>常見強弱：<b>強、弱、弱、次強、弱、弱</b>（三個八分音符一組，一小節分成兩大組）。</p><table class='rank r68tab'><tr><th>音符</th><th>名稱</th><th>在 6/8 拍是幾拍</th></tr>${rows}</table><p style='margin-top:8px'>範例小節：</p><div class='svgwrap'>${r68Svg(['eee','q','e'])}</div>`),buttons:[{label:'關閉',v:1,cls:'primary'}]});
+  modal({manual:true,title:ts68('📖 6/8 拍小百科'),html:ts68(`<p><b>6/8 拍</b>：下面的 8 表示<b>以八分音符為一拍</b>，上面的 6 表示<b>每小節有 6 拍</b>。</p><p>常見強弱：<b>強、弱、弱、次強、弱、弱</b>（三個八分音符一組，一小節分成兩大組）。</p><table class='rank r68tab'><tr><th>音符</th><th>名稱</th><th>在 6/8 拍是幾拍</th></tr>${rows}</table><p style='margin-top:8px'>範例小節：</p><div class='svgwrap'>${r68Svg(['eee','q','e'])}</div>`),buttons:[{label:'關閉',v:1,cls:'primary'}]});
 }
 
 /* ---------- 主題：國樂器 ---------- */
@@ -1265,7 +1265,7 @@ function renderCenter(){
   if(!S||!$('#turnName'))return;
   const t=cur();
   const bi=avImg(t,S.cur);$('#turnName').innerHTML=(bi?`<img class="beast" src="${bi}" style="background:#fff;border-radius:50%;margin-right:.2em">`:'')+t.name;$('#turnName').style.background=t.color;
-  $('#lvChip').textContent=`${S.className?S.className+'・':''}${curTheme()==='mus'?'🎼 音樂家・':curTheme()==='guo'?'🏮 國樂器・':curTheme()==='68'?'🎵 6/8 拍・':'‖: 反覆記號・'}${lvLabel(S.level)}`;
+  $('#lvChip').textContent=`${S.className?S.className+'・':''}${curTheme()==='mus'?'🎼 音樂家・':curTheme()==='guo'?'🏮 國樂器・':curTheme()==='68'?'🎵 68 拍・':'‖: 反覆記號・'}${lvLabel(S.level)}`;
   $('#log').innerHTML=S.log.map(l=>`<div><i style="background:${l.c}"></i>${l.msg}</div>`).join('');
   $('#rollBtn').disabled=!!S.busy||!!S.over;
   const rr=roles(t);$('#rolesBox').innerHTML=rr?rolesHtml(rr):'';$('#rollTxt').innerHTML=t.cpu?'🤖 電腦回合…':rr?`${gemSeat(t,rr.roll)}<br>擲骰子`:'擲骰子';if(t.cpu)$('#rollBtn').disabled=true;
@@ -1635,7 +1635,7 @@ function bindSide(){
   $('#allChk').onchange=e=>{S.allAnswer=e.target.checked;if(!S.allBonus)S.allBonus=20;log(`全班同時作答：${S.allAnswer?'開啟':'關閉'}`);save();};
   $('#sndChk').onchange=e=>{SOUND=e.target.checked;S.sound=SOUND;save();};
   $('#helpBtn').onclick=()=>curTheme()==='mus'?showMusHelp():curTheme()==='guo'?showGuoHelp():curTheme()==='68'?showR68Help():showHelp();
-  $('#thSel').onchange=e=>{S.theme=e.target.value;S.level=S.theme==='mus'?Math.min(S.level,4):Math.min(S.level,3);syncSide();log(`老師把題目主題換成「${THEME_NAME[S.theme]||'反覆記號'}」`);render();save();};
+  $('#thSel').onchange=e=>{S.theme=e.target.value;S.level=S.theme==='mus'?Math.min(S.level,4):Math.min(S.level,3);syncSide();log(`老師把題目主題換成「${ts68(THEME_NAME[S.theme]||'反覆記號')}」`);render();save();};
   $('#tutSideBtn').onclick=showTutorial;
   $('#remoteBtn').onclick=showConnect;
   $('#seatBtn').onclick=async()=>{if(!S)return;if(!S.members){S.members=6;syncSide();}await editSeats(S.teams,S.members,false,S.className||'');log('老師更新了寶石座號');render();save();};
@@ -1644,7 +1644,7 @@ function bindSide(){
   $('#newBtn').onclick=async()=>{if(S&&S.busy)return;const v=await modal({manual:true,title:'存檔並回到班級選單？',html:`「${S&&S.className||'未命名班級'}」的進度會存在這台電腦上，下次可以從班級選單繼續。`,buttons:[{label:'取消',v:0},{label:'💾 存檔並離開',v:1,cls:'primary'}]});if(v){save();showSetup();}};
   document.addEventListener('keydown',e=>{if(e.code==='Space'&&!document.querySelector('.ov')&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();hostRoll();}});
 }
-function syncSide(){{if(MUS_LOCKED&&S&&S.theme==='mus'){S.theme='repeat';S.level=Math.max(1,Math.min(S.level||1,3));}const mo=document.querySelector('#thSel option[value="mus"]');if(mo){mo.disabled=MUS_LOCKED;mo.textContent=MUS_LOCKED?'🔒 音樂家的生平（準備中）':'🎼 音樂家的生平';}const th=curTheme();$('#thSel').value=th;$('#lvSel').innerHTML=th==='mus'?Object.entries(MLV_NAME).map(([v,n])=>`<option value="${v}">${n}（累積到${n}）</option>`).join('')+`<option value="0">✏️ 自選音樂家${S.musSel&&S.musSel.length?`（${S.musSel.length} 位）`:''}…</option>`:(th==='guo'||th==='68')?[1,2,3].map(v=>`<option value="${v}">${LV_NAME[v]}：${(th==='68'?R68_LV_TXT:GUO_LV_TXT)[v].slice(0,14)}…</option>`).join(''):'<option value="1">初級：‖: :‖ 反覆</option><option value="2">中級：＋第一、二反覆、D.C.、Fine</option><option value="3">高級：＋D.S.、Segno、Coda</option>';}$('#memSel').value=S.members||0;$('#allChk').checked=S.allAnswer!==false;$('#lvSel').value=S.level;$('#tmSel').value=S.timer;$('#sndChk').checked=SOUND;}
+function syncSide(){{if(MUS_LOCKED&&S&&S.theme==='mus'){S.theme='repeat';S.level=Math.max(1,Math.min(S.level||1,3));}const mo=document.querySelector('#thSel option[value="mus"]');if(mo){mo.disabled=MUS_LOCKED;mo.textContent=MUS_LOCKED?'🔒 音樂家的生平（準備中）':'🎼 音樂家的生平';}const th=curTheme();$('#thSel').value=th;$('#lvSel').innerHTML=th==='mus'?Object.entries(MLV_NAME).map(([v,n])=>`<option value="${v}">${n}（累積到${n}）</option>`).join('')+`<option value="0">✏️ 自選音樂家${S.musSel&&S.musSel.length?`（${S.musSel.length} 位）`:''}…</option>`:(th==='guo'||th==='68')?[1,2,3].map(v=>`<option value="${v}">${LV_NAME[v]}：${unTs68((th==='68'?R68_LV_TXT:GUO_LV_TXT)[v]).slice(0,14)}…</option>`).join(''):'<option value="1">初級：‖: :‖ 反覆</option><option value="2">中級：＋第一、二反覆、D.C.、Fine</option><option value="3">高級：＋D.S.、Segno、Coda</option>';}$('#memSel').value=S.members||0;$('#allChk').checked=S.allAnswer!==false;$('#lvSel').value=S.level;$('#tmSel').value=S.timer;$('#sndChk').checked=SOUND;}
 function showHelp(){
   const lv=S?S.level:3;
   const items=SYMS.map(s=>`<div class="help-item"><div>${s.svg()}</div><div><div class="hn">${s.name}<span class="lvtag">${LV_NAME[s.lv]}</span></div><div class="hm">${s.mean}</div></div></div>`).join('');
@@ -2252,7 +2252,7 @@ function showSetup(prefill=''){
   const thOf=k=>THEMES.find(t=>t.k===k)||THEMES[0];
   const ov=document.createElement('div');ov.className='ov';
   const lvHtml=()=>cfg.theme==='mus'?`<div class='lvcards' style='grid-template-columns:repeat(5,1fr)'>${[1,2,3,4,0].map(v=>v===0?`<button class='lvc${cfg.level===0?' on':''}' data-lv='0'><b>✏️ 自選</b>自己挑要考哪幾位音樂家</button>`:`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${MLV_NAME[v]}</b>${v>1?`<small style='color:var(--muted)'>前面年級全部＋</small><br>`:''}${MUS.filter(m=>m.g===v+2).map(m=>m.name).join('、')}</button>`).join('')}</div>${cfg.level===0?musPickerHtml(cfg.musSel):''}<div class='stip'>選年級：會考到該年級以前學過的所有音樂家；選「自選」：只考您勾選的音樂家。</div>`
-    :cfg.theme==='68'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${R68_LV_TXT[v]}</button>`).join('')}</div><div class='stip'>音符會畫在一條線的節奏譜上，建議五年級學過 6/8 拍後使用。</div>`
+    :cfg.theme==='68'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${ts68(R68_LV_TXT[v])}</button>`).join('')}</div><div class='stip'>音符會畫在一條線的節奏譜上，建議五年級學過 6/8 拍後使用。</div>`
     :cfg.theme==='guo'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${GUO_LV_TXT[v]}</button>`).join('')}</div><div class='stip'>題型有樂器分類、猜猜我是誰；中級以上加找不同類、演奏方式。</div>`
     :`<div class='lvcards'><button class='lvc${cfg.level===1?' on':''}' data-lv='1'><b>初級</b>建議三、四年級<br>‖: :‖ 反覆記號、終止線</button><button class='lvc${cfg.level===2?' on':''}' data-lv='2'><b>中級</b>建議四、五年級<br>＋第一、二反覆（1. 2.）、D.C.、Fine</button><button class='lvc${cfg.level===3?' on':''}' data-lv='3'><b>高級</b>建議五、六年級<br>＋${inlSegno()} D.S.、To Coda、${inlCoda()} Coda</button></div>`;
   const teamHtml=()=>`<div class='sec'>班級名稱</div><input id='clsIn' class='clsin' value='${cfg.className}' maxlength='12' placeholder='例如：301、五年二班' list='clsList'><datalist id='clsList'>${Object.keys(slots).map(n=>`<option value='${n}'>`).join('')}</datalist><div class='stip'>用班級名稱存檔，下次可以從「繼續上次的班級」接著玩。</div>
@@ -2343,7 +2343,7 @@ function showSetup(prefill=''){
       if(cfg.members)teams=await editSeats(teams,cfg.members,true,cfg.className);
       if(cfg.order==='dice')teams=await decideOrder(teams);
       S={boardVer:BOARD_VER,className:cfg.className,teams,props:{},cur:0,round:1,theme:cfg.theme,level:cfg.level,musSel:cfg.theme==='mus'&&cfg.level===0?cfg.musSel.slice():null,timer:cfg.timer,log:[],busy:false,sound:SOUND,over:false,end:{mode:cfg.endMode,left:cfg.minutes*60,rounds:cfg.rounds,score:cfg.score,paused:false},allAnswer:cfg.allAnswer,allBonus:cfg.allBonus,members:cfg.members,solo:cfg.solo,cpuAcc:cfg.cpuAcc};
-      start();setTimeout(announceTurn,400);log(`遊戲開始！主題：${THEME_NAME[curTheme()]}・${lvLabel(S.level)}`);log(`遊玩順序：${S.teams.map(t=>t.name).join(' → ')}`);save();
+      start();setTimeout(announceTurn,400);log(`遊戲開始！主題：${ts68(THEME_NAME[curTheme()])}・${lvLabel(S.level)}`);log(`遊玩順序：${S.teams.map(t=>t.name).join(' → ')}`);save();
     });
   };
   draw();document.body.appendChild(ov);
@@ -2419,7 +2419,7 @@ function showDuelHostSetup(W){
         end:{mode:'time',left:minutes*60,rounds:8,score:'assets',paused:false},allAnswer:true,allBonus:20,members:0,solo:false,cpuAcc:.7,
         duel:{w:W||'',host:0,tb}};
       S.roomCode=newRoomCode();
-      start();log(`學生對戰開始！${THEME_NAME[S.theme]}・${lvLabel(S.level)}・${minutes} 分鐘`);
+      start();log(`學生對戰開始！${ts68(THEME_NAME[S.theme])}・${lvLabel(S.level)}・${minutes} 分鐘`);
       S.end.paused=true;
       setTimeout(showDuelWait,500);
     };
@@ -2621,7 +2621,7 @@ const qzPlain=h=>{const d=document.createElement('div');d.innerHTML=unTs68(h).re
 async function qzXlsx(c,rows,CN,cr,ct){
   const EX=await loadExcelJS();
   const wb=new EX.Workbook();wb.creator='學樂大富翁';
-  const qn=c.n,th=THEME_NAME[c.theme||'repeat'],fmtT=t=>{if(!t)return'';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;};
+  const qn=c.n,th=unTs68(THEME_NAME[c.theme||'repeat']),fmtT=t=>{if(!t)return'';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;};
   const thin={style:'thin',color:{argb:'FFD9CFBC'}},bd={top:thin,left:thin,bottom:thin,right:thin};
   const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
   const ws=wb.addWorksheet('成績',{views:[{state:'frozen',xSplit:2,ySplit:3}]});
@@ -2710,7 +2710,7 @@ async function showQuizMgr(W,CN,dba){
       ov.querySelectorAll('#qzR button').forEach(b=>b.onclick=()=>{rt=b.dataset.v;draw();});
       ov.querySelectorAll('#qzTh button').forEach(b=>b.onclick=()=>{th=b.dataset.v;draw();});
       ov.querySelector('#qzC').onclick=()=>ov.remove();
-      ov.querySelector('#qzOk').onclick=async()=>{const name=(ov.dataset.nm||'').trim()||`${THEME_NAME[th]}學習單（${LV_NAME[lv]}）`;
+      ov.querySelector('#qzOk').onclick=async()=>{const name=(ov.dataset.nm||'').trim()||`${unTs68(THEME_NAME[th])}學習單（${LV_NAME[lv]}）`;
         const id=newRoomCode(),cfg={name,level:lv,n,fb:fbm,retake:rt,open:true,seed:Math.floor(Math.random()*2**31),theme:th,t:Date.now()};
         await dba.set('rooms/'+W+'/quizzes/'+id+'/cfg',cfg);ov.remove();setTimeout(()=>showQr(id),400);};
     };
