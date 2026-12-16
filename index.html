@@ -629,6 +629,10 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
 .cover .thi{width:2em;height:2em;font-size:1.6em}
 .cover .thc b{font-size:1.3em}.cover .thc small{min-height:0}
 .cover .cvb{padding:6px 16px}.cover .cvb>span{font-size:1.5em}
+
+.opev{margin:8px 0 0;display:flex;flex-direction:column;gap:4px;font-size:.62em}
+.opev>div{background:#fff8e6;border:2px solid #e8d7a8;border-radius:10px;padding:4px 10px}
+.ophelp{font-size:.85em;max-height:70vh;overflow:auto}.ophelp h3{margin:12px 0 6px}.ophelp ol{margin:0;padding-left:1.4em;line-height:1.7}
 </style>
 </head>
 <body>
@@ -639,7 +643,7 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
     <div class="panel" id="duelPanel"></div>
     <div class="panel" id="tchPanel">
       <h3>⚙️ 老師設定（隨時可調）</h3>
-      <label>題目主題 <select id="thSel"><option value="guo">🏮 國樂器</option><option value="repeat">‖: 反復記號</option><option value="68">🎵 68 拍</option><option value="mus">🎼 音樂家的生平</option></select></label>
+      <label>題目主題 <select id="thSel"><option value="guo">🏮 國樂器</option><option value="repeat">‖: 反復記號</option><option value="68">🎵 68 拍</option><option value="opera">🎭 歌劇</option><option value="mus">🎼 音樂家的生平</option></select></label>
       <label>難易度
         <select id="lvSel">
           <option value="1">初級：‖: :‖ 反復</option>
@@ -919,7 +923,7 @@ const ERA_NAME={b:'巴洛克時期',c:'古典時期',r:'浪漫時期'};
 const MUS_LOCKED=true;
 const MLV_NAME={1:'三年級',2:'四年級',3:'五年級',4:'六年級'};
 const curTheme=()=>(S&&S.theme)||'repeat';
-const THEME_NAME={repeat:'反復記號','68':'6/8 拍',guo:'國樂器',mus:'音樂家的生平'};
+const THEME_NAME={repeat:'反復記號','68':'6/8 拍',guo:'國樂器',opera:'歌劇',mus:'音樂家的生平'};
 const lvLabel=(lv,th)=>((th||curTheme())==='mus'?(lv===0?'自選音樂家':MLV_NAME[lv]):LV_NAME[lv])||'';
 // 年級等級＝累積到該年級學過的音樂家
 const musPool=level=>{if(level===0&&S&&S.musSel&&S.musSel.length){const p=MUS.filter(m=>S.musSel.includes(m.id));if(p.length)return p;}return MUS.filter(m=>m.g<=Math.max(level,1)+2);};
@@ -988,6 +992,61 @@ function editMusSel(){
       ov.querySelector('#msOk').onclick=()=>{S.musSel=sel.slice();S.level=0;ov.remove();res(true);};};
     draw();document.body.appendChild(ov);
   });
+}
+
+/* ---------- 主題：歌劇（魔笛） ---------- */
+const OP_LV_TXT={1:'《魔笛》的作曲家、角色是誰、拿到什麼寶物',2:'＋故事經過：誰救了誰、誰愛上誰、要去哪裡救人',3:'＋故事先後順序、試煉的目的、故事結局'};
+const OP_CHARS=[
+  {n:'塔米諾',who:'王子，被巨蟒追趕而昏倒，後來愛上帕米娜'},
+  {n:'帕米娜',who:'夜后的女兒，塔米諾看了她的肖像就愛上她'},
+  {n:'夜后',who:'帕米娜的媽媽，派三名侍女救了塔米諾'},
+  {n:'巴巴基諾',who:'捕鳥人，塔米諾的同伴，拿到一支銀鈴'},
+  {n:'薩拉斯妥',who:'要求塔米諾接受一連串試煉的人'},
+  {n:'三名侍女',who:'夜后的侍女，救了昏倒的塔米諾'}];
+const OP_Q=[
+  {lv:1,p:'歌劇《魔笛》是哪一位音樂家寫的？',a:'莫札特',d:['貝多芬','巴赫','海頓'],e:'《魔笛》是<b>莫札特</b>的歌劇作品。'},
+  {lv:1,p:'《魔笛》裡的「塔米諾」是什麼身分？',a:'王子',d:['捕鳥人','國王','侍女'],e:'塔米諾是<b>王子</b>，故事一開始他被巨蟒追趕而昏倒。'},
+  {lv:1,p:'《魔笛》裡的「巴巴基諾」是做什麼的？',a:'捕鳥人',d:['王子','夜后的侍女','神殿的祭司'],e:'巴巴基諾是<b>捕鳥人</b>，也是塔米諾的同伴。'},
+  {lv:1,p:'《魔笛》裡的「帕米娜」是誰的女兒？',a:'夜后',d:['薩拉斯妥','巴巴基諾','三名侍女'],e:'帕米娜是<b>夜后</b>的女兒。'},
+  {lv:1,p:'侍女們送給<b>塔米諾</b>什麼寶物？',a:'一支魔笛',d:['一支銀鈴','一把寶劍','一頂王冠'],e:'侍女們送給塔米諾<b>一支魔笛</b>，送給巴巴基諾一支銀鈴，讓兩人遇到危險時可以保護自己。'},
+  {lv:1,p:'侍女們送給<b>巴巴基諾</b>什麼寶物？',a:'一支銀鈴',d:['一支魔笛','一個鳥籠','一面鏡子'],e:'侍女們送給巴巴基諾<b>一支銀鈴</b>，送給塔米諾一支魔笛。'},
+  {lv:1,p:'侍女們為什麼送塔米諾和巴巴基諾寶物？',a:'讓他們遇到危險時保護自己',d:['當作生日禮物','拿去換錢','用來參加音樂比賽'],e:'魔笛和銀鈴是讓兩人<b>遇到危險時可以保護自己</b>。'},
+  {lv:2,p:'故事一開始，塔米諾王子被什麼追趕而昏倒？',a:'巨蟒',d:['獅子','老鷹','強盜'],e:'塔米諾王子被<b>巨蟒</b>追趕，體力不支昏倒了。'},
+  {lv:2,p:'昏倒的塔米諾是被誰救起來的？',a:'夜后的三名侍女',d:['巴巴基諾','帕米娜','薩拉斯妥'],e:'是<b>夜后的三名侍女</b>解救了塔米諾。'},
+  {lv:2,p:'三名侍女給塔米諾看了誰的肖像（畫像）？',a:'帕米娜',d:['夜后','巴巴基諾','薩拉斯妥'],e:'侍女們給塔米諾看夜后女兒<b>帕米娜</b>的肖像。'},
+  {lv:2,p:'塔米諾看了肖像之後，發生了什麼事？',a:'立刻愛上了帕米娜',d:['決定回家','把肖像丟掉','去找巨蟒報仇'],e:'塔米諾看到肖像，<b>立刻愛上了美麗的帕米娜</b>。'},
+  {lv:2,p:'塔米諾發誓要從誰那裡把帕米娜救出來？',a:'薩拉斯妥',d:['夜后','巴巴基諾','三名侍女'],e:'塔米諾發誓要從<b>薩拉斯妥</b>那裡把帕米娜救出來。'},
+  {lv:2,p:'誰成為塔米諾的同伴，跟他一起出發？',a:'捕鳥人巴巴基諾',d:['夜后','帕米娜','巨蟒'],e:'塔米諾的同伴是<b>捕鳥人巴巴基諾</b>。'},
+  {lv:3,p:'薩拉斯妥要塔米諾接受一連串的試煉，是為了證明什麼？',a:'他的勇氣與毅力',d:['他很會吹笛子','他很有錢','他跑得很快'],e:'試煉是要證明塔米諾的<b>勇氣與毅力</b>，並且成為神殿的一員，才能贏得帕米娜的心。'},
+  {lv:3,p:'塔米諾要怎樣才能贏得帕米娜的心？',a:'通過試煉，並成為神殿的一員',d:['打敗夜后','送她一支銀鈴','抓到一百隻鳥'],e:'薩拉斯妥要求塔米諾<b>通過一連串的試煉，並成為神殿的一員</b>，才能贏得帕米娜的心。'},
+  {lv:3,p:'塔米諾靠著什麼力量，和帕米娜一起通過考驗？',a:'魔笛的力量',d:['銀鈴的力量','肖像的力量','巨蟒的力量'],e:'塔米諾靠著<b>魔笛的力量</b>，和帕米娜一起通過了考驗。'},
+  {lv:3,p:'故事最後，巴巴基諾為什麼也得到了理想的伴侶？',a:'因為他幫助了朋友',d:['因為他抓到最多鳥','因為他打敗了巨蟒','因為他是王子'],e:'巴巴基諾因為<b>對朋友的幫助</b>，也獲得了理想的伴侶。'},
+  {lv:3,p:'在《魔笛》裡，和帕米娜一起通過考驗的是誰？',a:'塔米諾',d:['巴巴基諾','夜后','三名侍女'],e:'<b>塔米諾</b>靠著魔笛的力量，和帕米娜一同通過考驗。'}];
+const OP_EVENTS=['塔米諾被巨蟒追趕而昏倒','三名侍女救了塔米諾，給他看帕米娜的肖像','塔米諾愛上帕米娜，發誓要救她','侍女送塔米諾魔笛、送巴巴基諾銀鈴','塔米諾接受薩拉斯妥的試煉','塔米諾和帕米娜一起通過考驗'];
+function opQ(level){
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  if(level>=3&&Math.random()<.3){
+    // 故事順序題
+    const idx=shuffle([0,1,2,3,4,5]).slice(0,3).sort((a,b)=>a-b),mk=['①','②','③'];
+    const shown=shuffle(idx.slice());
+    const correct=idx.map(i=>mk[shown.indexOf(i)]).join(' → ');
+    const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].map(p=>p.map(k=>mk[k]).join(' → '));
+    const opts=shuffle([correct,...shuffle(perms.filter(x=>x!==correct)).slice(0,3)]);
+    return{title:'🎭 故事順序題',prompt:`《魔笛》的故事裡，下面三件事發生的先後順序是？<div class="opev">${shown.map((i,k)=>`<div>${mk[k]} ${OP_EVENTS[i]}</div>`).join('')}</div>`,options:opts.map(h=>({html:h,ok:h===correct})),explain:`正確順序：${idx.map(i=>OP_EVENTS[i]).join(' → ')}。`};
+  }
+  if(Math.random()<.2){
+    // 角色配對題
+    const c=pick(OP_CHARS),others=shuffle(OP_CHARS.filter(x=>x!==c)).slice(0,3);
+    return{title:'🎭 角色配對題',prompt:`《魔笛》裡，哪一個角色是：<b>${c.who}</b>？`,options:shuffle([{html:c.n,ok:true},...others.map(o=>({html:o.n,ok:false}))]),explain:`<b>${c.n}</b>：${c.who}。`};
+  }
+  const pool=OP_Q.filter(q=>q.lv<=level),cur=pool.filter(q=>q.lv===level);
+  const q=Math.random()<.6&&cur.length?pick(cur):pick(pool);
+  return{title:'🎭 歌劇《魔笛》',prompt:q.p,one:q.a.length>6,options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};
+}
+function showOperaHelp(){
+  modal({manual:true,title:'📖 歌劇小百科：《魔笛》',html:`<div class="ophelp"><p>《魔笛》是<b>莫札特</b>的歌劇。</p>
+    <h3>🎭 角色</h3><table class="rank">${OP_CHARS.map(c=>`<tr><td><b>${c.n}</b></td><td>${c.who}</td></tr>`).join('')}</table>
+    <h3>📜 故事經過</h3><ol>${OP_EVENTS.map(e=>`<li>${e}</li>`).join('')}<li>巴巴基諾因為幫助朋友，也得到了理想的伴侶</li></ol></div>`,buttons:[{label:'關閉',v:1,cls:'primary'}]});
 }
 
 /* ---------- 主題：6/8 拍 ---------- */
@@ -1163,6 +1222,7 @@ function makeQ(level){
   if(curTheme()==='mus')return musQ(level);
   if(curTheme()==='guo')return guoQ(level);
   if(curTheme()==='68')return r68Q(level);
+  if(curTheme()==='opera')return opQ(level);
   const r=Math.random(),p=level===1?[.4,.45]:[.25,.55];
   if(r<p[0])return symbolQ(level);
   if(r<p[0]+p[1])return orderQ(level);
@@ -1272,7 +1332,7 @@ function renderCenter(){
   if(!S||!$('#turnName'))return;
   const t=cur();
   const bi=avImg(t,S.cur);$('#turnName').innerHTML=(bi?`<img class="beast" src="${bi}" style="background:#fff;border-radius:50%;margin-right:.2em">`:'')+t.name;$('#turnName').style.background=t.color;
-  $('#lvChip').textContent=`${S.className?S.className+'・':''}${curTheme()==='mus'?'🎼 音樂家・':curTheme()==='guo'?'🏮 國樂器・':curTheme()==='68'?'🎵 68 拍・':'‖: 反復記號・'}${lvLabel(S.level)}`;
+  $('#lvChip').textContent=`${S.className?S.className+'・':''}${curTheme()==='mus'?'🎼 音樂家・':curTheme()==='guo'?'🏮 國樂器・':curTheme()==='68'?'🎵 68 拍・':curTheme()==='opera'?'🎭 歌劇・':'‖: 反復記號・'}${lvLabel(S.level)}`;
   $('#log').innerHTML=S.log.map(l=>`<div><i style="background:${l.c}"></i>${l.msg}</div>`).join('');
   $('#rollBtn').disabled=!!S.busy||!!S.over;
   const rr=roles(t);$('#rolesBox').innerHTML=rr?rolesHtml(rr):'';$('#rollTxt').innerHTML=t.cpu?'🤖 電腦回合…':rr?`${gemSeat(t,rr.roll)}<br>擲骰子`:'擲骰子';if(t.cpu)$('#rollBtn').disabled=true;
@@ -1641,7 +1701,7 @@ function bindSide(){
   $('#memSel').onchange=e=>{S.members=+e.target.value;log(S.members?`組員輪流任務：每組 ${S.members} 人`:'組員輪流任務：關閉');render();save();};
   $('#allChk').onchange=e=>{S.allAnswer=e.target.checked;if(!S.allBonus)S.allBonus=20;log(`全班同時作答：${S.allAnswer?'開啟':'關閉'}`);save();};
   $('#sndChk').onchange=e=>{SOUND=e.target.checked;S.sound=SOUND;save();};
-  $('#helpBtn').onclick=()=>curTheme()==='mus'?showMusHelp():curTheme()==='guo'?showGuoHelp():curTheme()==='68'?showR68Help():showHelp();
+  $('#helpBtn').onclick=()=>curTheme()==='mus'?showMusHelp():curTheme()==='guo'?showGuoHelp():curTheme()==='68'?showR68Help():curTheme()==='opera'?showOperaHelp():showHelp();
   $('#thSel').onchange=e=>{S.theme=e.target.value;S.level=S.theme==='mus'?Math.min(S.level,4):Math.min(S.level,3);syncSide();log(`老師把題目主題換成「${ts68(THEME_NAME[S.theme]||'反復記號')}」`);render();save();};
   $('#tutSideBtn').onclick=showTutorial;
   $('#remoteBtn').onclick=showConnect;
@@ -1651,7 +1711,7 @@ function bindSide(){
   $('#newBtn').onclick=async()=>{if(S&&S.busy)return;const v=await modal({manual:true,title:'存檔並回到班級選單？',html:`「${S&&S.className||'未命名班級'}」的進度會存在這台電腦上，下次可以從班級選單繼續。`,buttons:[{label:'取消',v:0},{label:'💾 存檔並離開',v:1,cls:'primary'}]});if(v){save();showSetup();}};
   document.addEventListener('keydown',e=>{if(e.code==='Space'&&!document.querySelector('.ov')&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();hostRoll();}});
 }
-function syncSide(){{if(MUS_LOCKED&&S&&S.theme==='mus'){S.theme='repeat';S.level=Math.max(1,Math.min(S.level||1,3));}const mo=document.querySelector('#thSel option[value="mus"]');if(mo){mo.disabled=MUS_LOCKED;mo.textContent=MUS_LOCKED?'🔒 音樂家的生平（準備中）':'🎼 音樂家的生平';}const th=curTheme();$('#thSel').value=th;$('#lvSel').innerHTML=th==='mus'?Object.entries(MLV_NAME).map(([v,n])=>`<option value="${v}">${n}（累積到${n}）</option>`).join('')+`<option value="0">✏️ 自選音樂家${S.musSel&&S.musSel.length?`（${S.musSel.length} 位）`:''}…</option>`:(th==='guo'||th==='68')?[1,2,3].map(v=>`<option value="${v}">${LV_NAME[v]}：${unTs68((th==='68'?R68_LV_TXT:GUO_LV_TXT)[v]).slice(0,14)}…</option>`).join(''):'<option value="1">初級：‖: :‖ 反復</option><option value="2">中級：＋第一、二反復、D.C.、Fine</option><option value="3">高級：＋D.S.、Segno、Coda</option>';}$('#memSel').value=S.members||0;$('#allChk').checked=S.allAnswer!==false;$('#lvSel').value=S.level;$('#tmSel').value=S.timer;$('#sndChk').checked=SOUND;}
+function syncSide(){{if(MUS_LOCKED&&S&&S.theme==='mus'){S.theme='repeat';S.level=Math.max(1,Math.min(S.level||1,3));}const mo=document.querySelector('#thSel option[value="mus"]');if(mo){mo.disabled=MUS_LOCKED;mo.textContent=MUS_LOCKED?'🔒 音樂家的生平（準備中）':'🎼 音樂家的生平';}const th=curTheme();$('#thSel').value=th;$('#lvSel').innerHTML=th==='mus'?Object.entries(MLV_NAME).map(([v,n])=>`<option value="${v}">${n}（累積到${n}）</option>`).join('')+`<option value="0">✏️ 自選音樂家${S.musSel&&S.musSel.length?`（${S.musSel.length} 位）`:''}…</option>`:(th==='guo'||th==='68'||th==='opera')?[1,2,3].map(v=>`<option value="${v}">${LV_NAME[v]}：${unTs68((th==='68'?R68_LV_TXT:th==='opera'?OP_LV_TXT:GUO_LV_TXT)[v]).slice(0,14)}…</option>`).join(''):'<option value="1">初級：‖: :‖ 反復</option><option value="2">中級：＋第一、二反復、D.C.、Fine</option><option value="3">高級：＋D.S.、Segno、Coda</option>';}$('#memSel').value=S.members||0;$('#allChk').checked=S.allAnswer!==false;$('#lvSel').value=S.level;$('#tmSel').value=S.timer;$('#sndChk').checked=SOUND;}
 function showHelp(){
   const lv=S?S.level:3;
   const items=SYMS.map(s=>`<div class="help-item"><div>${s.svg()}</div><div><div class="hn">${s.name}<span class="lvtag">${LV_NAME[s.lv]}</span></div><div class="hm">${s.mean}</div></div></div>`).join('');
@@ -2255,10 +2315,11 @@ function showSetup(prefill=''){
   const HAS_FB=typeof fbAdapter==='function';
   let slots=loadSlots(),page='cover',step=1,adv=false;
   let cfg={solo:false,cpuN:1,cpuAcc:.7,musSel:[],theme:'repeat',className:prefill,n:4,level:1,money:1000,timer:0,order:'dice',endMode:'time',minutes:20,rounds:8,score:'money',allAnswer:true,allBonus:20,members:6,names:DEFAULT_NAMES.slice(),av:[null,null,null,null,null,null],pick:null};
-  const THEMES=[{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'魔笛、杜蘭朵',col:'#b8860b',lock:true},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'莫札特、普契尼……',col:'#6636a3',lock:true}];
+  const THEMES=[{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'莫札特《魔笛》（杜蘭朵準備中）',col:'#b8860b'},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'莫札特、普契尼……',col:'#6636a3',lock:true}];
   const thOf=k=>THEMES.find(t=>t.k===k)||THEMES[0];
   const ov=document.createElement('div');ov.className='ov';
   const lvHtml=()=>cfg.theme==='mus'?`<div class='lvcards' style='grid-template-columns:repeat(5,1fr)'>${[1,2,3,4,0].map(v=>v===0?`<button class='lvc${cfg.level===0?' on':''}' data-lv='0'><b>✏️ 自選</b>自己挑要考哪幾位音樂家</button>`:`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${MLV_NAME[v]}</b>${v>1?`<small style='color:var(--muted)'>前面年級全部＋</small><br>`:''}${MUS.filter(m=>m.g===v+2).map(m=>m.name).join('、')}</button>`).join('')}</div>${cfg.level===0?musPickerHtml(cfg.musSel):''}<div class='stip'>選年級：會考到該年級以前學過的所有音樂家；選「自選」：只考您勾選的音樂家。</div>`
+    :cfg.theme==='opera'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${OP_LV_TXT[v]}</button>`).join('')}</div><div class='stip'>目前題目是莫札特的歌劇《魔笛》；《杜蘭朵》題目準備中。</div>`
     :cfg.theme==='68'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${ts68(R68_LV_TXT[v])}</button>`).join('')}</div><div class='stip'>音符會畫在一條線的節奏譜上，建議五年級學過 6/8 拍後使用。</div>`
     :cfg.theme==='guo'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${GUO_LV_TXT[v]}</button>`).join('')}</div><div class='stip'>題型有樂器分類、猜猜我是誰；中級以上加找不同類、演奏方式。</div>`
     :`<div class='lvcards'><button class='lvc${cfg.level===1?' on':''}' data-lv='1'><b>初級</b>建議三、四年級<br>‖: :‖ 反復記號、終止線</button><button class='lvc${cfg.level===2?' on':''}' data-lv='2'><b>中級</b>建議四、五年級<br>＋第一、二反復（1. 2.）、D.C.、Fine</button><button class='lvc${cfg.level===3?' on':''}' data-lv='3'><b>高級</b>建議五、六年級<br>＋${inlSegno()} D.S.、To Coda、${inlCoda()} Coda</button></div>`;
@@ -2405,7 +2466,7 @@ function showDuelHostSetup(W){
       <div class="sec">2. 每個人的名字（可以寫座號或名字）</div>
       <div class="dnames">${Array.from({length:n},(_,k)=>`<label style="--c:${TEAM_COLORS[k]}"><img src="${BEAST[k]}"><span>${k===0?'你（開遊戲間）':'玩家 '+(k+1)}</span><input data-k="${k}" maxlength="8" value="${esc(names[k])}" placeholder="${k===0?'你的名字':'名字或座號'}"></label>`).join('')}</div>
       <div class="sec">3. 題目主題</div>
-      <div class="seg" id="dsTh"><button data-v="guo" class="${theme==='guo'?'on':''}">🏮 國樂器</button><button data-v="repeat" class="${theme==='repeat'?'on':''}">‖: 反復記號</button><button data-v="68" class="${theme==='68'?'on':''}">🎵 ${TS68} 拍</button></div>
+      <div class="seg" id="dsTh"><button data-v="guo" class="${theme==='guo'?'on':''}">🏮 國樂器</button><button data-v="repeat" class="${theme==='repeat'?'on':''}">‖: 反復記號</button><button data-v="68" class="${theme==='68'?'on':''}">🎵 ${TS68} 拍</button><button data-v="opera" class="${theme==='opera'?'on':''}">🎭 歌劇</button></div>
       <div class="sec">難易度</div>
       <div class="seg" id="dsL"><button data-v="1" class="${level===1?'on':''}">初級</button><button data-v="2" class="${level===2?'on':''}">中級</button><button data-v="3" class="${level===3?'on':''}">高級</button></div>
       <div class="sec">4. 遊戲時間</div>
@@ -2703,7 +2764,7 @@ async function showQuizMgr(W,CN,dba){
     const ov=document.createElement('div');ov.className='ov';
     const draw=()=>{ov.innerHTML=`<div class="md setup duelmd"><h1>📝 新增學習單測驗</h1>
       <div class="sec">測驗名稱</div><input id="qzN" class="qzin" maxlength="20" placeholder="例如：反復記號學習單（一）" value="${esc(ov.dataset.nm||'')}">
-      <div class="sec">題目主題</div><div class="seg" id="qzTh"><button data-v="guo" class="${th==='guo'?'on':''}">🏮 國樂器</button><button data-v="repeat" class="${th==='repeat'?'on':''}">‖: 反復記號</button><button data-v="68" class="${th==='68'?'on':''}">🎵 ${TS68} 拍</button>${typeof MUS_LOCKED!=='undefined'&&MUS_LOCKED?'<button class="locked" disabled>🔒 音樂家的生平</button>':''}</div>
+      <div class="sec">題目主題</div><div class="seg" id="qzTh"><button data-v="guo" class="${th==='guo'?'on':''}">🏮 國樂器</button><button data-v="repeat" class="${th==='repeat'?'on':''}">‖: 反復記號</button><button data-v="68" class="${th==='68'?'on':''}">🎵 ${TS68} 拍</button><button data-v="opera" class="${th==='opera'?'on':''}">🎭 歌劇</button>${typeof MUS_LOCKED!=='undefined'&&MUS_LOCKED?'<button class="locked" disabled>🔒 音樂家的生平</button>':''}</div>
       <div class="sec">難易度</div><div class="seg" id="qzL">${[1,2,3].map(v=>`<button data-v="${v}" class="${lv===v?'on':''}">${lvLabel(v)}</button>`).join('')}</div>
       <div class="sec">題數</div><div class="seg" id="qzNn">${[5,10,15,20,25,30].map(v=>`<button data-v="${v}" class="${n===v?'on':''}">${v} 題</button>`).join('')}</div>
       <div class="sec">什麼時候知道對錯？</div><div class="seg" id="qzF">${Object.entries(QZ_FB).map(([k,v])=>`<button data-v="${k}" class="${fbm===k?'on':''}">${v}</button>`).join('')}</div>
