@@ -655,15 +655,15 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
 .gpstage{width:100%;max-width:1200px;text-align:center;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;padding-top:4vh}
 .gptitle{margin:0;font-size:clamp(34px,6vmin,64px);font-weight:900;color:#fff;-webkit-text-stroke:5px #3d3556;paint-order:stroke fill;text-shadow:0 5px 0 #3d3556,0 10px 22px rgba(0,0,0,.3)}
 .gpsub{margin:6px 0 0;font-size:clamp(16px,2.6vmin,24px);font-weight:900;color:#3d3556;text-shadow:0 0 8px #fff,0 0 14px #fff}
-.gpportals{display:flex;justify-content:center;gap:clamp(20px,6vw,110px);margin-top:9vh}
+.gpportals{display:flex;justify-content:center;gap:clamp(20px,6vw,110px);margin-top:5vh}
 .gpp{font:inherit;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;position:relative;width:clamp(220px,25vw,320px);padding:0}
 .gpholo{margin-top:3vh;font-size:clamp(90px,15vmin,160px);line-height:1;animation:gpfloat 3.2s ease-in-out infinite;filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 26px var(--c2)) saturate(1.2);opacity:.96;position:relative;z-index:2}
 .gpp[data-g='battle'] .gpholo{animation-delay:-1.6s}
-.gpholo{height:1.35em;display:flex;align-items:center;justify-content:center}.gpimg{height:100%;width:auto;display:block}
+.gpholo{height:1.75em;display:flex;align-items:center;justify-content:center}.gpimg{height:100%;width:auto;display:block}
 @keyframes gpfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
 .gpname{margin-top:0;font-size:clamp(26px,4.6vmin,46px);font-weight:900;color:#fff;-webkit-text-stroke:4px var(--c2);paint-order:stroke fill;text-shadow:0 0 12px var(--c),0 0 26px var(--c);position:relative;z-index:2}
 .gpdesc{margin-top:6px;font-size:clamp(14px,2.1vmin,19px);font-weight:900;color:#2d2640;background:rgba(255,255,255,.75);border-radius:999px;padding:3px 14px;position:relative;z-index:2}
-.gpbase{position:relative;width:110%;flex:none;height:clamp(80px,13vh,140px);margin-top:-1vh;z-index:1}
+.gpbase{position:relative;width:96%;flex:none;height:clamp(80px,13vh,140px);margin-top:-1vh;z-index:1}
 .gpglow{position:absolute;left:8%;right:8%;top:25%;bottom:25%;border-radius:50%;background:radial-gradient(ellipse,var(--c) 0,transparent 70%);opacity:.55;animation:beam 2.4s ease-in-out infinite}
 .gpbase .mcirc{position:absolute;left:0;top:50%;width:100%;transform:translateY(-50%) scaleY(.34);filter:drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 12px var(--c2))}
 .gpbeam{position:absolute;left:24%;width:52%;bottom:50%;height:230%;background:linear-gradient(to top,var(--c),transparent);opacity:.32;clip-path:polygon(0 100%,100% 100%,78% 0,22% 0);pointer-events:none;animation:beam 2.4s ease-in-out infinite}
@@ -2606,7 +2606,7 @@ function showSetup(prefill=''){
       ov.innerHTML=`<div class='gpstage'><h1 class='gptitle'>🎵 音樂遊戲樂園</h1><p class='gpsub'>今天要玩哪一個遊戲？</p>
         <div class='gpportals'>
           <button class='gpp' data-g='mono' style='--c:#ffb347;--c2:#ff6a3d'><div class='gpname'>學樂大富翁</div><div class='gpdesc'>擲骰子、答題目、買地蓋房子</div><div class='gpholo'><img class='gpimg' src='bg/dice.webp' alt='骰子' onerror="this.replaceWith('🎲')"></div><div class='gpbase'><i class='gpbeam'></i><i class='gpglow'></i>${circ('#ffb040')}</div></button>
-          <button class='gpp' data-g='battle' style='--c:#6fd3ff;--c2:#3d7bd9'><div class='gpname'>音樂搶地盤</div><div class='gpdesc'>各組用平板答題、搶格子</div><div class='gpholo'>🏰</div><div class='gpbase'><i class='gpbeam'></i><i class='gpglow'></i>${circ('#4cc3ff')}</div></button>
+          <button class='gpp' data-g='battle' style='--c:#6fd3ff;--c2:#3d7bd9'><div class='gpname'>音樂搶地盤</div><div class='gpdesc'>各組用平板答題、搶格子</div><div class='gpholo'><img class='gpimg' src='bg/castle.webp' alt='城堡' onerror="this.replaceWith('🏰')"></div><div class='gpbase'><i class='gpbeam'></i><i class='gpglow'></i>${circ('#4cc3ff')}</div></button>
         </div>
         <div class='gplinks'><button class='mini' id='tutBtn'>🎬 遊戲說明動畫</button>${HAS_FB?`<button class='mini' id='fbGuideBtn'>📖 平板連線設定教學</button>`:''}</div></div>`;
     }else if(page==='cover'){
