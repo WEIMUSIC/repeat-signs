@@ -2466,6 +2466,54 @@ function qzForStudent(qs0,cfg,seat){
 async function qzDb(){FB_CFG=FB_CFG||await getCfg();if(!FB_CFG)throw new Error('nocfg');return fbAdapter(FB_CFG);}
 const qzOnce=(dba,path)=>new Promise(res=>{let off=null,done=false;off=dba.onValue(path,v=>{if(done)return;done=true;res(v);try{typeof off==='function'&&setTimeout(off,0);}catch(e){}});setTimeout(()=>{if(!done){done=true;res(null);}},10000);});
 
+let EXCELJS_P=null;
+function loadExcelJS(){if(window.ExcelJS)return Promise.resolve(window.ExcelJS);if(!EXCELJS_P)EXCELJS_P=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';sc.onload=()=>res(window.ExcelJS);sc.onerror=()=>{EXCELJS_P=null;rej(new Error('load'));};document.head.appendChild(sc);});return EXCELJS_P;}
+const qzPlain=h=>{const d=document.createElement('div');d.innerHTML=String(h||'').replace(/<br\s*\/?>/gi,' ').replace(/<svg[\s\S]*?<\/svg>/gi,'');return d.textContent.replace(/\s+/g,' ').trim();};
+async function qzXlsx(c,rows,CN,cr,ct){
+  const EX=await loadExcelJS();
+  const wb=new EX.Workbook();wb.creator='學樂大富翁';
+  const qn=c.n,th=THEME_NAME[c.theme||'repeat'],fmtT=t=>{if(!t)return'';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;};
+  const thin={style:'thin',color:{argb:'FFD9CFBC'}},bd={top:thin,left:thin,bottom:thin,right:thin};
+  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+  const ws=wb.addWorksheet('成績',{views:[{state:'frozen',xSplit:2,ySplit:3}]});
+  const ncol=7+qn;
+  ws.mergeCells(1,1,1,ncol);ws.getCell(1,1).value=`${CN}　${c.name}`;ws.getCell(1,1).font={bold:true,size:16,color:{argb:'FF3D3556'}};
+  ws.mergeCells(2,1,2,ncol);ws.getCell(2,1).value=`主題：${th}　難易度：${LV_NAME[c.level]}　題數：${qn} 題　${QZ_RT[c.retake]}　匯出時間：${fmtT(Date.now())}`;ws.getCell(2,1).font={size:11,color:{argb:'FF6F6A7C'}};
+  const head=['座號','姓名','成績','答對','題數','次數','交卷時間'];for(let i=0;i<qn;i++)head.push(`第${i+1}題`);
+  const hr=ws.getRow(3);hr.values=head;hr.height=22;
+  hr.eachCell(cl=>{cl.font={bold:true,color:{argb:'FFFFFFFF'}};cl.fill=fill('FF3D3556');cl.alignment={horizontal:'center',vertical:'middle'};cl.border=bd;});
+  let r=4;const scs=[];
+  rows.forEach(x=>{const g=x.g||{},ok=String(g.okl||'');const vals=[x.seat,x.r.name||'',g.sc??'',g.c??'',g.n??'',x.r.tries||0,fmtT(g.t)];for(let i=0;i<qn;i++)vals.push(ok[i]==='1'?'O':ok[i]==='0'?'X':'');
+    const row=ws.getRow(r);row.values=vals;if(g.sc!=null)scs.push(g.sc);
+    row.eachCell({includeEmpty:true},(cl,ci)=>{if(ci>ncol)return;cl.border=bd;cl.alignment={horizontal:ci===2?'left':'center',vertical:'middle'};
+      if(r%2===1)cl.fill=fill('FFFBF7EE');
+      if(ci===3&&g.sc!=null){cl.font={bold:true,size:12,color:{argb:g.sc<60?'FFD64545':'FF2E7DE0'}};if(g.sc<60)cl.fill=fill('FFFDE8E8');}
+      if(ci>7){if(cl.value==='O')cl.font={bold:true,color:{argb:'FF2E9E5B'}};else if(cl.value==='X'){cl.font={bold:true,color:{argb:'FFD64545'}};cl.fill=fill('FFFDE8E8');}}});
+    r++;});
+  // 平均與各題答對率
+  const avg=scs.length?Math.round(scs.reduce((a,b)=>a+b,0)/scs.length*10)/10:'';
+  const ar=ws.getRow(r);ar.values=['','全班平均',avg,'','','',`交卷 ${rows.length} 人`];
+  const rr=ws.getRow(r+1);const rv=['','每題答對率','','','','',''];for(let i=0;i<qn;i++)rv.push(ct[i]?Math.round(cr[i]/ct[i]*100)/100:'');rr.values=rv;
+  [ar,rr].forEach(row=>row.eachCell({includeEmpty:true},(cl,ci)=>{if(ci>ncol)return;cl.border=bd;cl.fill=fill('FFEFE7FA');cl.font={bold:true,color:{argb:'FF6636A3'}};cl.alignment={horizontal:'center'};}));
+  for(let i=0;i<qn;i++){const cl=rr.getCell(8+i);cl.numFmt='0%';if(typeof cl.value==='number'&&cl.value<.5){cl.font={bold:true,color:{argb:'FFD64545'}};cl.fill=fill('FFFDE8E8');}}
+  ws.getColumn(1).width=6;ws.getColumn(2).width=12;ws.getColumn(3).width=7;ws.getColumn(4).width=6;ws.getColumn(5).width=6;ws.getColumn(6).width=6;ws.getColumn(7).width=12;for(let i=0;i<qn;i++)ws.getColumn(8+i).width=6.5;
+  ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
+  // 第二頁：題目與答案
+  const Q=qzMakeQuestions(c),L='ABCD';
+  const w2=wb.addWorksheet('題目與答案',{views:[{state:'frozen',ySplit:1}]});
+  w2.columns=[{header:'題號',width:6},{header:'題型',width:14},{header:'題目',width:50},{header:'選項',width:44},{header:'正確答案',width:30},{header:'答對率',width:8}];
+  w2.getRow(1).eachCell(cl=>{cl.font={bold:true,color:{argb:'FFFFFFFF'}};cl.fill=fill('FF3D3556');cl.alignment={horizontal:'center'};});
+  Q.forEach((q,i)=>{const ci=q.options.findIndex(o=>o.ok);const ans=qzPlain(q.options[ci].html)||'（圖形選項）';
+    const opts=q.options.map((o,j)=>`${L[j]} ${qzPlain(o.html)||'（圖形）'}`).join('\n');
+    const row=w2.addRow([i+1,qzPlain(q.title),qzPlain(q.prompt)+(q.svg?'（附樂譜）':''),opts,`${L[ci]}　${ans}`,ct[i]?Math.round(cr[i]/ct[i]*100)/100:'']);
+    row.eachCell({includeEmpty:true},(cl,k)=>{cl.border=bd;cl.alignment={vertical:'top',wrapText:true,horizontal:k===1||k===6?'center':'left'};});
+    const pc=row.getCell(6);pc.numFmt='0%';if(typeof pc.value==='number'&&pc.value<.5)pc.font={bold:true,color:{argb:'FFD64545'}};});
+  w2.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
+  w2.addRow([]);w2.addRow(['','說明','學生畫面上的題目和選項順序會打亂；這裡是原始題號，和「成績」頁的第幾題一致。']);
+  const buf=await wb.xlsx.writeBuffer();
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`${CN}_${c.name}_成績.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);
+}
+
 /* ---------- 老師：測驗管理 ---------- */
 async function showQuizMgr(W,CN,dba){
   let box=$('#qzmgr');if(box)box.remove();
@@ -2522,7 +2570,7 @@ async function showQuizMgr(W,CN,dba){
     const qn=c.n,cr=Array(qn).fill(0),ct=Array(qn).fill(0);
     rows.forEach(x=>{if(x.g&&x.g.okl)String(x.g.okl).split('').forEach((v,i)=>{if(i<qn){ct[i]++;if(v==='1')cr[i]++;}});});
     box.innerHTML=`<div class="whead"><b>📊 ${esc(c.name)}</b><span class="wcode">${esc(CN)}</span><span style="flex:1"></span>
-        <button class="btn" id="pvB">👀 看題目和答案</button><button class="btn" id="qrB">📱 QR Code</button><button class="btn" id="csvB">📥 下載成績</button><button class="btn" id="bkB">◀ 回測驗列表</button></div>
+        <button class="btn" id="pvB">👀 看題目和答案</button><button class="btn" id="qrB">📱 QR Code</button><button class="btn" id="csvB">📥 下載成績（Excel）</button><button class="btn" id="bkB">◀ 回測驗列表</button></div>
       <div class="qzsum"><span>已交卷 <b>${rows.length}</b> 人</span><span>平均 <b>${avg}</b> 分</span><span>${THEME_NAME[c.theme||'repeat']}・${qn} 題・${LV_NAME[c.level]}・${QZ_FB[c.fb]}・${QZ_RT[c.retake]}</span><span class="qzst ${c.open?'on':''}">${c.open?'🟢 開放作答中':'⚪ 已關閉'}</span></div>
       <div class="qzqrate"><b>各題答對率</b>${cr.map((v,i)=>{const p=ct[i]?Math.round(v/ct[i]*100):0;return `<span class="${ct[i]&&p<50?'low':''}" title="第${i+1}題">第${i+1}題<br><b>${ct[i]?p+'%':'—'}</b></span>`;}).join('')}</div>
       <table class="qztab"><tr><th>座號</th><th>姓名</th><th>成績</th><th>答對</th><th>次數</th><th>交卷時間</th><th></th></tr>
@@ -2539,7 +2587,8 @@ async function showQuizMgr(W,CN,dba){
     box.querySelectorAll('[data-allow]').forEach(b=>b.onclick=()=>dba.set(`rooms/${W}/quizzes/${view}/res/${b.dataset.allow}/allow`,true));
     box.querySelectorAll('[data-noallow]').forEach(b=>b.onclick=()=>dba.set(`rooms/${W}/quizzes/${view}/res/${b.dataset.noallow}/allow`,false));
     box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const v=await modal({manual:true,title:`刪除 ${b.dataset.rm} 號的成績？`,html:'刪除後這位學生可以重新作答。',buttons:[{label:'取消',v:0},{label:'刪除',v:1,cls:'primary'}]});if(v)dba.remove(`rooms/${W}/quizzes/${view}/res/${b.dataset.rm}`);});
-    box.querySelector('#csvB').onclick=()=>{const head=['班級','測驗','座號','姓名','成績','答對','題數','次數','交卷時間'];for(let i=0;i<qn;i++)head.push('第'+(i+1)+'題');
+    box.querySelector('#csvB').onclick=async()=>{const bt=box.querySelector('#csvB');bt.disabled=true;bt.textContent='⏳ 產生 Excel 中…';try{await qzXlsx(c,rows,CN,cr,ct);bt.disabled=false;bt.textContent='📥 下載成績（Excel）';return;}catch(e){console.warn(e);toast('Excel 產生失敗，改下載 CSV');bt.disabled=false;bt.textContent='📥 下載成績（Excel）';}
+      const head=['班級','測驗','座號','姓名','成績','答對','題數','次數','交卷時間'];for(let i=0;i<qn;i++)head.push('第'+(i+1)+'題');
       const out=[head];rows.forEach(x=>{const g=x.g||{};const r=[CN,c.name,x.seat,x.r.name||'',g.sc??'',g.c??'',g.n??'',x.r.tries||0,fmtT(g.t)];const ok=String(g.okl||'');for(let i=0;i<qn;i++)r.push(ok[i]==='1'?'O':ok[i]==='0'?'X':'');out.push(r);});
       const csv='﻿'+out.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${CN}_${c.name}_成績.csv`;a.click();};
