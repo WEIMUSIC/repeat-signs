@@ -574,7 +574,7 @@ body.duel .fbrow::after{content:'⏳ 馬上進到下一步…';font-weight:900;c
 @keyframes cvbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .cvt{font-size:2.6em!important;margin:6px 0 2px!important;letter-spacing:.08em}
 .cover .lead{font-size:1.15em}
-.thcards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0 14px}
+.thcards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0 14px}
 .thc{position:relative;font:inherit;cursor:pointer;border:5px solid var(--c);border-radius:24px;background:#fff;padding:20px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 var(--c);transition:transform .12s}
 .thc:hover:not(:disabled){transform:translateY(-4px)}
 .thc:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
@@ -622,6 +622,13 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
 .ts68{display:inline-flex;flex-direction:column;align-items:center;line-height:.82;font-size:.78em;vertical-align:middle;font-weight:900;font-family:'Times New Roman',serif;margin:0 .08em;position:relative;top:-.05em}
 .ts68 i{font-style:normal;display:block}
 .thi .ts68{font-size:.85em;line-height:.85}
+
+.cover .cvbeasts img{width:50px;height:50px}.cover .cvt{font-size:2.2em!important}
+.cover .thcards{gap:12px;margin:12px 0 10px}
+.cover .thc{padding:12px 10px 12px;gap:4px}
+.cover .thi{width:2em;height:2em;font-size:1.6em}
+.cover .thc b{font-size:1.3em}.cover .thc small{min-height:0}
+.cover .cvb{padding:6px 16px}.cover .cvb>span{font-size:1.5em}
 </style>
 </head>
 <body>
@@ -632,11 +639,11 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
     <div class="panel" id="duelPanel"></div>
     <div class="panel" id="tchPanel">
       <h3>⚙️ 老師設定（隨時可調）</h3>
-      <label>題目主題 <select id="thSel"><option value="repeat">‖: 反覆記號</option><option value="68">🎵 68 拍</option><option value="guo">🏮 國樂器</option><option value="mus">🎼 音樂家的生平</option></select></label>
+      <label>題目主題 <select id="thSel"><option value="guo">🏮 國樂器</option><option value="repeat">‖: 反復記號</option><option value="68">🎵 68 拍</option><option value="mus">🎼 音樂家的生平</option></select></label>
       <label>難易度
         <select id="lvSel">
-          <option value="1">初級：‖: :‖ 反覆</option>
-          <option value="2">中級：＋第一、二反覆、D.C.、Fine</option>
+          <option value="1">初級：‖: :‖ 反復</option>
+          <option value="2">中級：＋第一、二反復、D.C.、Fine</option>
           <option value="3">高級：＋D.S.、Segno、Coda</option>
         </select></label>
       <label>答題時間
@@ -658,7 +665,7 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
       停在<b>自己的地</b> → 答對可加蓋音符（最多 ♪♪♪），過路費變高。<br>
       停在<b>別隊的地</b> → 付過路費，答對只付一半！<br>
       <b>全班同時作答</b>：每題各組都舉 A～D 答案卡，其他組答對也能加分！<br>
-      <b>藍色特殊格</b>會照反覆記號移動：:‖ 退回 ‖:、D.S. 回到記號、D.C. 回到起點、To Coda 跳到 Coda。<br>
+      <b>藍色特殊格</b>會照反復記號移動：:‖ 退回 ‖:、D.S. 回到記號、D.C. 回到起點、To Coda 跳到 Coda。<br>
       按<b>空白鍵</b>也能擲骰子；隊伍卡右側 ± 可讓老師加減分。
     </div>
   </aside>
@@ -790,12 +797,12 @@ function mutate(ord){
 function hints(m){
   const h=[];
   if(m.some(x=>x.endRepeat))h.push('‖: 和 :‖ 中間的小節要演奏兩次；前面沒有 ‖: 就回到最開頭。');
-  if(m.some(x=>x.volta))h.push('第一反覆（1.）只在第一次演奏；反覆回來時跳過「1.」，直接演奏「2.」第二反覆。');
+  if(m.some(x=>x.volta))h.push('第一反復（1.）只在第一次演奏；反復回來時跳過「1.」，直接演奏「2.」第二反復。');
   if(m.some(x=>x.dc))h.push('看到 D.C. 要回到樂曲最開頭。');
   if(m.some(x=>x.ds))h.push(`看到 D.S. 要回到 ${inlSegno()} 記號的小節。`);
   if(m.some(x=>x.fine))h.push('回頭之後，演奏到 Fine 就結束。');
   if(m.some(x=>x.toCoda))h.push(`回頭之後，演奏到 To ${inlCoda()} 就跳到 Coda 結尾段。`);
-  if(m.some(x=>x.dc||x.ds)&&m.some(x=>x.endRepeat))h.push('D.C. / D.S. 回頭之後，反覆記號不再反覆。');
+  if(m.some(x=>x.dc||x.ds)&&m.some(x=>x.endRepeat))h.push('D.C. / D.S. 回頭之後，反復記號不再反復。');
   return `<ul>${h.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 }
 const arrow=a=>a.join(' → ');
@@ -806,25 +813,25 @@ function orderQ(level){
   for(const v of shuffle(VARIANTS)){const o=sim(m,v).join(',');if(!set.has(o)){set.add(o);ds.push(o);}if(ds.length>=3)break;}
   let g=0;while(ds.length<3&&g++<200){const o=mutate(ord).join(',');if(!set.has(o)){set.add(o);ds.push(o);}}
   const options=shuffle([{v:key,ok:true},...ds.map(v=>({v,ok:false}))]).map(o=>({html:o.v.split(',').join(' <i class="arr">→</i> '),ok:o.ok}));
-  return{title:'🎼 演奏順序題',prompt:'照著反覆記號演奏，正確的小節順序是哪一個？',svg:scoreSvg(m),m,options,one:true,explain:`正確順序：<b>${arrow(ord)}</b>${hints(m)}`};
+  return{title:'🎼 演奏順序題',prompt:'照著反復記號演奏，正確的小節順序是哪一個？',svg:scoreSvg(m),m,options,one:true,explain:`正確順序：<b>${arrow(ord)}</b>${hints(m)}`};
 }
 function countQ(level){
   const {m,ord}=scoreQ(level),c=ord.length,cands=new Set();
   VARIANTS.forEach(v=>cands.add(sim(m,v).length));[c-1,c+1,c+2,c-2,m.length].forEach(x=>cands.add(x));cands.delete(c);
   const wrong=shuffle([...cands].filter(x=>x>0)).slice(0,3);
   const options=shuffle([{html:`${c} 個小節`,ok:true},...wrong.map(w=>({html:`${w} 個小節`,ok:false}))]);
-  return{title:'🔢 小節計算題',prompt:'照反覆記號演奏，一共要演奏幾個小節？（重複的也要算進去）',svg:scoreSvg(m),m,options,explain:`演奏順序：${arrow(ord)}，一共 <b>${c}</b> 個小節。${hints(m)}`};
+  return{title:'🔢 小節計算題',prompt:'照反復記號演奏，一共要演奏幾個小節？（重複的也要算進去）',svg:scoreSvg(m),m,options,explain:`演奏順序：${arrow(ord)}，一共 <b>${c}</b> 個小節。${hints(m)}`};
 }
 const SYMS=[
-  {k:'repStart',lv:1,name:'反覆開始記號 ‖:',mean:'從這裡開始的段落，等一下要再演奏一次',svg:()=>scoreSvg([{},{startRepeat:true},{}],{nums:false,end:false,mw:60})},
-  {k:'repEnd',lv:1,name:'反覆結束記號 :‖',mean:'回到 ‖:（沒有 ‖: 就回到開頭）再演奏一次',svg:()=>scoreSvg([{},{endRepeat:true}],{nums:false,end:false,mw:60})},
+  {k:'repStart',lv:1,name:'反復開始記號 ‖:',mean:'從這裡開始的段落，等一下要再演奏一次',svg:()=>scoreSvg([{},{startRepeat:true},{}],{nums:false,end:false,mw:60})},
+  {k:'repEnd',lv:1,name:'反復結束記號 :‖',mean:'回到 ‖:（沒有 ‖: 就回到開頭）再演奏一次',svg:()=>scoreSvg([{},{endRepeat:true}],{nums:false,end:false,mw:60})},
   {k:'final',lv:1,name:'終止線',mean:'樂曲在這裡結束',svg:()=>scoreSvg([{},{}],{nums:false,mw:60})},
-  {k:'volta',lv:2,name:'第一反覆、第二反覆（1. 2.）',mean:'第一次演奏「1.」第一反覆；反覆回來時跳過「1.」，改演奏「2.」第二反覆',svg:()=>scoreSvg([{startRepeat:true},{volta:1,endRepeat:true},{volta:2}],{nums:false,end:false,mw:60})},
+  {k:'volta',lv:2,name:'第一反復、第二反復（1. 2.）',mean:'第一次演奏「1.」第一反復；反復回來時跳過「1.」，改演奏「2.」第二反復',svg:()=>scoreSvg([{startRepeat:true},{volta:1,endRepeat:true},{volta:2}],{nums:false,end:false,mw:60})},
   {k:'dc',lv:2,name:'D.C.（Da Capo）',mean:'回到樂曲最開頭，再演奏一次',svg:()=>scoreSvg([{},{dc:true}],{nums:false,end:false,mw:60})},
-  {k:'fine',lv:2,name:'Fine',mean:'反覆回來之後，演奏到這裡就結束',svg:()=>scoreSvg([{},{fine:true},{}],{nums:false,end:false,mw:60})},
+  {k:'fine',lv:2,name:'Fine',mean:'反復回來之後，演奏到這裡就結束',svg:()=>scoreSvg([{},{fine:true},{}],{nums:false,end:false,mw:60})},
   {k:'segno',lv:3,name:`記號 Segno ${inlSegno()}`,mean:'D.S. 要回去的地方',svg:()=>scoreSvg([{segno:true},{}],{nums:false,end:false,mw:60})},
   {k:'ds',lv:3,name:'D.S.（Dal Segno）',mean:`回到 ${inlSegno()} 記號的地方，再演奏一次`,svg:()=>scoreSvg([{},{ds:true}],{nums:false,end:false,mw:60})},
-  {k:'toCoda',lv:3,name:'To Coda',mean:'反覆回來之後，演奏到這裡要跳到 Coda 結尾段',svg:()=>scoreSvg([{},{toCoda:true}],{nums:false,end:false,mw:60})},
+  {k:'toCoda',lv:3,name:'To Coda',mean:'反復回來之後，演奏到這裡要跳到 Coda 結尾段',svg:()=>scoreSvg([{},{toCoda:true}],{nums:false,end:false,mw:60})},
   {k:'coda',lv:3,name:`Coda 結尾段 ${inlCoda()}`,mean:'樂曲的結尾段落，從 To Coda 跳過來這裡',svg:()=>scoreSvg([{},{coda:true},{}],{nums:false,mw:60})}
 ];
 const FAKE=['把聲音變得越來越大聲','休息一拍不演奏','演奏得越來越快','換另一種樂器演奏'];
@@ -912,7 +919,7 @@ const ERA_NAME={b:'巴洛克時期',c:'古典時期',r:'浪漫時期'};
 const MUS_LOCKED=true;
 const MLV_NAME={1:'三年級',2:'四年級',3:'五年級',4:'六年級'};
 const curTheme=()=>(S&&S.theme)||'repeat';
-const THEME_NAME={repeat:'反覆記號','68':'6/8 拍',guo:'國樂器',mus:'音樂家的生平'};
+const THEME_NAME={repeat:'反復記號','68':'6/8 拍',guo:'國樂器',mus:'音樂家的生平'};
 const lvLabel=(lv,th)=>((th||curTheme())==='mus'?(lv===0?'自選音樂家':MLV_NAME[lv]):LV_NAME[lv])||'';
 // 年級等級＝累積到該年級學過的音樂家
 const musPool=level=>{if(level===0&&S&&S.musSel&&S.musSel.length){const p=MUS.filter(m=>S.musSel.includes(m.id));if(p.length)return p;}return MUS.filter(m=>m.g<=Math.max(level,1)+2);};
@@ -1167,13 +1174,13 @@ const SQ=[
   {t:'start',name:'起點',sub:'經過領 200'},
   {t:'prop',name:'直笛村',price:100,g:0},
   {t:'chance',name:'機會'},
-  {t:'repStart',name:'反覆開始',sub:'答對 +50'},
+  {t:'repStart',name:'反復開始',sub:'答對 +50'},
   {t:'prop',name:'木琴巷',price:100,g:0},
   {t:'prop',name:'鈴鼓街',price:120,g:0},
   {t:'fate',name:'命運'},
   {t:'prop',name:'鐵琴街',price:140,g:1},
   {t:'fine',name:'休息站',sub:'停一回合'},
-  {t:'repEnd',name:'反覆結束',sub:'退回 ‖: 格'},
+  {t:'repEnd',name:'反復結束',sub:'退回 ‖: 格'},
   {t:'prop',name:'小鼓廣場',price:160,g:1},
   {t:'prop',name:'三角鐵路',price:160,g:1},
   {t:'segno',name:'記號廣場',sub:'答對 +80'},
@@ -1265,7 +1272,7 @@ function renderCenter(){
   if(!S||!$('#turnName'))return;
   const t=cur();
   const bi=avImg(t,S.cur);$('#turnName').innerHTML=(bi?`<img class="beast" src="${bi}" style="background:#fff;border-radius:50%;margin-right:.2em">`:'')+t.name;$('#turnName').style.background=t.color;
-  $('#lvChip').textContent=`${S.className?S.className+'・':''}${curTheme()==='mus'?'🎼 音樂家・':curTheme()==='guo'?'🏮 國樂器・':curTheme()==='68'?'🎵 68 拍・':'‖: 反覆記號・'}${lvLabel(S.level)}`;
+  $('#lvChip').textContent=`${S.className?S.className+'・':''}${curTheme()==='mus'?'🎼 音樂家・':curTheme()==='guo'?'🏮 國樂器・':curTheme()==='68'?'🎵 68 拍・':'‖: 反復記號・'}${lvLabel(S.level)}`;
   $('#log').innerHTML=S.log.map(l=>`<div><i style="background:${l.c}"></i>${l.msg}</div>`).join('');
   $('#rollBtn').disabled=!!S.busy||!!S.over;
   const rr=roles(t);$('#rolesBox').innerHTML=rr?rolesHtml(rr):'';$('#rollTxt').innerHTML=t.cpu?'🤖 電腦回合…':rr?`${gemSeat(t,rr.roll)}<br>擲骰子`:'擲骰子';if(t.cpu)$('#rollBtn').disabled=true;
@@ -1450,11 +1457,11 @@ async function land(t){
     case 'prop':await landProp(t);break;
     case 'chance':case 'fate':await drawCard(t,sq.t);break;
     case 'repStart':{
-      const ok=await ask(`${t.name} 來到「‖: 反覆開始」！答對獲得 50 音符幣。`);
-      if(ok){t.money+=50;log(`${t.name} 在反覆開始答對 +50`,t);}else log(`${t.name} 在反覆開始答錯`,t);
+      const ok=await ask(`${t.name} 來到「‖: 反復開始」！答對獲得 50 音符幣。`);
+      if(ok){t.money+=50;log(`${t.name} 在反復開始答對 +50`,t);}else log(`${t.name} 在反復開始答錯`,t);
       break;}
     case 'repEnd':
-      await info(`${icoRep(false).replace('class="ico"','class="ico" style="height:1.3em;vertical-align:-.25em"')} 反覆結束`,`看到 <b>:‖ 反覆結束記號</b>，要回到 <b>‖: 反覆開始</b> 的地方再來一次！<br>${t.name} 退回「反覆開始」格。`);
+      await info(`${icoRep(false).replace('class="ico"','class="ico" style="height:1.3em;vertical-align:-.25em"')} 反復結束`,`看到 <b>:‖ 反復結束記號</b>，要回到 <b>‖: 反復開始</b> 的地方再來一次！<br>${t.name} 退回「反復開始」格。`);
       log(`${t.name} 遇到 :‖，退回 ‖:`,t);await moveSteps(t,-6);await land(t);break;
     case 'fine':
       t.skip=1;log(`${t.name} 到 Fine 休息站，停一回合`,t);
@@ -1501,8 +1508,8 @@ async function landProp(t){
 }
 const CARDS={
   chance:[
-    {txt:'你看懂了第二反覆，順利往下演奏！<b>前進 3 格</b>。',fn:async t=>{await moveSteps(t,3);await land(t);}},
-    {txt:'演奏時忘記反覆，被老師提醒了，<b>退後 2 格</b>。',fn:async t=>{await moveSteps(t,-2);await land(t);}},
+    {txt:'你看懂了第二反復，順利往下演奏！<b>前進 3 格</b>。',fn:async t=>{await moveSteps(t,3);await land(t);}},
+    {txt:'演奏時忘記反復，被老師提醒了，<b>退後 2 格</b>。',fn:async t=>{await moveSteps(t,-2);await land(t);}},
     {txt:'看到 D.C.！<b>回到起點，領 200</b>。',fn:async t=>{await teleport(t,0);t.money+=200;}},
     {txt:'班級音樂會大成功，<b>獲得 150</b>！',fn:async t=>{t.money+=150;sfx.coin();}},
     {txt:'快問快答！<b>答對獲得 150</b>。',fn:async t=>{if(await ask('機會卡：快問快答！答對獲得 150。')){t.money+=150;}}},
@@ -1635,7 +1642,7 @@ function bindSide(){
   $('#allChk').onchange=e=>{S.allAnswer=e.target.checked;if(!S.allBonus)S.allBonus=20;log(`全班同時作答：${S.allAnswer?'開啟':'關閉'}`);save();};
   $('#sndChk').onchange=e=>{SOUND=e.target.checked;S.sound=SOUND;save();};
   $('#helpBtn').onclick=()=>curTheme()==='mus'?showMusHelp():curTheme()==='guo'?showGuoHelp():curTheme()==='68'?showR68Help():showHelp();
-  $('#thSel').onchange=e=>{S.theme=e.target.value;S.level=S.theme==='mus'?Math.min(S.level,4):Math.min(S.level,3);syncSide();log(`老師把題目主題換成「${ts68(THEME_NAME[S.theme]||'反覆記號')}」`);render();save();};
+  $('#thSel').onchange=e=>{S.theme=e.target.value;S.level=S.theme==='mus'?Math.min(S.level,4):Math.min(S.level,3);syncSide();log(`老師把題目主題換成「${ts68(THEME_NAME[S.theme]||'反復記號')}」`);render();save();};
   $('#tutSideBtn').onclick=showTutorial;
   $('#remoteBtn').onclick=showConnect;
   $('#seatBtn').onclick=async()=>{if(!S)return;if(!S.members){S.members=6;syncSide();}await editSeats(S.teams,S.members,false,S.className||'');log('老師更新了寶石座號');render();save();};
@@ -1644,12 +1651,12 @@ function bindSide(){
   $('#newBtn').onclick=async()=>{if(S&&S.busy)return;const v=await modal({manual:true,title:'存檔並回到班級選單？',html:`「${S&&S.className||'未命名班級'}」的進度會存在這台電腦上，下次可以從班級選單繼續。`,buttons:[{label:'取消',v:0},{label:'💾 存檔並離開',v:1,cls:'primary'}]});if(v){save();showSetup();}};
   document.addEventListener('keydown',e=>{if(e.code==='Space'&&!document.querySelector('.ov')&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();hostRoll();}});
 }
-function syncSide(){{if(MUS_LOCKED&&S&&S.theme==='mus'){S.theme='repeat';S.level=Math.max(1,Math.min(S.level||1,3));}const mo=document.querySelector('#thSel option[value="mus"]');if(mo){mo.disabled=MUS_LOCKED;mo.textContent=MUS_LOCKED?'🔒 音樂家的生平（準備中）':'🎼 音樂家的生平';}const th=curTheme();$('#thSel').value=th;$('#lvSel').innerHTML=th==='mus'?Object.entries(MLV_NAME).map(([v,n])=>`<option value="${v}">${n}（累積到${n}）</option>`).join('')+`<option value="0">✏️ 自選音樂家${S.musSel&&S.musSel.length?`（${S.musSel.length} 位）`:''}…</option>`:(th==='guo'||th==='68')?[1,2,3].map(v=>`<option value="${v}">${LV_NAME[v]}：${unTs68((th==='68'?R68_LV_TXT:GUO_LV_TXT)[v]).slice(0,14)}…</option>`).join(''):'<option value="1">初級：‖: :‖ 反覆</option><option value="2">中級：＋第一、二反覆、D.C.、Fine</option><option value="3">高級：＋D.S.、Segno、Coda</option>';}$('#memSel').value=S.members||0;$('#allChk').checked=S.allAnswer!==false;$('#lvSel').value=S.level;$('#tmSel').value=S.timer;$('#sndChk').checked=SOUND;}
+function syncSide(){{if(MUS_LOCKED&&S&&S.theme==='mus'){S.theme='repeat';S.level=Math.max(1,Math.min(S.level||1,3));}const mo=document.querySelector('#thSel option[value="mus"]');if(mo){mo.disabled=MUS_LOCKED;mo.textContent=MUS_LOCKED?'🔒 音樂家的生平（準備中）':'🎼 音樂家的生平';}const th=curTheme();$('#thSel').value=th;$('#lvSel').innerHTML=th==='mus'?Object.entries(MLV_NAME).map(([v,n])=>`<option value="${v}">${n}（累積到${n}）</option>`).join('')+`<option value="0">✏️ 自選音樂家${S.musSel&&S.musSel.length?`（${S.musSel.length} 位）`:''}…</option>`:(th==='guo'||th==='68')?[1,2,3].map(v=>`<option value="${v}">${LV_NAME[v]}：${unTs68((th==='68'?R68_LV_TXT:GUO_LV_TXT)[v]).slice(0,14)}…</option>`).join(''):'<option value="1">初級：‖: :‖ 反復</option><option value="2">中級：＋第一、二反復、D.C.、Fine</option><option value="3">高級：＋D.S.、Segno、Coda</option>';}$('#memSel').value=S.members||0;$('#allChk').checked=S.allAnswer!==false;$('#lvSel').value=S.level;$('#tmSel').value=S.timer;$('#sndChk').checked=SOUND;}
 function showHelp(){
   const lv=S?S.level:3;
   const items=SYMS.map(s=>`<div class="help-item"><div>${s.svg()}</div><div><div class="hn">${s.name}<span class="lvtag">${LV_NAME[s.lv]}</span></div><div class="hm">${s.mean}</div></div></div>`).join('');
   const ex=scoreQ(lv);
-  modal({manual:true,title:'📖 反覆記號小百科',wide:true,html:`${items}<h3 style="margin:16px 0 6px">${LV_NAME[lv]}範例</h3><div class="svgwrap">${scoreSvg(ex.m)}</div><div class="exp">演奏順序：<b>${arrow(ex.ord)}</b>${hints(ex.m)}</div>`,buttons:[{label:'關閉',v:1,cls:'primary'}]});
+  modal({manual:true,title:'📖 反復記號小百科',wide:true,html:`${items}<h3 style="margin:16px 0 6px">${LV_NAME[lv]}範例</h3><div class="svgwrap">${scoreSvg(ex.m)}</div><div class="exp">演奏順序：<b>${arrow(ex.ord)}</b>${hints(ex.m)}</div>`,buttons:[{label:'關閉',v:1,cls:'primary'}]});
 }
 function assets(k){let a=S.teams[k].money;for(const i in S.props){const p=S.props[i];if(p.owner===k){const pr=SQ[i].price;a+=pr+p.level*pr/2;}}return a;}
 function showRank(){
@@ -1667,20 +1674,20 @@ const DEMO_M=(()=>{const m=mk(4);m[1].startRepeat=true;m[2].endRepeat=true;retur
 function hopTo(tk,i){tk.style.left=tokLeft(i)+'px';tk.classList.remove('hop');void tk.offsetWidth;tk.classList.add('hop');sfx.step();}
 function floatTxt(cell,txt,color){const row=cell.parentElement,s=document.createElement('div');s.className='ftxt';s.style.left=(cell.offsetLeft+44)+'px';s.style.color=color;s.innerHTML=txt;row.appendChild(s);setTimeout(()=>s.remove(),1900);}
 const TUT=[
-  {t:'歡迎來到學樂大富翁！',dur:6500,say:'哈囉，各位小朋友！歡迎來玩學樂大富翁！今天我們要分組比賽喔。大家輪流擲骰子、回答反覆記號的問題，答對就可以買地、蓋房子。最後哪一組的錢最多，哪一組就是冠軍！',
-   cap:'全班分組比賽！輪流擲骰子、回答反覆記號的題目，<br>買地、蓋房子，最後<b>總資產最多</b>的一組獲勝！',
+  {t:'歡迎來到學樂大富翁！',dur:6500,say:'哈囉，各位小朋友！歡迎來玩學樂大富翁！今天我們要分組比賽喔。大家輪流擲骰子、回答反復記號的問題，答對就可以買地、蓋房子。最後哪一組的錢最多，哪一組就是冠軍！',
+   cap:'全班分組比賽！輪流擲骰子、回答反復記號的題目，<br>買地、蓋房子，最後<b>總資產最多</b>的一組獲勝！',
    html:()=>`<div class="notes">${'♪♫♬♩♪♫♬'.split('').map((c,i)=>`<span style="left:${6+i*14}%;color:${TEAM_COLORS[i%6]};animation-delay:${i*.7}s">${c}</span>`).join('')}</div><div class="bigt pop">學樂大富翁</div><div class="chips">${DEFAULT_NAMES.map((n,k)=>`<span class="chip pop" style="background:${TEAM_COLORS[k]};animation-delay:${.6+k*.25}s">${n}</span>`).join('')}</div>`},
   {t:'① 擲骰子，往前走',dur:7500,say:'首先，輪到你們這組的時候，就按下擲骰子。骰子擲到幾點，就往前走幾格，很簡單吧！還有喔，每次繞一圈經過起點，就可以多拿兩百個音符幣！',
    cap:'輪到的組別按「擲骰子 🎲」（或按空白鍵），擲到幾點就走幾格。<br>繞一圈<b>經過起點</b>，可以領 200 音符幣！',
-   html:()=>`<div class="die roll" id="tdie">${dieHtml(1)}</div><div class="trow">${TC('起點',{sp:1,ico:'<div style="color:#e4572e;font-size:22px">▶</div>'})}${TC('直笛村',{band:GC[0],sub:'$100'})}${TC('機會',{sp:1,ico:'<div style="font-size:22px">❓</div>'})}${TC('反覆開始',{sp:1,ico:icoRep(true)})}${TC('木琴巷',{band:GC[0],sub:'$100'})}${TC('鈴鼓街',{band:GC[0],sub:'$120'})}${TC('休息站',{sp:1,ico:'<div class="it">Fine</div>'})}${TOK(0,'tk')}</div>`,
+   html:()=>`<div class="die roll" id="tdie">${dieHtml(1)}</div><div class="trow">${TC('起點',{sp:1,ico:'<div style="color:#e4572e;font-size:22px">▶</div>'})}${TC('直笛村',{band:GC[0],sub:'$100'})}${TC('機會',{sp:1,ico:'<div style="font-size:22px">❓</div>'})}${TC('反復開始',{sp:1,ico:icoRep(true)})}${TC('木琴巷',{band:GC[0],sub:'$100'})}${TC('鈴鼓街',{band:GC[0],sub:'$120'})}${TC('休息站',{sp:1,ico:'<div class="it">Fine</div>'})}${TOK(0,'tk')}</div>`,
    run(st,T){const d=st.querySelector('#tdie'),tk=st.querySelector('#tk');
      for(let k=0;k<12;k++)T(()=>{d.innerHTML=dieHtml(rnd(1,6));sfx.dice();},k*90);
      T(()=>{d.classList.remove('roll');d.innerHTML=dieHtml(4);},1150);
      for(let s=1;s<=4;s++)T(()=>hopTo(tk,s),1500+s*450);
      T(()=>st.querySelectorAll('.tc')[4].classList.add('glow'),3600);}},
-  {t:'② 停在空地：答對就能買下',dur:9000,say:'如果走到一塊還沒有人買的地，就要先回答一題反覆記號的問題。答對了，你們就可以把這塊地買下來，變成你們這組的地喔！',
-   cap:'停在沒有主人的土地，要先回答一題<b>反覆記號挑戰題</b>。<br>答對了，就可以花音符幣把這塊地買下來！',
-   html:()=>`<div class="trow">${TC('木琴巷',{band:GC[0],sub:'$100',id:'land'})}${TOK(0,'tk')}</div><div class="qcard" id="qc"><div class="qp">照著反覆記號演奏，正確的順序是？</div>${scoreSvg(DEMO_M)}<div class="qo">A　1 → 2 → 3 → 4</div><div class="qo" id="qok">B　1 → 2 → 3 → 2 → 3 → 4</div><div class="qo">C　1 → 2 → 3 → 4 → 2 → 3</div></div>`,
+  {t:'② 停在空地：答對就能買下',dur:9000,say:'如果走到一塊還沒有人買的地，就要先回答一題反復記號的問題。答對了，你們就可以把這塊地買下來，變成你們這組的地喔！',
+   cap:'停在沒有主人的土地，要先回答一題<b>反復記號挑戰題</b>。<br>答對了，就可以花音符幣把這塊地買下來！',
+   html:()=>`<div class="trow">${TC('木琴巷',{band:GC[0],sub:'$100',id:'land'})}${TOK(0,'tk')}</div><div class="qcard" id="qc"><div class="qp">照著反復記號演奏，正確的順序是？</div>${scoreSvg(DEMO_M)}<div class="qo">A　1 → 2 → 3 → 4</div><div class="qo" id="qok">B　1 → 2 → 3 → 2 → 3 → 4</div><div class="qo">C　1 → 2 → 3 → 4 → 2 → 3</div></div>`,
    run(st,T){const qc=st.querySelector('#qc');
      T(()=>qc.classList.add('show'),700);
      T(()=>{st.querySelector('#qok').classList.add('ok');sfx.ok();},3300);
@@ -1694,13 +1701,13 @@ const TUT=[
      T(()=>{tk2.style.transition='left 1s ease';tk2.style.left=tokLeft(0)+'px';},4300);
      T(()=>{floatTxt(th,'過路費 28','#d64545');},5600);
      T(()=>{floatTxt(th,'答對！只付 14','#2e9e5b');sfx.ok();},7200);}},
-  {t:'④ 特殊格：照反覆記號移動',dur:13800,say:'再來，棋盤上有一些藍色的特殊格子，它們會照著反覆記號帶你移動喔！走到反覆結束，就要退回反覆開始。走到D S，就要回到記號廣場。走到D C，就回到最開頭的起點，還可以拿兩百。走到To Coda，就直接飛到Coda終點站，再拿一百！',
-   cap:'藍色特殊格會照<b>反覆記號</b>帶你移動。<br>看懂記號的意思，就知道棋子要去哪裡！',
+  {t:'④ 特殊格：照反復記號移動',dur:13800,say:'再來，棋盤上有一些藍色的特殊格子，它們會照著反復記號帶你移動喔！走到反復結束，就要退回反復開始。走到D S，就要回到記號廣場。走到D C，就回到最開頭的起點，還可以拿兩百。走到To Coda，就直接飛到Coda終點站，再拿一百！',
+   cap:'藍色特殊格會照<b>反復記號</b>帶你移動。<br>看懂記號的意思，就知道棋子要去哪裡！',
    html:()=>`<div class="slabel" id="sl"></div><div class="trow" id="sr"></div>`,
    run(st,T){
      const blank=TC('',{blank:1});
      const demos=[
-       {c:[TC('反覆開始',{sp:1,ico:icoRep(true)}),blank,blank,blank,TC('反覆結束',{sp:1,ico:icoRep(false)})],from:4,to:0,lab:':‖ 反覆結束 → 退回 ‖: 反覆開始'},
+       {c:[TC('反復開始',{sp:1,ico:icoRep(true)}),blank,blank,blank,TC('反復結束',{sp:1,ico:icoRep(false)})],from:4,to:0,lab:':‖ 反復結束 → 退回 ‖: 反復開始'},
        {c:[TC('記號廣場',{sp:1,ico:inlSegno('ico')}),blank,blank,blank,TC('回到記號',{sp:1,ico:'<div class="it">D.S.</div>'})],from:4,to:0,lab:`D.S. → 回到 ${inlSegno()} 記號廣場`},
        {c:[TC('起點',{sp:1,ico:'<div style="color:#e4572e;font-size:22px">▶</div>'}),blank,blank,blank,TC('回到開頭',{sp:1,ico:'<div class="it">D.C.</div>'})],from:4,to:0,lab:'D.C. → 回到起點，還能領 200！',bonus:'+200'},
        {c:[TC('飛躍站',{sp:1,ico:`<div class="it">To ${inlCoda('icoi')}</div>`}),blank,blank,blank,TC('Coda 終點站',{sp:1,ico:inlCoda('ico')})],from:0,to:4,lab:`To Coda → 跳到 ${inlCoda()} Coda 終點站，獲得 100！`,bonus:'+100'}
@@ -1714,7 +1721,7 @@ const TUT=[
      });}},
   {t:'⑤ 機會、命運與休息站',dur:9000,say:'走到機會或命運的格子，就要抽一張卡片，看看會遇到什麼事，有可能是好事，也可能是小考驗喔！還有，Fine的意思是結束，所以走到Fine休息站，就要停下來休息一次。',
    cap:'停在<b>機會</b>或<b>命運</b>格要抽一張卡，有好事也有考驗！<br>停在 <b>Fine 休息站</b>：Fine 是「結束」的意思，所以要<b>休息一回合</b>。',
-   html:()=>`<div class="pair" style="gap:40px"><div class="flip" id="f1"><div class="in"><div class="face front" style="background:#f2994a">❓<br>機會</div><div class="face back">你看懂了第二反覆！<br><b>前進 3 格</b></div></div></div><div class="flip" id="f2"><div class="in"><div class="face front" style="background:#8e5cd9">⭐<br>命運</div><div class="face back">樂器要保養了<br><b>付 100</b></div></div></div><div class="trow">${TC('休息站',{sp:1,ico:'<div class="it">Fine</div>',id:'fine'})}${TOK(3,'tk')}</div></div>`,
+   html:()=>`<div class="pair" style="gap:40px"><div class="flip" id="f1"><div class="in"><div class="face front" style="background:#f2994a">❓<br>機會</div><div class="face back">你看懂了第二反復！<br><b>前進 3 格</b></div></div></div><div class="flip" id="f2"><div class="in"><div class="face front" style="background:#8e5cd9">⭐<br>命運</div><div class="face back">樂器要保養了<br><b>付 100</b></div></div></div><div class="trow">${TC('休息站',{sp:1,ico:'<div class="it">Fine</div>',id:'fine'})}${TOK(3,'tk')}</div></div>`,
    run(st,T){
      T(()=>{st.querySelector('#f1').classList.add('on');sfx.coin();},1200);
      T(()=>{st.querySelector('#f2').classList.add('on');sfx.coin();},2700);
@@ -2248,13 +2255,13 @@ function showSetup(prefill=''){
   const HAS_FB=typeof fbAdapter==='function';
   let slots=loadSlots(),page='cover',step=1,adv=false;
   let cfg={solo:false,cpuN:1,cpuAcc:.7,musSel:[],theme:'repeat',className:prefill,n:4,level:1,money:1000,timer:0,order:'dice',endMode:'time',minutes:20,rounds:8,score:'money',allAnswer:true,allBonus:20,members:6,names:DEFAULT_NAMES.slice(),av:[null,null,null,null,null,null],pick:null};
-  const THEMES=[{k:'repeat',ic:'‖:',name:'反覆記號',sub:'反覆記號、第一二反覆、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'mus',ic:'🎼',name:'音樂家的生平',sub:'課本裡的音樂家和他們的作品',col:'#6636a3',lock:typeof MUS_LOCKED!=='undefined'&&MUS_LOCKED}];
+  const THEMES=[{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'魔笛、杜蘭朵',col:'#b8860b',lock:true},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'莫札特、普契尼……',col:'#6636a3',lock:true}];
   const thOf=k=>THEMES.find(t=>t.k===k)||THEMES[0];
   const ov=document.createElement('div');ov.className='ov';
   const lvHtml=()=>cfg.theme==='mus'?`<div class='lvcards' style='grid-template-columns:repeat(5,1fr)'>${[1,2,3,4,0].map(v=>v===0?`<button class='lvc${cfg.level===0?' on':''}' data-lv='0'><b>✏️ 自選</b>自己挑要考哪幾位音樂家</button>`:`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${MLV_NAME[v]}</b>${v>1?`<small style='color:var(--muted)'>前面年級全部＋</small><br>`:''}${MUS.filter(m=>m.g===v+2).map(m=>m.name).join('、')}</button>`).join('')}</div>${cfg.level===0?musPickerHtml(cfg.musSel):''}<div class='stip'>選年級：會考到該年級以前學過的所有音樂家；選「自選」：只考您勾選的音樂家。</div>`
     :cfg.theme==='68'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${ts68(R68_LV_TXT[v])}</button>`).join('')}</div><div class='stip'>音符會畫在一條線的節奏譜上，建議五年級學過 6/8 拍後使用。</div>`
     :cfg.theme==='guo'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${GUO_LV_TXT[v]}</button>`).join('')}</div><div class='stip'>題型有樂器分類、猜猜我是誰；中級以上加找不同類、演奏方式。</div>`
-    :`<div class='lvcards'><button class='lvc${cfg.level===1?' on':''}' data-lv='1'><b>初級</b>建議三、四年級<br>‖: :‖ 反覆記號、終止線</button><button class='lvc${cfg.level===2?' on':''}' data-lv='2'><b>中級</b>建議四、五年級<br>＋第一、二反覆（1. 2.）、D.C.、Fine</button><button class='lvc${cfg.level===3?' on':''}' data-lv='3'><b>高級</b>建議五、六年級<br>＋${inlSegno()} D.S.、To Coda、${inlCoda()} Coda</button></div>`;
+    :`<div class='lvcards'><button class='lvc${cfg.level===1?' on':''}' data-lv='1'><b>初級</b>建議三、四年級<br>‖: :‖ 反復記號、終止線</button><button class='lvc${cfg.level===2?' on':''}' data-lv='2'><b>中級</b>建議四、五年級<br>＋第一、二反復（1. 2.）、D.C.、Fine</button><button class='lvc${cfg.level===3?' on':''}' data-lv='3'><b>高級</b>建議五、六年級<br>＋${inlSegno()} D.S.、To Coda、${inlCoda()} Coda</button></div>`;
   const teamHtml=()=>`<div class='sec'>班級名稱</div><input id='clsIn' class='clsin' value='${cfg.className}' maxlength='12' placeholder='例如：301、五年二班' list='clsList'><datalist id='clsList'>${Object.keys(slots).map(n=>`<option value='${n}'>`).join('')}</datalist><div class='stip'>用班級名稱存檔，下次可以從「繼續上次的班級」接著玩。</div>
     <div class='sec'>遊戲模式</div><div class='seg' id='segMode'><button data-solo='0' class='${cfg.solo?'':'on'}'>👥 分組對戰</button><button data-solo='1' class='${cfg.solo?'on':''}'>🤖 單人對戰電腦</button></div>
     ${cfg.solo?`<div class='sec'>電腦對手</div><div class='seg' id='segCpu'>${[1,2,3].map(n=>`<button data-c='${n}' class='${cfg.cpuN===n?'on':''}'>🤖 ${n} 台電腦</button>`).join('')}</div><div class='seg' id='segAcc' style='margin-top:8px'>${[[.5,'簡單（答對率約 5 成）'],[.7,'普通（約 7 成）'],[.9,'困難（約 9 成）']].map(([v,l])=>`<button data-a2='${v}' class='${cfg.cpuAcc===v?'on':''}'>${l}</button>`).join('')}</div>`:`<div class='sec'>隊伍數量</div><div class='seg' id='segN'>${[2,3,4,5,6].map(n=>`<button data-n='${n}' class='${cfg.n===n?'on':''}'>${n} 隊</button>`).join('')}</div>`}
@@ -2276,12 +2283,12 @@ function showSetup(prefill=''){
     slots=loadSlots();const ns=Object.keys(slots).length,T=thOf(cfg.theme);
     if(page==='cover'){
       ov.innerHTML=`<div class='md setup cover'><div class='cvhead'><div class='cvbeasts'>${BEAST.slice(0,5).map((b,i)=>`<img src='${b}' style='animation-delay:${i*.25}s'>`).join('')}</div><h1 class='cvt'>🎵 學樂大富翁</h1><p class='lead'>擲骰子、答題目、買地蓋房子！<b>先選一個主題</b>開始吧～</p></div>
-        <div class='thcards'>${THEMES.map(t=>`<button class='thc${t.lock?' locked':''}' data-th='${t.k}' style='--c:${t.col}' ${t.lock?'disabled':''}><span class='thi'>${t.ic}</span><b>${t.name}</b><small>${t.lock?'🔒 準備中':t.sub}</small>${t.lock?'':`<span class='thgo'>開新遊戲 ▶</span>`}</button>`).join('')}</div>
+        <div class='thcards'>${THEMES.map(t=>`<button class='thc${t.lock?' locked':''}' data-th='${t.k}' style='--c:${t.col}' ${t.lock?'disabled':''}><span class='thi'>${t.ic}</span><b>${t.name}</b><small>${t.lock?`🔒 準備中${t.sub?'<br>'+t.sub:''}`:t.sub}</small>${t.lock?'':`<span class='thgo'>開新遊戲 ▶</span>`}</button>`).join('')}</div>
         <div class='cvbtns'>${ns?`<button class='cvb' id='cvRes'><span>📚</span><b>繼續上次的班級</b><small>${ns} 個存檔</small></button>`:''}${HAS_FB?`<button class='cvb' id='cvDuel'><span>🎮</span><b>學生對戰</b><small>學生自己連線・老師觀看</small></button><button class='cvb' id='cvQz'><span>📝</span><b>學習單測驗</b><small>成績可下載 Excel</small></button>`:''}<button class='cvb' id='tutBtn'><span>🎬</span><b>遊戲說明動畫</b><small>第一次玩先看</small></button></div>
         <div class='cvlinks'>${HAS_FB?`<button class='mini' id='fbGuideBtn'>📖 平板連線設定教學</button>`:`<button class='mini' id='toRemote'>📱 這台當平板遙控器</button>`}<button class='mini' id='expBtn'>📤 匯出全部進度</button><button class='mini' id='impBtn'>📥 匯入進度</button></div></div>`;
     }else if(page==='resume'){
       ov.innerHTML=`<div class='md setup'><div class='wzhead'><button class='btn' id='wzHome'>◀ 回首頁</button><h1>📚 繼續上次的班級</h1></div>
-        ${ns?`<div class='slots'>${Object.entries(slots).sort((a,b)=>b[1].at-a[1].at).map(([nm,sl])=>{const st=sl.s,d=new Date(sl.at);return `<div class='slot'><div class='sn'>${nm}</div><div class='si'>${st.teams.length} 組・${ts68(THEME_NAME[st.theme]||'反覆記號')}・${lvLabel(st.level,st.theme)}・${slotStatus(st)}</div><div class='si'>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 存檔</div><div class='row' style='margin-top:6px'><button class='btn good' data-res='${encodeURIComponent(nm)}'>▶ 繼續</button><button class='btn' data-del='${encodeURIComponent(nm)}' title='刪除'>🗑</button></div></div>`;}).join('')}</div>`:`<div class='rmsg'>還沒有存檔</div>`}
+        ${ns?`<div class='slots'>${Object.entries(slots).sort((a,b)=>b[1].at-a[1].at).map(([nm,sl])=>{const st=sl.s,d=new Date(sl.at);return `<div class='slot'><div class='sn'>${nm}</div><div class='si'>${st.teams.length} 組・${ts68(THEME_NAME[st.theme]||'反復記號')}・${lvLabel(st.level,st.theme)}・${slotStatus(st)}</div><div class='si'>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 存檔</div><div class='row' style='margin-top:6px'><button class='btn good' data-res='${encodeURIComponent(nm)}'>▶ 繼續</button><button class='btn' data-del='${encodeURIComponent(nm)}' title='刪除'>🗑</button></div></div>`;}).join('')}</div>`:`<div class='rmsg'>還沒有存檔</div>`}
         <div class='row' style='margin-top:10px;justify-content:flex-end;gap:8px'><button class='mini' id='expBtn'>📤 匯出全部進度</button><button class='mini' id='impBtn'>📥 匯入進度</button></div></div>`;
     }else{
       ov.innerHTML=`<div class='md setup wz' style='--c:${T.col}'><div class='wzhead'><button class='btn' id='wzHome'>◀ 換主題</button><div class='wzth'><span class='thi sm'>${T.ic}</span>${T.name}</div>
@@ -2398,7 +2405,7 @@ function showDuelHostSetup(W){
       <div class="sec">2. 每個人的名字（可以寫座號或名字）</div>
       <div class="dnames">${Array.from({length:n},(_,k)=>`<label style="--c:${TEAM_COLORS[k]}"><img src="${BEAST[k]}"><span>${k===0?'你（開遊戲間）':'玩家 '+(k+1)}</span><input data-k="${k}" maxlength="8" value="${esc(names[k])}" placeholder="${k===0?'你的名字':'名字或座號'}"></label>`).join('')}</div>
       <div class="sec">3. 題目主題</div>
-      <div class="seg" id="dsTh"><button data-v="repeat" class="${theme==='repeat'?'on':''}">‖: 反覆記號</button><button data-v="68" class="${theme==='68'?'on':''}">🎵 ${TS68} 拍</button><button data-v="guo" class="${theme==='guo'?'on':''}">🏮 國樂器</button></div>
+      <div class="seg" id="dsTh"><button data-v="guo" class="${theme==='guo'?'on':''}">🏮 國樂器</button><button data-v="repeat" class="${theme==='repeat'?'on':''}">‖: 反復記號</button><button data-v="68" class="${theme==='68'?'on':''}">🎵 ${TS68} 拍</button></div>
       <div class="sec">難易度</div>
       <div class="seg" id="dsL"><button data-v="1" class="${level===1?'on':''}">初級</button><button data-v="2" class="${level===2?'on':''}">中級</button><button data-v="3" class="${level===3?'on':''}">高級</button></div>
       <div class="sec">4. 遊戲時間</div>
@@ -2695,8 +2702,8 @@ async function showQuizMgr(W,CN,dba){
     let lv=1,n=10,fbm='end',rt='once',th='repeat';
     const ov=document.createElement('div');ov.className='ov';
     const draw=()=>{ov.innerHTML=`<div class="md setup duelmd"><h1>📝 新增學習單測驗</h1>
-      <div class="sec">測驗名稱</div><input id="qzN" class="qzin" maxlength="20" placeholder="例如：反覆記號學習單（一）" value="${esc(ov.dataset.nm||'')}">
-      <div class="sec">題目主題</div><div class="seg" id="qzTh"><button data-v="repeat" class="${th==='repeat'?'on':''}">‖: 反覆記號</button><button data-v="68" class="${th==='68'?'on':''}">🎵 ${TS68} 拍</button><button data-v="guo" class="${th==='guo'?'on':''}">🏮 國樂器</button>${typeof MUS_LOCKED!=='undefined'&&MUS_LOCKED?'<button class="locked" disabled>🔒 音樂家的生平</button>':''}</div>
+      <div class="sec">測驗名稱</div><input id="qzN" class="qzin" maxlength="20" placeholder="例如：反復記號學習單（一）" value="${esc(ov.dataset.nm||'')}">
+      <div class="sec">題目主題</div><div class="seg" id="qzTh"><button data-v="guo" class="${th==='guo'?'on':''}">🏮 國樂器</button><button data-v="repeat" class="${th==='repeat'?'on':''}">‖: 反復記號</button><button data-v="68" class="${th==='68'?'on':''}">🎵 ${TS68} 拍</button>${typeof MUS_LOCKED!=='undefined'&&MUS_LOCKED?'<button class="locked" disabled>🔒 音樂家的生平</button>':''}</div>
       <div class="sec">難易度</div><div class="seg" id="qzL">${[1,2,3].map(v=>`<button data-v="${v}" class="${lv===v?'on':''}">${lvLabel(v)}</button>`).join('')}</div>
       <div class="sec">題數</div><div class="seg" id="qzNn">${[5,10,15,20,25,30].map(v=>`<button data-v="${v}" class="${n===v?'on':''}">${v} 題</button>`).join('')}</div>
       <div class="sec">什麼時候知道對錯？</div><div class="seg" id="qzF">${Object.entries(QZ_FB).map(([k,v])=>`<button data-v="${k}" class="${fbm===k?'on':''}">${v}</button>`).join('')}</div>
