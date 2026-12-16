@@ -1017,9 +1017,56 @@ function editMusSel(){
 
 /* ---------- 主題：歌劇（魔笛） ---------- */
 const OP_LV_TXT={1:'歌劇是什麼、演唱方式、序曲；《魔笛》的作曲家、角色、誰唱哪首歌',2:'＋詠嘆調與朗誦調、間奏、演唱聲部、故事經過',3:'＋演出經過順序、音樂手法、二重唱、速度、故事順序與結局'};
-const OP_WORKS=[{k:'general',ic:'🎼',n:'歌劇',sub:'歌劇小知識'},{k:'magic',ic:'🪄',n:'魔笛',sub:'莫札特'},{k:'turandot',ic:'🐉',n:'杜蘭朵',sub:'普契尼・🔒 準備中',lock:true}];
-const OP_WLV={general:{1:'歌劇是什麼、演唱方式、管弦樂團伴奏、序曲',2:'＋詠嘆調與朗誦調、間奏、每一幕的組成',3:'＋演出經過的順序、朗誦調的用途、二重唱'},magic:{1:'《魔笛》的作曲家、角色、誰唱哪首歌、寶物',2:'＋演唱聲部、詠嘆調、角色個性、故事經過',3:'＋音樂手法、二重唱聲部、速度、故事順序與結局'}};
-const opWorkName=w=>w==='general'?'歌劇小知識':'歌劇《魔笛》';
+const OP_WORKS=[{k:'general',ic:'🎼',n:'歌劇',sub:'歌劇小知識'},{k:'magic',ic:'🪄',n:'魔笛',sub:'莫札特'},{k:'turandot',ic:'🐉',n:'杜蘭朵',sub:'普契尼'}];
+const OP_WLV={general:{1:'歌劇是什麼、演唱方式、管弦樂團伴奏、序曲',2:'＋詠嘆調與朗誦調、間奏、每一幕的組成',3:'＋演出經過的順序、朗誦調的用途、二重唱'},magic:{1:'《魔笛》的作曲家、角色、誰唱哪首歌、寶物',2:'＋演唱聲部、詠嘆調、角色個性、故事經過',3:'＋音樂手法、二重唱聲部、速度、故事順序與結局'},turandot:{1:'《杜蘭朵》的作曲家、角色名字、故事地點、〈茉莉花〉',2:'＋三道謎題的答案、三位大臣、王子出的謎題',3:'＋「Amore」的意思、角色的行動、故事順序與結局'}};
+const opWorkName=w=>w==='general'?'歌劇小知識':w==='turandot'?'歌劇《杜蘭朵》':'歌劇《魔笛》';
+const TD_CHARS=[{n:'杜蘭朵',who:'美麗又冷漠的公主，要求婚的人猜三道謎題'},{n:'卡拉富',who:'流亡中國的韃靼（蒙古）王子，答對了三道謎題'},{n:'帖木兒',who:'卡拉富王子的父親'},{n:'柳兒',who:'侍女，堅守王子名字的秘密'},{n:'平、龐、彭',who:'三位大臣，曾勸王子不要應婚'}];
+const TD_EVENTS=['卡拉富王子和父親帖木兒、侍女柳兒在北京城重逢','卡拉富被杜蘭朵公主的美貌吸引，決定應婚','卡拉富答對了公主的三道謎題','杜蘭朵不願認輸，卡拉富出謎題：天亮前猜出他的名字','公主派人找帖木兒和柳兒，柳兒堅守王子名字的秘密','天亮時，公主宣布王子的名字叫「愛」'];
+const TD_Q=[
+{lv:1,p:'歌劇《杜蘭朵》是哪一位作曲家的作品？',a:'普契尼',d:['莫札特','貝多芬','巴赫'],e:'《杜蘭朵》是義大利作曲家<b>普契尼</b>的歌劇；《魔笛》才是莫札特的作品。'},
+{lv:1,p:'《杜蘭朵》劇中的公主叫什麼名字？',a:'杜蘭朵',d:['帕米娜','柳兒','夜后'],e:'公主叫<b>杜蘭朵</b>（Turandot），歌劇就是用她的名字命名。'},
+{lv:1,p:'《杜蘭朵》裡，答對謎題的王子叫什麼名字？',a:'卡拉富',d:['塔米諾','帖木兒','帕帕基諾'],e:'王子叫<b>卡拉富</b>（Calaf）。塔米諾、帕帕基諾是《魔笛》的角色。'},
+{lv:1,p:'《杜蘭朵》裡的侍女叫什麼名字？',a:'柳兒',d:['杜蘭朵','帕帕基娜','夜后'],e:'侍女叫<b>柳兒</b>（Liù）。'},
+{lv:1,p:'《杜蘭朵》的故事發生在哪一座城市？',a:'北京',d:['羅馬','維也納','巴黎'],e:'故事發生在中國的<b>北京城</b>。'},
+{lv:1,p:'想娶杜蘭朵公主的人，要猜對公主的幾個謎語？',a:'3 個',d:['1 個','5 個','10 個'],e:'要猜對公主的<b>三個謎語</b>。'},
+{lv:1,p:'《杜蘭朵》裡出現了哪一首中國民謠的旋律？',a:'〈茉莉花〉',d:['〈小星星〉','〈望春風〉','〈生日快樂〉'],e:'普契尼把中國民謠<b>〈茉莉花〉</b>的旋律放進歌劇裡。'},
+{lv:2,p:'杜蘭朵公主三道謎題的答案是？',a:'希望、鮮血、杜蘭朵',d:['勇氣、太陽、愛','月亮、星星、公主','希望、音樂、北京'],e:'三道謎題的答案是<b>希望、鮮血、杜蘭朵</b>。'},
+{lv:2,p:'《杜蘭朵》裡的三位大臣是誰？',a:'平、龐、彭',d:['柳兒、帖木兒、卡拉富','三名侍女','三位小天使'],e:'三位大臣是<b>平（Ping）、龐（Pang）、彭（Pong）</b>。'},
+{lv:2,p:'帖木兒是卡拉富王子的什麼人？',a:'父親',d:['哥哥','老師','大臣'],e:'<b>帖木兒</b>（Timur）是卡拉富王子的<b>父親</b>。'},
+{lv:2,p:'公主不願認輸，卡拉富王子出了什麼謎題給公主？',a:'天亮前猜出他的名字',d:['猜出他從哪裡來','猜出他幾歲','猜出他最喜歡的歌'],e:'王子說：只要公主在<b>天亮前</b>知道他的<b>名字</b>，他就不娶公主。'},
+{lv:2,p:'在上課看的影片中，〈茉莉花〉的旋律出現了幾次？',a:'4 次',d:['1 次','2 次','6 次'],e:'影片中〈茉莉花〉旋律出現 <b>4 次</b>。'},
+{lv:2,p:'卡拉富王子原本是哪裡的王子？',a:'韃靼（蒙古）',d:['波斯','義大利','埃及'],e:'卡拉富是流亡中國的<b>韃靼（蒙古）王子</b>。'},
+{lv:3,p:'公主最後告訴大家，王子的名字叫「Amore」，意思是？',a:'愛',d:['希望','勇氣','太陽'],e:'「Amore」在<b>義大利文</b>裡是「<b>愛</b>」的意思。'},
+{lv:3,p:'「Amore」是哪一種語言？',a:'義大利文',d:['英文','中文','德文'],e:'「Amore」是<b>義大利文</b>，意思是「愛」。普契尼是義大利作曲家。'},
+{lv:3,p:'柳兒堅守的秘密是什麼？',a:'王子的名字',d:['謎題的答案','公主的年紀','寶藏的位置'],e:'柳兒為了保護王子，<b>堅守王子名字的秘密</b>。'},
+{lv:3,p:'卡拉富王子決定應婚時，哪些人反對？',a:'父親、柳兒和三位大臣',d:['只有杜蘭朵公主','北京城的百姓','沒有人反對'],e:'王子不顧<b>父親帖木兒、柳兒和三位大臣</b>的反對，決定應婚。'},
+{lv:3,p:'天亮時公主還不知道王子的名字，後來是誰告訴公主的？',a:'王子自己',d:['柳兒','帖木兒','三位大臣'],e:'公主冰冷的心被融化，<b>王子自己</b>把真名告訴了公主。'},
+{lv:3,p:'《杜蘭朵》的結局是？',a:'公主宣布下嫁王子',d:['王子回到家鄉','公主離開北京','王子當上大臣'],e:'公主沒有公布王子的真名，反而<b>宣布下嫁王子</b>，說王子的名字叫「愛」。'}];
+function tdQ(level){
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  if(level>=3&&Math.random()<.25){
+    const idx=shuffle([0,1,2,3,4,5]).slice(0,3).sort((a,b)=>a-b),mk=['①','②','③'];
+    const shown=shuffle(idx.slice());
+    const correct=idx.map(i=>mk[shown.indexOf(i)]).join(' → ');
+    const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].map(p=>p.map(k=>mk[k]).join(' → '));
+    const opts=shuffle([correct,...shuffle(perms.filter(x=>x!==correct)).slice(0,3)]);
+    return{title:'🐉 故事順序題',prompt:`《杜蘭朵》的故事裡，下面三件事發生的先後順序是？<div class='opev'>${shown.map((i,k)=>`<div>${mk[k]} ${TD_EVENTS[i]}</div>`).join('')}</div>`,options:opts.map(h=>({html:h,ok:h===correct})),explain:`正確順序：${idx.map(i=>TD_EVENTS[i]).join(' → ')}。`};
+  }
+  if(Math.random()<.18){
+    const c=pick(TD_CHARS),others=shuffle(TD_CHARS.filter(x=>x!==c)).slice(0,3);
+    return{title:'🐉 角色配對題',prompt:`《杜蘭朵》裡，哪一個角色是：<b>${c.who}</b>？`,options:shuffle([{html:c.n,ok:true},...others.map(o=>({html:o.n,ok:false}))]),explain:`<b>${c.n}</b>：${c.who}。`};
+  }
+  const pool=TD_Q.filter(q=>q.lv<=level),cur=pool.filter(q=>q.lv===level);
+  const q=Math.random()<.6&&cur.length?pick(cur):pick(pool);
+  return{title:'🐉 歌劇《杜蘭朵》',prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};
+}
+function showTdHelp(){
+  modal({manual:true,title:'📖 歌劇小百科：《杜蘭朵》',html:`<div class='ophelp'><p>《杜蘭朵》（Turandot）是義大利作曲家<b>普契尼</b>的歌劇，故事發生在中國的<b>北京城</b>。劇中用了中國民謠<b>〈茉莉花〉</b>的旋律（影片中出現 4 次）。</p>
+    <h3>🎭 角色</h3><table class='rank'>${TD_CHARS.map(c=>`<tr><td><b>${c.n}</b></td><td>${c.who}</td></tr>`).join('')}</table>
+    <h3>🧩 三道謎題的答案</h3><p><b>希望、鮮血、杜蘭朵</b></p>
+    <h3>📜 故事經過</h3><ol>${TD_EVENTS.map(e=>`<li>${e}</li>`).join('')}</ol><p>「Amore」是義大利文的「愛」。</p></div>`,buttons:[{label:'關閉',v:1,cls:'primary'}]});
+}
+
 const opWorkSeg=(cur,id)=>`<div class='opworks' id='${id}'>${OP_WORKS.map(w=>`<button class='opw${cur===w.k?' on':''}${w.lock?' locked':''}' data-w='${w.k}' ${w.lock?'disabled':''}><span>${w.ic}</span><b>${w.n}</b><small>${w.sub}</small></button>`).join('')}</div>`;
 const OP_CHARS=[
   {n:'塔米諾',who:'王子，被巨蟒追趕而昏倒，後來愛上帕米娜'},
@@ -1080,6 +1127,7 @@ const OP_EVENTS=['塔米諾被巨蟒追趕而昏倒','三名侍女救了塔米�
 function opQ(level){
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   const W=(S&&S.opWork)||'magic';
+  if(W==='turandot')return tdQ(level);
   if(W==='general'){const pool=OP_Q.filter(q=>q.g&&q.lv<=level),cur=pool.filter(q=>q.lv===level);const q=Math.random()<.6&&cur.length?pick(cur):pick(pool);return{title:'🎭 歌劇小知識',prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};}
   if(level>=3&&Math.random()<.25){
     const idx=shuffle([0,1,2,3,4,5]).slice(0,3).sort((a,b)=>a-b),mk=['①','②','③'];
@@ -1098,6 +1146,7 @@ function opQ(level){
   return{title:'🎭 歌劇《魔笛》',prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};
 }
 function showOperaHelp(){
+  if(S&&S.opWork==='turandot')return showTdHelp();
   modal({manual:true,title:'📖 歌劇小百科：《魔笛》',html:`<div class='ophelp'><p><b>歌劇</b>：用歌唱傳達劇中人物的對話與情感，並結合戲劇、舞蹈、服裝、舞臺的表演形式。《魔笛》是<b>莫札特</b>創作的歌劇。</p><p><b>詠嘆調</b>：歌劇中抒發情感的歌曲，讓戲劇更有張力。<b>二重唱</b>：兩個角色一起唱，凸顯音色的對比，更有戲劇性。</p>
     <h3>🎼 歌劇小知識</h3><ul><li>演唱方式：<b>獨唱、重唱、合唱</b>，由<b>管弦樂團</b>現場伴奏。</li><li>獨唱曲分兩種：<b>詠嘆調</b>表達主角內心的感情（有時抒情，有時激動、有戲劇性）；<b>朗誦調</b>節奏接近說話、曲調起伏小，用來對話或說明劇情。</li><li>演出經過：<b>序曲 → 第一幕 → 間奏 → 第二幕 → 間奏 → 第三幕</b>（每一幕是聲樂＋管弦樂伴奏）。</li></ul><h3>🎵 曲目</h3><table class='rank'><tr><th>曲名</th><th>角色</th><th>聲部</th><th>速度</th><th>特色</th></tr>${OP_SONGS.map(s=>`<tr><td><b>〈${s.n}〉</b><br><small>${s.k}</small></td><td>${s.who}</td><td>${s.v}</td><td>${s.sp}</td><td>${s.f}</td></tr>`).join('')}</table>
     <h3>🎭 角色</h3><table class='rank'>${OP_CHARS.map(c=>`<tr><td><b>${c.n}</b></td><td>${c.who}</td></tr>`).join('')}</table>
@@ -2382,7 +2431,7 @@ function showSetup(prefill=''){
   const HAS_FB=typeof fbAdapter==='function';
   let slots=loadSlots(),page='cover',step=1,adv=false;
   let cfg={themes:null,mix:'rand',mixSel:null,solo:false,cpuN:1,cpuAcc:.7,musSel:[],theme:'repeat',className:prefill,n:4,level:1,money:1000,timer:0,order:'dice',endMode:'time',minutes:20,rounds:8,score:'money',allAnswer:true,allBonus:20,members:6,names:DEFAULT_NAMES.slice(),av:[null,null,null,null,null,null],pick:null};
-  const THEMES=[{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'莫札特《魔笛》（杜蘭朵準備中）',col:'#b8860b'},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'莫札特、普契尼……',col:'#6636a3',lock:true}];
+  const THEMES=[{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'歌劇小知識、《魔笛》、《杜蘭朵》',col:'#b8860b'},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'莫札特、普契尼……',col:'#6636a3',lock:true}];
   const thOf=k=>THEMES.find(t=>t.k===k)||THEMES[0];
   const multiC=()=>Array.isArray(cfg.themes)&&cfg.themes.length>1;
   const lvTxt=(k,v)=>k==='guo'?GUO_LV_TXT[v]:k==='68'?ts68(R68_LV_TXT[v]):k==='opera'?OP_WLV[cfg.opWork||'general'][v]:REP_LV_TXT[v];
@@ -2391,7 +2440,7 @@ function showSetup(prefill=''){
     <div class='sec'>難易度（所有主題一起）</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${cfg.themes.map(k=>`<div class='mixlv'><i style='background:${TH_COL[k]}'>${k==='68'?'68':TH_IC[k]}</i>${lvTxt(k,v)}</div>`).join('')}</button>`).join('')}</div>`;
   const ov=document.createElement('div');ov.className='ov';
   const lvHtml=()=>multiC()?mixLvHtml():cfg.theme==='mus'?`<div class='lvcards' style='grid-template-columns:repeat(5,1fr)'>${[1,2,3,4,0].map(v=>v===0?`<button class='lvc${cfg.level===0?' on':''}' data-lv='0'><b>✏️ 自選</b>自己挑要考哪幾位音樂家</button>`:`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${MLV_NAME[v]}</b>${v>1?`<small style='color:var(--muted)'>前面年級全部＋</small><br>`:''}${MUS.filter(m=>m.g===v+2).map(m=>m.name).join('、')}</button>`).join('')}</div>${cfg.level===0?musPickerHtml(cfg.musSel):''}<div class='stip'>選年級：會考到該年級以前學過的所有音樂家；選「自選」：只考您勾選的音樂家。</div>`
-    :cfg.theme==='opera'?`<div class='sec'>選擇內容</div>${opWorkSeg(cfg.opWork||'general','wzOw')}<div class='sec'>難易度</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${OP_WLV[cfg.opWork||'general'][v]}</button>`).join('')}</div><div class='stip'>「歌劇」考歌劇的基本知識；「魔笛」考莫札特《魔笛》的角色、劇情和曲目；《杜蘭朵》準備中。</div>`
+    :cfg.theme==='opera'?`<div class='sec'>選擇內容</div>${opWorkSeg(cfg.opWork||'general','wzOw')}<div class='sec'>難易度</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${OP_WLV[cfg.opWork||'general'][v]}</button>`).join('')}</div><div class='stip'>「歌劇」考歌劇的基本知識；「魔笛」考莫札特《魔笛》的角色、劇情和曲目；「杜蘭朵」考普契尼《杜蘭朵》的角色和劇情。</div>`
     :cfg.theme==='68'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${ts68(R68_LV_TXT[v])}</button>`).join('')}</div><div class='stip'>音符會畫在一條線的節奏譜上，建議五年級學過 6/8 拍後使用。</div>`
     :cfg.theme==='guo'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${GUO_LV_TXT[v]}</button>`).join('')}</div><div class='stip'>題型有樂器分類、猜猜我是誰；中級以上加找不同類、演奏方式。</div>`
     :`<div class='lvcards'><button class='lvc${cfg.level===1?' on':''}' data-lv='1'><b>初級</b>建議三、四年級<br>‖: :‖ 反復記號、終止線</button><button class='lvc${cfg.level===2?' on':''}' data-lv='2'><b>中級</b>建議四、五年級<br>＋第一、二反復（1. 2.）、D.C.、Fine</button><button class='lvc${cfg.level===3?' on':''}' data-lv='3'><b>高級</b>建議五、六年級<br>＋${inlSegno()} D.S.、To Coda、${inlCoda()} Coda</button></div>`;
