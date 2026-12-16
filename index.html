@@ -1140,11 +1140,37 @@ OP_Q.push(
 {g:1,lv:3,p:'《杜蘭朵》的「柳兒」屬於哪一種女高音？',a:'抒情女高音',d:['花腔女高音','戲劇女高音','重抒情女高音'],e:'柳兒是<b>抒情女高音</b>（還有咪咪、蝴蝶夫人）。'},
 {g:1,lv:3,p:'「托絲卡」屬於哪一種女高音？',a:'重抒情女高音（莊嚴女高音）',d:['抒情女高音','花腔女高音','戲劇女高音'],e:'托絲卡是<b>重抒情女高音</b>（莊嚴女高音）的代表人物。'});
 
-const MW_WHO=[{k:'puccini',ic:'🎭',n:'浦契尼',sub:'義大利・歌劇作曲家'},{k:'mozart',ic:'🎹',n:'莫札特',sub:'🔒 準備中',lock:true}];
-const MW_LV={puccini:{1:'國籍、生卒年、外號、代表歌劇',2:'＋看《阿依達》立志、成名作、童年學音樂',3:'＋創作原則、歌劇女高音角色、《杜蘭朵》怎麼完成'}};
+const MW_WHO=[{k:'puccini',ic:'🎭',n:'浦契尼',sub:'義大利・歌劇作曲家'},{k:'rimsky',ic:'🌊',n:'李姆斯基-柯薩科夫',sub:'俄國・俄國五人組'},{k:'mozart',ic:'🎹',n:'莫札特',sub:'🔒 準備中',lock:true}];
+const MW_LV={rimsky:{1:'國籍、生卒年、軍人世家、〈天方夜譚〉',2:'＋海軍生涯、俄國五人組、國民音樂',3:'＋國民音樂運動、音樂院院長、五人組成員'},puccini:{1:'國籍、生卒年、外號、代表歌劇',2:'＋看《阿依達》立志、成名作、童年學音樂',3:'＋創作原則、歌劇女高音角色、《杜蘭朵》怎麼完成'}};
 const mwName=w=>(MW_WHO.find(x=>x.k===w)||MW_WHO[0]).n;
 const mwSeg=(cur,id)=>`<div class='opworks' id='${id}'>${MW_WHO.map(w=>`<button class='opw${cur===w.k?' on':''}${w.lock?' locked':''}' data-w='${w.k}' ${w.lock?'disabled':''}><span>${w.ic}</span><b>${w.n}</b><small>${w.sub}</small></button>`).join('')}</div>`;
-const MW_Q={puccini:[
+const MW_Q={rimsky:[
+{lv:1,p:'李姆斯基-柯薩科夫是哪一個國家的音樂家？',a:'俄國',d:['義大利','德國','奧地利'],e:'李姆斯基-柯薩科夫 1844 年出生於<b>俄國</b>。'},
+{lv:1,p:'李姆斯基-柯薩科夫是哪一年出生的？',a:'1844 年',d:['1858 年','1756 年','1685 年'],e:'李姆斯基-柯薩科夫生於 <b>1844 年</b>，卒於 1908 年。'},
+{lv:1,p:'下面哪一首是李姆斯基-柯薩科夫的作品？',a:'〈天方夜譚〉',d:['《杜蘭朵》','《魔笛》','〈驚愕交響曲〉'],e:'<b>〈天方夜譚〉</b>是李姆斯基-柯薩科夫的經典作品。'},
+{lv:1,p:'李姆斯基-柯薩科夫出生在什麼樣的家庭？',a:'軍人世家',d:['音樂世家','商人家庭','畫家世家'],e:'他出生於俄國的<b>軍人世家</b>，家族成員幾乎都是海軍的將領。'},
+{lv:1,p:'李姆斯基-柯薩科夫 12 歲時進入了什麼學校？',a:'海軍學校',d:['音樂學校','美術學校','醫學院'],e:'他 12 歲進入<b>海軍學校</b>就讀。'},
+{lv:1,p:'李姆斯基-柯薩科夫（1844～1908）活了幾歲？',a:'64 歲',d:['35 歲','50 歲','80 歲'],e:'1908 − 1844 ＝ <b>64</b>，享年 64 歲。'},
+{lv:2,p:'李姆斯基-柯薩科夫在軍校時，發現自己喜歡的是什麼？',a:'海洋和音樂',d:['畫畫和寫字','打仗和騎馬','數學和科學'],e:'他體會到自己喜歡的是<b>海洋和音樂</b>。'},
+{lv:2,p:'在六年的軍校生活中，李姆斯基-柯薩科夫閒暇時最愛做什麼？',a:'練琴和聽歌劇',d:['踢足球','畫畫','釣魚'],e:'<b>練琴和聽歌劇</b>是他閒暇時的最愛。'},
+{lv:2,p:'〈天方夜譚〉的創作靈感，主要來自什麼？',a:'多變的海洋與異國風光',d:['北京城的宮廷','教堂的管風琴','森林裡的鳥叫聲'],e:'海軍生涯中<b>多變的海洋與異國風光</b>，是他豐富的靈感來源。'},
+{lv:2,p:'李姆斯基-柯薩科夫和其他音樂家組成的團體叫什麼？',a:'俄國五人組',d:['維也納三傑','印象樂派','巴洛克樂團'],e:'他和鮑羅定、巴拉基雷夫、庫宜、穆梭斯基成立了<b>「俄國五人組」</b>。'},
+{lv:2,p:'「俄國五人組」一共有幾位音樂家？',a:'5 位',d:['3 位','4 位','6 位'],e:'俄國五人組有 <b>5</b> 位：李姆斯基-柯薩科夫、鮑羅定、巴拉基雷夫、庫宜、穆梭斯基。'},
+{lv:2,p:'在軍校期間，李姆斯基-柯薩科夫熱愛的是什麼音樂？',a:'本土歌劇和民謠',d:['義大利歌劇','爵士樂','流行歌曲'],e:'他熱愛<b>本土歌劇和民謠</b>，決定為發揚國民音樂而努力。'},
+{lv:2,p:'李姆斯基-柯薩科夫的愛國心從戰場轉移到哪裡？',a:'音樂',d:['繪畫','政治','運動'],e:'他的愛國心從戰場轉移到<b>音樂</b>，決定為發揚<b>國民音樂</b>而努力。'},
+{lv:3,p:'19 世紀的俄國音樂，主要受到什麼的影響？',a:'義大利歌劇及歐洲音樂',d:['中國民謠','美國爵士樂','日本雅樂'],e:'19 世紀俄國受<b>義大利歌劇及歐洲音樂</b>影響，所以有音樂家發起國民音樂運動。'},
+{lv:3,p:'「國民音樂運動」想要做什麼？',a:'保留俄國民族音樂的風格',d:['學習義大利歌劇','只演奏鋼琴曲','禁止唱民謠'],e:'部分俄國音樂家認為應該<b>保留俄國民族音樂的風格</b>，發起了國民音樂運動。'},
+{lv:3,p:'下面哪一位「不是」俄國五人組的成員？',a:'浦契尼',d:['鮑羅定','庫宜','穆梭斯基'],e:'俄國五人組：李姆斯基-柯薩科夫、鮑羅定、巴拉基雷夫、庫宜、穆梭斯基。<b>浦契尼</b>是義大利歌劇作曲家。'},
+{lv:3,p:'李姆斯基-柯薩科夫在 1874 年擔任了什麼職位？',a:'聖彼得堡音樂院院長',d:['海軍將領','歌劇院演員','教堂管風琴師'],e:'1874 年他出任<b>聖彼得堡音樂院院長</b>。'},
+{lv:3,p:'李姆斯基-柯薩科夫沒有接受正統的音樂教育，他是怎麼學好音樂的？',a:'靠自己努力研讀音樂理論',d:['請國王當老師','在海上聽鯨魚唱歌','完全不用學'],e:'他靠著自身的努力，<b>不斷研讀音樂理論</b>。'},
+{lv:1,p:'〈天方夜譚〉是根據哪一個故事寫成的？',a:'《一千零一夜》',d:['《杜蘭朵》','《魔笛》','《西遊記》'],e:'李姆斯基-柯薩科夫根據波斯傳說<b>《一千零一夜》</b>，寫下交響組曲〈天方夜譚〉。'},
+{lv:2,p:'〈天方夜譚〉是哪一種樂曲？',a:'交響組曲',d:['歌劇','鋼琴獨奏曲','進行曲'],e:'〈天方夜譚〉是一首<b>交響組曲</b>。'},
+{lv:2,p:'李姆斯基-柯薩科夫曾經在哪裡服役三年？',a:'遠洋（海上）',d:['沙漠','高山','皇宮'],e:'他是海軍出身，曾<b>赴遠洋服役三年</b>，壯麗的大海和異國風情豐富了他的創作靈感。'},
+{lv:3,p:'《一千零一夜》是哪裡的傳說？',a:'波斯',d:['中國','義大利','俄國'],e:'〈天方夜譚〉根據<b>波斯</b>傳說《一千零一夜》寫成。'},
+{lv:3,p:'李姆斯基-柯薩科夫寫〈天方夜譚〉之前，去過阿拉伯世界嗎？',a:'沒有去過',d:['去過很多次','住在那裡','在那裡出生'],e:'他<b>未曾到過阿拉伯世界</b>，但樂曲中充滿古老東方的神祕色彩，以及他對海洋的熱愛。'},
+{lv:3,p:'〈天方夜譚〉的音樂充滿了什麼？',a:'古老東方的神祕色彩和對海洋的熱愛',d:['俄國戰爭的聲音','義大利歌劇的詠嘆調','中國〈茉莉花〉的旋律'],e:'樂曲中充滿<b>古老東方的神祕色彩</b>，以及他<b>對海洋的熱愛</b>。'},
+{lv:3,p:'李姆斯基-柯薩科夫晚年致力於什麼，為俄國音樂發展做出很大貢獻？',a:'教學，培育學生',d:['航海探險','寫小說','畫畫'],e:'他致力於<b>教學</b>，培育了不少有名的學生。'}
+],puccini:[
 {lv:1,p:'浦契尼是哪一個國家的音樂家？',a:'義大利',d:['奧地利','德國','法國'],e:'浦契尼出生於<b>義大利</b>獨立小國盧卡的音樂世家。'},
 {lv:1,p:'浦契尼最有名的是創作哪一種作品？',a:'歌劇',d:['交響曲','鋼琴曲','進行曲'],e:'浦契尼是<b>歌劇</b>作曲家，是義大利寫實主義歌劇的代表。'},
 {lv:1,p:'下面哪一部是浦契尼的歌劇？',a:'《杜蘭朵》',d:['《魔笛》','《阿依達》','《驚愕交響曲》'],e:'《杜蘭朵》是浦契尼的歌劇；《魔笛》是莫札特、《阿依達》是威爾第的作品。'},
@@ -1177,7 +1203,8 @@ function mwQ(level){
   const q=Math.random()<.6&&cur.length?pick(cur):pick(pool);
   return{title:`🎼 音樂家・${mwName(w)}`,prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};
 }
-function showMwHelp(){
+function showMwHelp(){if(S&&S.musWho==='rimsky')return modal({manual:true,title:'📖 音樂家小百科：李姆斯基-柯薩科夫',html:`<div class='ophelp'><p><b>李姆斯基-柯薩科夫</b>（1844～1908），<b>俄國</b>音樂家，享年 64 歲，「<b>俄國五人組</b>」的成員，代表作〈<b>天方夜譚</b>〉。</p>
+  <h3>📜 生平</h3><ol><li>出生於俄國的<b>軍人世家</b>，家族成員幾乎都是海軍將領。</li><li>12 歲進入<b>海軍學校</b>，發現自己喜歡的是海洋和音樂；練琴和聽歌劇是閒暇時的最愛。</li><li>熱愛本土歌劇和民謠，愛國心從戰場轉移到音樂，決定發揚<b>國民音樂</b>。</li><li>海軍生涯中多變的海洋與異國風光，讓他根據波斯傳說《一千零一夜》，寫下交響組曲〈<b>天方夜譚</b>〉（他其實沒去過阿拉伯世界）。</li><li>和鮑羅定、巴拉基雷夫、庫宜、穆梭斯基成立「<b>俄國五人組</b>」，保留俄國傳統音樂。</li><li>沒有受過正統音樂教育，靠自己研讀音樂理論，1874 年擔任<b>聖彼得堡音樂院院長</b>。</li><li>致力於教學，培育了不少有名的學生。</li></ol></div>`,buttons:[{label:'關閉',v:1,cls:'primary'}]});
   modal({manual:true,title:'📖 音樂家小百科：浦契尼',html:`<div class='ophelp'><p><b>浦契尼</b>（Puccini，1858～1924），<b>義大利</b>歌劇作曲家，享年 66 歲，外號「<b>眼淚擠壓機</b>」，是義大利寫實主義歌劇的代表。</p>
   <h3>📜 重要事件</h3><ol><li>出生於義大利獨立小國<b>盧卡</b>的音樂世家。</li><li>10 歲加入教會唱詩班；16 歲擔任教堂管風琴師。</li><li>徒步走 30 公里，觀賞<b>威爾第</b>的歌劇《阿依達》後，決定成為歌劇作曲家。</li><li>第四部歌劇《<b>波西米亞人</b>》奠定歌劇大師的地位。</li><li>晚年創作《杜蘭朵》，來不及完成就過世，由<b>阿爾法諾</b>根據草稿完成。</li></ol>
   <h3>✍️ 創作的兩大原則</h3><p>1. 劇本要好　2. 題材充滿人情味</p>
@@ -2492,15 +2519,16 @@ function showSetup(prefill=''){
   const HAS_FB=typeof fbAdapter==='function';
   let slots=loadSlots(),page='cover',step=1,adv=false;
   let cfg={themes:null,mix:'rand',mixSel:null,solo:false,cpuN:1,cpuAcc:.7,musSel:[],theme:'repeat',className:prefill,n:4,level:1,money:1000,timer:0,order:'dice',endMode:'time',minutes:20,rounds:8,score:'money',allAnswer:true,allBonus:20,members:6,names:DEFAULT_NAMES.slice(),av:[null,null,null,null,null,null],pick:null};
-  const THEMES=[{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'歌劇小知識、《魔笛》、《杜蘭朵》',col:'#b8860b'},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'浦契尼（其他音樂家準備中）',col:'#6636a3'}];
+  const THEMES=[{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'歌劇小知識、《魔笛》、《杜蘭朵》',col:'#b8860b'},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'浦契尼、李姆斯基-柯薩科夫',col:'#6636a3'}];
   const thOf=k=>THEMES.find(t=>t.k===k)||THEMES[0];
   const multiC=()=>Array.isArray(cfg.themes)&&cfg.themes.length>1;
   const lvTxt=(k,v)=>k==='mus'?MW_LV[cfg.musWho||'puccini'][v]:k==='guo'?GUO_LV_TXT[v]:k==='68'?ts68(R68_LV_TXT[v]):k==='opera'?OP_WLV[cfg.opWork||'general'][v]:REP_LV_TXT[v];
   const mixLvHtml=()=>`<div class='sec'>題目怎麼混？</div><div class='seg' id='segMix'><button data-x='rand' class='${cfg.mix==='rand'?'on':''}'>🎲 每題隨機抽主題</button><button data-x='zone' class='${cfg.mix==='zone'?'on':''}'>🗺️ 棋盤分區</button></div><div class='stip'>${cfg.mix==='zone'?`棋盤分成 ${cfg.themes.length} 區，每區考一個主題：${cfg.themes.map(k=>`<b style='color:${TH_COL[k]}'>${TH_IC[k]===TS68?'':TH_IC[k]} ${THEME_NAME[k]==='6/8 拍'?TS68+' 拍':THEME_NAME[k]}</b>`).join('、')}。格子左上角會標出主題。`:'每次答題都從選的主題中隨機抽一個出題，題目上方會標出是哪個主題。'}</div>
+    ${cfg.themes.includes('mus')?`<div class='sec'>音樂家要考哪一位？</div>${mwSeg(cfg.musWho||'puccini','wzMw')}`:''}
     ${cfg.themes.includes('opera')?`<div class='sec'>歌劇要考哪一種？</div>${opWorkSeg(cfg.opWork||'general','wzOw')}`:''}
     <div class='sec'>難易度（所有主題一起）</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${cfg.themes.map(k=>`<div class='mixlv'><i style='background:${TH_COL[k]}'>${k==='68'?'68':TH_IC[k]}</i>${lvTxt(k,v)}</div>`).join('')}</button>`).join('')}</div>`;
   const ov=document.createElement('div');ov.className='ov';
-  const lvHtml=()=>multiC()?mixLvHtml():cfg.theme==='mus'?`<div class='sec'>選擇音樂家</div>${mwSeg(cfg.musWho||'puccini','wzMw')}<div class='sec'>難易度</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${MW_LV[cfg.musWho||'puccini'][v]}</button>`).join('')}</div><div class='stip'>目前有浦契尼的題目，其他音樂家準備中。</div>`:cfg.theme==='musOLD'?`<div class='lvcards' style='grid-template-columns:repeat(5,1fr)'>${[1,2,3,4,0].map(v=>v===0?`<button class='lvc${cfg.level===0?' on':''}' data-lv='0'><b>✏️ 自選</b>自己挑要考哪幾位音樂家</button>`:`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${MLV_NAME[v]}</b>${v>1?`<small style='color:var(--muted)'>前面年級全部＋</small><br>`:''}${MUS.filter(m=>m.g===v+2).map(m=>m.name).join('、')}</button>`).join('')}</div>${cfg.level===0?musPickerHtml(cfg.musSel):''}<div class='stip'>選年級：會考到該年級以前學過的所有音樂家；選「自選」：只考您勾選的音樂家。</div>`
+  const lvHtml=()=>multiC()?mixLvHtml():cfg.theme==='mus'?`<div class='sec'>選擇音樂家</div>${mwSeg(cfg.musWho||'puccini','wzMw')}<div class='sec'>難易度</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${MW_LV[cfg.musWho||'puccini'][v]}</button>`).join('')}</div><div class='stip'>目前有浦契尼、李姆斯基-柯薩科夫的題目，其他音樂家準備中。</div>`:cfg.theme==='musOLD'?`<div class='lvcards' style='grid-template-columns:repeat(5,1fr)'>${[1,2,3,4,0].map(v=>v===0?`<button class='lvc${cfg.level===0?' on':''}' data-lv='0'><b>✏️ 自選</b>自己挑要考哪幾位音樂家</button>`:`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${MLV_NAME[v]}</b>${v>1?`<small style='color:var(--muted)'>前面年級全部＋</small><br>`:''}${MUS.filter(m=>m.g===v+2).map(m=>m.name).join('、')}</button>`).join('')}</div>${cfg.level===0?musPickerHtml(cfg.musSel):''}<div class='stip'>選年級：會考到該年級以前學過的所有音樂家；選「自選」：只考您勾選的音樂家。</div>`
     :cfg.theme==='opera'?`<div class='sec'>選擇內容</div>${opWorkSeg(cfg.opWork||'general','wzOw')}<div class='sec'>難易度</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${OP_WLV[cfg.opWork||'general'][v]}</button>`).join('')}</div><div class='stip'>「歌劇」考歌劇的基本知識；「魔笛」考莫札特《魔笛》的角色、劇情和曲目；「杜蘭朵」考浦契尼《杜蘭朵》的角色和劇情。</div>`
     :cfg.theme==='68'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${ts68(R68_LV_TXT[v])}</button>`).join('')}</div><div class='stip'>音符會畫在一條線的節奏譜上，建議五年級學過 6/8 拍後使用。</div>`
     :cfg.theme==='guo'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${GUO_LV_TXT[v]}</button>`).join('')}</div><div class='stip'>題型有樂器分類、猜猜我是誰；中級以上加找不同類、演奏方式。</div>`
@@ -2644,7 +2672,7 @@ function showDuelLobby(){
   ov.querySelector('#dlHost').onclick=()=>{ov.remove();showDuelHostSetup(W);};
 }
 function showDuelHostSetup(W){
-  let n=3,level=1,minutes=15,tb=0,ths=['repeat'],mix='rand',opw='general';const names=['','','','','',''];
+  let n=3,level=1,minutes=15,tb=0,ths=['repeat'],mix='rand',opw='general',mww='puccini';const names=['','','','','',''];
   const ov=document.createElement('div');ov.className='ov';
   const draw=()=>{
     ov.innerHTML=`<div class="md setup duelmd"><h1>🏠 開遊戲間</h1>
@@ -2655,7 +2683,7 @@ function showDuelHostSetup(W){
       <div class="sec">2. 每個人的名字（可以寫座號或名字）</div>
       <div class="dnames">${Array.from({length:n},(_,k)=>`<label style="--c:${TEAM_COLORS[k]}"><img src="${BEAST[k]}"><span>${k===0?'你（開遊戲間）':'玩家 '+(k+1)}</span><input data-k="${k}" maxlength="8" value="${esc(names[k])}" placeholder="${k===0?'你的名字':'名字或座號'}"></label>`).join('')}</div>
       <div class="sec">3. 題目主題 <small style="color:var(--muted);font-weight:400">（可以複選）</small></div>
-      <div class="seg" id="dsTh">${[['guo','🏮 國樂器'],['repeat','‖: 反復記號'],['68',`🎵 ${TS68} 拍`],['opera','🎭 歌劇'],['mus','🎼 音樂家・浦契尼']].map(([k,l])=>`<button data-v="${k}" class="${ths.includes(k)?'on':''}">${ths.includes(k)&&ths.length>1?'✔ ':''}${l}</button>`).join('')}</div>${ths.includes('opera')?opWorkSeg(opw,'dsOw'):''}
+      <div class="seg" id="dsTh">${[['guo','🏮 國樂器'],['repeat','‖: 反復記號'],['68',`🎵 ${TS68} 拍`],['opera','🎭 歌劇'],['mus','🎼 音樂家']].map(([k,l])=>`<button data-v="${k}" class="${ths.includes(k)?'on':''}">${ths.includes(k)&&ths.length>1?'✔ ':''}${l}</button>`).join('')}</div>${ths.includes('opera')?opWorkSeg(opw,'dsOw'):''}${ths.includes('mus')?mwSeg(mww,'dsMw'):''}
       ${ths.length>1?`<div class="seg" id="dsMix" style="margin-top:8px"><button data-v="rand" class="${mix==='rand'?'on':''}">🎲 每題隨機抽主題</button><button data-v="zone" class="${mix==='zone'?'on':''}">🗺️ 棋盤分區</button></div>`:''}
       <div class="sec">難易度</div>
       <div class="seg" id="dsL"><button data-v="1" class="${level===1?'on':''}">初級</button><button data-v="2" class="${level===2?'on':''}">中級</button><button data-v="3" class="${level===3?'on':''}">高級</button></div>
@@ -2670,12 +2698,13 @@ function showDuelHostSetup(W){
     ov.querySelectorAll('#dsTh button').forEach(b=>b.onclick=()=>{const k=b.dataset.v,i=ths.indexOf(k);if(i>=0){if(ths.length>1)ths.splice(i,1);}else ths.push(k);ths=['guo','repeat','68','opera','mus'].filter(x=>ths.includes(x));draw();});
     ov.querySelectorAll('#dsMix button').forEach(b=>b.onclick=()=>{mix=b.dataset.v;draw();});
     ov.querySelectorAll('#dsOw .opw').forEach(b=>b.onclick=()=>{if(!b.disabled){opw=b.dataset.w;draw();}});
+    ov.querySelectorAll('#dsMw .opw').forEach(b=>b.onclick=()=>{if(!b.disabled){mww=b.dataset.w;draw();}});
     ov.querySelector('#dsBack').onclick=()=>{ov.remove();showDuelLobby();};
     ov.querySelector('#dsGo').onclick=()=>{
       if(!tb){toast('請先選你們是第幾桌');ov.querySelector('#dsTb').scrollIntoView({block:'center'});return;}
       const teams=Array.from({length:n},(_,k)=>({no:k+1,av:k,name:(names[k]||'').trim()||(k===0?'玩家 1':'玩家 '+(k+1)),color:TEAM_COLORS[k],money:1000,pos:0,skip:0,qn:0,qc:0}));
       ov.remove();
-      S={boardVer:BOARD_VER,className:'學生對戰',teams,props:{},cur:0,round:1,theme:ths[0],themes:ths.length>1?ths.slice():undefined,mix:ths.length>1?mix:undefined,level,opWork:ths.includes('opera')?opw:undefined,musWho:ths.includes('mus')?'puccini':undefined,musSel:null,timer:30,log:[],busy:false,sound:SOUND,over:false,
+      S={boardVer:BOARD_VER,className:'學生對戰',teams,props:{},cur:0,round:1,theme:ths[0],themes:ths.length>1?ths.slice():undefined,mix:ths.length>1?mix:undefined,level,opWork:ths.includes('opera')?opw:undefined,musWho:ths.includes('mus')?mww:undefined,musSel:null,timer:30,log:[],busy:false,sound:SOUND,over:false,
         end:{mode:'time',left:minutes*60,rounds:8,score:'assets',paused:false},allAnswer:true,allBonus:20,members:0,solo:false,cpuAcc:.7,
         duel:{w:W||'',host:0,tb}};
       S.roomCode=newRoomCode();
@@ -2952,11 +2981,11 @@ async function showQuizMgr(W,CN,dba){
   };
   const showQr=id=>{const u=qurl(id),c=quizzes[id].cfg;modal({manual:true,title:`📱 ${esc(c.name)}`,html:`<div style="text-align:center">${qrSvg(u,300)}<p>學生掃描 QR Code，或把下面的連結貼到 Google Classroom</p>${urlBox(u)}${c.open?'':'<p style="color:#d64545;font-weight:900">⚠️ 這份測驗目前是關閉的，學生進不去，記得按「開放作答」。</p>'}</div>`,buttons:[{label:'複製連結',v:2},{label:'關閉',v:1,cls:'primary'}]}).then(v=>{if(v===2){try{navigator.clipboard.writeText(u);toast('已複製連結');}catch(e){}}});};
   const newQuiz=()=>{
-    let lv=1,n=10,fbm='end',rt='once',ths=['repeat'],opw='general';
+    let lv=1,n=10,fbm='end',rt='once',ths=['repeat'],opw='general',mww='puccini';
     const ov=document.createElement('div');ov.className='ov';
     const draw=()=>{ov.innerHTML=`<div class="md setup duelmd"><h1>📝 新增學習單測驗</h1>
       <div class="sec">測驗名稱</div><input id="qzN" class="qzin" maxlength="20" placeholder="例如：反復記號學習單（一）" value="${esc(ov.dataset.nm||'')}">
-      <div class="sec">題目主題 <small style="color:var(--muted);font-weight:400">（可以複選，題目會平均分配）</small></div><div class="seg" id="qzTh">${[['guo','🏮 國樂器'],['repeat','‖: 反復記號'],['68',`🎵 ${TS68} 拍`],['opera','🎭 歌劇'],['mus','🎼 音樂家・浦契尼']].map(([k,l])=>`<button data-v="${k}" class="${ths.includes(k)?'on':''}">${ths.includes(k)&&ths.length>1?'✔ ':''}${l}</button>`).join('')}</div>${ths.includes('opera')?opWorkSeg(opw,'qzOw'):''}
+      <div class="sec">題目主題 <small style="color:var(--muted);font-weight:400">（可以複選，題目會平均分配）</small></div><div class="seg" id="qzTh">${[['guo','🏮 國樂器'],['repeat','‖: 反復記號'],['68',`🎵 ${TS68} 拍`],['opera','🎭 歌劇'],['mus','🎼 音樂家']].map(([k,l])=>`<button data-v="${k}" class="${ths.includes(k)?'on':''}">${ths.includes(k)&&ths.length>1?'✔ ':''}${l}</button>`).join('')}</div>${ths.includes('opera')?opWorkSeg(opw,'qzOw'):''}${ths.includes('mus')?mwSeg(mww,'qzMw'):''}
       <div class="sec">難易度</div><div class="seg" id="qzL">${[1,2,3].map(v=>`<button data-v="${v}" class="${lv===v?'on':''}">${lvLabel(v)}</button>`).join('')}</div>
       <div class="sec">題數</div><div class="seg" id="qzNn">${[5,10,15,20,25,30].map(v=>`<button data-v="${v}" class="${n===v?'on':''}">${v} 題</button>`).join('')}</div>
       <div class="sec">什麼時候知道對錯？</div><div class="seg" id="qzF">${Object.entries(QZ_FB).map(([k,v])=>`<button data-v="${k}" class="${fbm===k?'on':''}">${v}</button>`).join('')}</div>
@@ -2970,9 +2999,10 @@ async function showQuizMgr(W,CN,dba){
       ov.querySelectorAll('#qzR button').forEach(b=>b.onclick=()=>{rt=b.dataset.v;draw();});
       ov.querySelectorAll('#qzTh button').forEach(b=>b.onclick=()=>{const k=b.dataset.v,i=ths.indexOf(k);if(i>=0){if(ths.length>1)ths.splice(i,1);}else ths.push(k);ths=['guo','repeat','68','opera','mus'].filter(x=>ths.includes(x));draw();});
       ov.querySelectorAll('#qzOw .opw').forEach(b=>b.onclick=()=>{if(!b.disabled){opw=b.dataset.w;draw();}});
+      ov.querySelectorAll('#qzMw .opw').forEach(b=>b.onclick=()=>{if(!b.disabled){mww=b.dataset.w;draw();}});
       ov.querySelector('#qzC').onclick=()=>ov.remove();
-      ov.querySelector('#qzOk').onclick=async()=>{const th=ths[0],multi=ths.length>1;const name=(ov.dataset.nm||'').trim()||`${unTs68(thLabel({theme:th,themes:ths,opWork:ths.includes('opera')?opw:undefined,musWho:'puccini'}))}學習單（${LV_NAME[lv]}）`;
-        const id=newRoomCode(),cfg={name,level:lv,n,fb:fbm,retake:rt,open:true,seed:Math.floor(Math.random()*2**31),theme:th,themes:multi?ths.slice():null,opWork:ths.includes('opera')?opw:null,musWho:ths.includes('mus')?'puccini':null,t:Date.now()};
+      ov.querySelector('#qzOk').onclick=async()=>{const th=ths[0],multi=ths.length>1;const name=(ov.dataset.nm||'').trim()||`${unTs68(thLabel({theme:th,themes:ths,opWork:ths.includes('opera')?opw:undefined,musWho:mww}))}學習單（${LV_NAME[lv]}）`;
+        const id=newRoomCode(),cfg={name,level:lv,n,fb:fbm,retake:rt,open:true,seed:Math.floor(Math.random()*2**31),theme:th,themes:multi?ths.slice():null,opWork:ths.includes('opera')?opw:null,musWho:ths.includes('mus')?mww:null,t:Date.now()};
         await dba.set('rooms/'+W+'/quizzes/'+id+'/cfg',cfg);ov.remove();setTimeout(()=>showQr(id),400);};
     };
     draw();document.body.appendChild(ov);
