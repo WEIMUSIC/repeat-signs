@@ -489,7 +489,7 @@ const GUO=[
  // 吹管
  {n:'梆笛',f:'wind',lv:1,how:'橫著拿來吹，管身比較短',d:'橫著吹的竹管樂器，管身比較短，聲音明亮、清脆。'},
  {n:'簫',f:'wind',lv:1,how:'直著拿來吹',d:'直著拿來吹的竹管樂器，聲音柔和、悠遠。'},
- {n:'嗩吶',f:'wind',lv:1,how:'含著哨片吹氣',d:'木頭管身，前端有一個銅做的喇叭口，含著哨片吹；聲音非常響亮，常在廟會和婚喪喜慶中聽到。'},
+ {n:'嗩吶',f:'wind',lv:1,how:'含著哨子吹氣',d:'木頭做的管身，正面有 7 個、背面有 1 個音孔，前端接著銅做的喇叭口，含著哨子吹；聲音非常響亮，常在廟會和婚喪喜慶中聽到。'},
  {n:'曲笛',f:'wind',lv:2,how:'橫著拿來吹，管身比較長',d:'也是橫著吹的竹管樂器，但管身比梆笛長，聲音圓潤、柔美。'},
  {n:'笙',f:'wind',lv:2,how:'吹氣或吸氣讓簧片振動',d:'很多根管子插在底座上，吹氣或吸氣都能讓金屬簧片振動發聲；可以同時吹出兩個以上的音，產生和聲。'},
  {n:'台笙',f:'wind',lv:3,how:'嘴吹笙嘴、雙手按按鍵',d:'又叫「排笙」，一排高高的管子立在箱子上；演奏時嘴含著長長的笙嘴吹氣，雙手按按鍵，氣流經過風箱讓簧片振動發聲。'},
@@ -519,8 +519,23 @@ const guoPool=lv=>GUO.filter(x=>x.lv<=lv);
 const guoFam=x=>GUO_FAM[x.f];
 const guoExp=x=>`<b>${x.n}</b>（${guoFam(x).i} ${guoFam(x).n}）：${x.d}`;
 function guoPick(arr,k,excl){const out=[];for(const x of shuffle(arr.slice())){if(excl&&excl(x))continue;if(!out.includes(x))out.push(x);if(out.length>=k)break;}return out;}
+/* 個別樂器的課本小知識（之後其他樂器也加在這裡） */
+const GUO_DEEP=[
+{n:'嗩吶',lv:1,p:'嗩吶在民間俗稱什麼？',a:'「吹」或「大吹」',d:['「彈」或「大彈」','「拉」或「大拉」','「敲」或「大敲」'],e:'嗩吶民間俗稱<b>「吹」或「大吹」</b>。'},
+{n:'嗩吶',lv:1,p:'嗩吶前端的喇叭口是用什麼做的？',a:'銅',d:['木頭','竹子','塑膠'],e:'嗩吶的<b>喇叭口是銅製</b>的，管身是木製的。'},
+{n:'嗩吶',lv:1,p:'嗩吶由哪三個部分組成？',a:'哨子、管身、喇叭口',d:['琴弓、琴弦、琴筒','鼓面、鼓身、鼓棒','琴頭、琴頸、共鳴箱'],e:'嗩吶由<b>哨子、管身（木製）、喇叭口（銅製）</b>組成。'},
+{n:'嗩吶',lv:2,p:'嗩吶的管身是用什麼做的？',a:'木頭',d:['銅','竹子','石頭'],e:'嗩吶的<b>管身是木製</b>的，喇叭口才是銅製的。'},
+{n:'嗩吶',lv:2,p:'嗩吶原本是哪一帶的樂器？',a:'阿拉伯、波斯一帶',d:['日本、韓國一帶','歐洲、英國一帶','美洲、墨西哥一帶'],e:'嗩吶原為<b>阿拉伯、波斯一帶</b>的樂器，後來傳入中國。'},
+{n:'嗩吶',lv:2,p:'吹嗩吶時，嘴巴含著吹氣的地方叫做什麼？',a:'哨子',d:['喇叭口','音孔','琴弦'],e:'吹嗩吶要含著管身最上方的<b>哨子</b>吹氣。'},
+{n:'嗩吶',lv:3,p:'嗩吶的管身上有幾個音孔？',a:'正面 7 個、背面 1 個',d:['正面 6 個、背面 2 個','正面 8 個、背面沒有','正面 5 個、背面 1 個'],e:'嗩吶的木製管身<b>正面有 7 個音孔，背面有 1 個音孔</b>。'},
+{n:'嗩吶',lv:3,p:'嗩吶演奏者要學會哪一種技巧，才能數分鐘不間斷地吹奏？',a:'循環呼吸',d:['憋氣','輪指','揉弦'],e:'吹奏嗩吶要學會<b>循環呼吸</b>，可以數分鐘不間斷地演奏，是一種特殊的演奏技巧。'},
+{n:'嗩吶',lv:3,p:'嗩吶要模仿多樣變化的聲音，可以怎麼做？',a:'把吹嘴、管身、喇叭口拆開吹奏',d:['把嗩吶泡在水裡吹','只敲打管身','換上琴弦來拉'],e:'嗩吶的演奏技巧豐富，可以<b>把吹嘴、管身、喇叭口拆開吹奏</b>，模仿多樣變化的聲音。'}
+];
 function guoQ(level){
   const pool=guoPool(level),r=Math.random();
+  {const dp=GUO_DEEP.filter(q=>q.lv<=level&&pool.some(x=>x.n===q.n));
+   if(dp.length&&Math.random()<Math.min(.35,new Set(dp.map(q=>q.n)).size*.08)){const q=dp[Math.floor(Math.random()*dp.length)];
+     return{title:`🔎 ${q.n}小知識`,prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};}}
   const types=level===1?[['fam',.35],['desc',.35],['pickfam',.3]]:level===2?[['fam',.2],['desc',.3],['pickfam',.2],['odd',.15],['how',.15]]:[['fam',.1],['desc',.35],['pickfam',.15],['odd',.2],['how',.2]];
   let acc=0,ty=types[0][0];for(const [t,p] of types){acc+=p;if(r<acc){ty=t;break;}}
   const x=pool[Math.floor(Math.random()*pool.length)],fx=guoFam(x);
