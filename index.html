@@ -2472,13 +2472,13 @@ async function showQuizMgr(W,CN,dba){
   const qurl=id=>pageURL({quiz:W,q:id,cn:CN});
   const drawList=()=>{
     const list=Object.entries(quizzes||{}).filter(([,q])=>q&&q.cfg).sort((a,b)=>b[1].cfg.t-a[1].cfg.t);
-    box.innerHTML=`<div class="whead"><b>📝 ${esc(CN)}・學習單測驗</b><span style="flex:1"></span><button class="btn good" id="qzNew">＋ 新增測驗</button><button class="btn" id="qzBack">◀ 回學生對戰</button></div>
+    box.innerHTML=`<div class="whead"><b>📝 ${esc(CN)}・學習單測驗</b><span style="flex:1"></span><button class="btn good" id="qzNew">＋ 新增測驗</button><button class="btn" id="qzBack">${qs.get('qz')?'◀ 選班級':'◀ 回學生對戰'}</button></div>
       <div class="qzlist">${list.map(([id,q])=>{const c=q.cfg,n=Object.keys(q.res||{}).length;return `<div class="qzc${c.open?'':' closed'}">
         <div class="qzct"><b>${esc(c.name)}</b><span class="qzst ${c.open?'on':''}">${c.open?'🟢 開放作答中':'⚪ 已關閉'}</span></div>
         <div class="qzmeta">${ts68(thLabel(c))}・${c.n} 題・${LV_NAME[c.level]}・${QZ_FB[c.fb]}・${QZ_RT[c.retake]}</div>
         <div class="qzmeta">已交卷 <b>${n}</b> 人・建立於 ${fmtT(c.t)}${c.endAt?`・⏱ <b class="qzclk" data-end="${c.endAt}"></b>`:''}</div>
         <div class="qzbtns"><button class="btn primary" data-res="${id}">📊 看成績</button><button class="btn" data-qr="${id}">📱 QR Code／連結</button><button class="btn" data-tog="${id}">${c.open?'⏸ 關閉作答':'▶ 開放作答'}</button><button class="mini" data-del="${id}">🗑</button></div></div>`;}).join('')||'<div class="rmsg">還沒有測驗，按右上角「＋ 新增測驗」。</div>'}</div>`;
-    box.querySelector('#qzBack').onclick=close;
+    box.querySelector('#qzBack').onclick=()=>{if(qs.get('qz')){location.href=pageURL({watch:'',qz:'1'});return;}close();};
     box.querySelector('#qzNew').onclick=newQuiz;
     box.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{view=b.dataset.res;drawRes();});
     box.querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>showQr(b.dataset.qr));
