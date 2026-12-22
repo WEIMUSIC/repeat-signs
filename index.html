@@ -683,6 +683,21 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
 .ov.ovhome{background:#2a2560 url(bg/home_night.jpg) center/cover no-repeat}
 .ov.ovhome .md.setup.cover{background:rgba(255,250,240,.93);box-shadow:0 10px 40px rgba(40,80,120,.25)}
 .ov.ovhome .thc{background:rgba(255,255,255,.92)}
+.thsvg{max-width:100%;height:auto;vertical-align:middle}
+.thq{margin-top:8px;text-align:center}.thq .thsvg{height:22vh;width:auto;max-width:100%}
+.thq .thsvg.thfg{height:26vh}
+.opt .thsvg{height:15vh;width:auto;max-width:100%}.opt .thsvg.thfg{height:20vh}
+.thrngs{display:flex;flex-direction:column;gap:10px;margin:6px 0 10px}
+.thrng{background:#f4fbf9;border:2px solid #cde9e3;border-radius:14px;padding:8px 12px;text-align:left}
+.thrng>b{display:block;margin-bottom:6px;color:#14705f}
+.thchips{display:flex;flex-wrap:wrap;gap:6px}
+.thchip{font:inherit;cursor:pointer;border:2px solid #b9ddd5;background:#fff;border-radius:999px;padding:3px 12px;font-weight:700;color:#557}
+.thchip.on{background:#1f9e89;border-color:#1f9e89;color:#fff}
+.thpre{margin-top:6px;font-size:.9em;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.thpre .mini.on{background:#1f9e89;color:#fff}
+.thhelpnr,.thhelpfg{display:flex;flex-wrap:wrap;gap:8px}
+.thhelpnr>div,.thhelpfg>div{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid #e3e3e3;border-radius:10px;padding:4px 6px}
+.thhelpnr small{color:#888}
 </style>
 </head>
 <body>
@@ -693,7 +708,7 @@ svg.r68{max-width:100%;height:auto;vertical-align:middle}
     <div class="panel" id="duelPanel"></div>
     <div class="panel" id="tchPanel">
       <h3>⚙️ 老師設定（隨時可調）</h3>
-      <label>題目主題 <select id="thSel"><option value="guo">🏮 國樂器</option><option value="repeat">‖: 反復記號</option><option value="68">🎵 68 拍</option><option value="opera">🎭 歌劇</option><option value="mus">🎼 音樂家的生平</option><option value="mix" disabled>🔀 混合主題</option></select></label>
+      <label>題目主題 <select id="thSel"><option value="guo">🏮 國樂器</option><option value="repeat">‖: 反復記號</option><option value="68">🎵 68 拍</option><option value="opera">🎭 歌劇</option><option value="mus">🎼 音樂家的生平</option><option value="theory">🎹 基本樂理</option><option value="mix" disabled>🔀 混合主題</option></select></label>
       <label>難易度
         <select id="lvSel">
           <option value="1">初級：‖: :‖ 反復</option>
@@ -754,7 +769,7 @@ const CI=`<img class="coin" src="${COIN}" alt="音符幣">`;
 const LV_NAME={1:'初級',2:'中級',3:'高級'};
 
 </script>
-<script src="bank.js?v=20261217a"></script>
+<script src="bank.js?v=20261222a"></script>
 <script>
 /* ---------- 主題：音樂家的生平 ---------- */
 // sem：上課學期（3=三年級…）；era：b=巴洛克 c=古典 r=浪漫（不確定的不填，不會出時期題）
@@ -828,12 +843,12 @@ const curTheme=()=>(S&&S.theme)||'repeat';
 const bgLayer=(k,a)=>`linear-gradient(rgba(255,250,240,${a}),rgba(255,250,240,${a})),url(bg/${k}.jpg) center/cover no-repeat`;
 const bgKey=st=>st&&Array.isArray(st.themes)&&st.themes.length>1?'home':((st&&st.theme)||'repeat');
 let LAST_BG='';
-const THEME_NAME={repeat:'反復記號','68':'6/8 拍',guo:'國樂器',opera:'歌劇',mus:'音樂家'};
-const TH_IC={repeat:'‖:',guo:'🏮','68':'🎵',opera:'🎭',mus:'🎼'};
-const TH_COL={repeat:'#e4572e',guo:'#c0392b','68':'#2e86de',opera:'#b8860b',mus:'#6636a3'};
+const THEME_NAME={repeat:'反復記號','68':'6/8 拍',guo:'國樂器',opera:'歌劇',mus:'音樂家',theory:'基本樂理'};
+const TH_IC={theory:'🎹',repeat:'‖:',guo:'🏮','68':'🎵',opera:'🎭',mus:'🎼'};
+const TH_COL={theory:'#1f9e89',repeat:'#e4572e',guo:'#c0392b','68':'#2e86de',opera:'#b8860b',mus:'#6636a3'};
 const REP_LV_TXT={1:'‖: :‖ 反復記號、終止線',2:'＋第一、二反復、D.C.、Fine',3:'＋D.S.、To Coda、Coda'};
 const isMulti=st=>!!(st&&Array.isArray(st.themes)&&st.themes.length>1);
-const thName1=(k,st)=>k==='mus'?`音樂家・${mwName(st&&st.musWho)}`:k==='opera'&&st&&st.opWork?opWorkName(st.opWork):(THEME_NAME[k]||'反復記號');
+const thName1=(k,st)=>k==='theory'?thWorkName(st&&st.thWork):k==='mus'?`音樂家・${mwName(st&&st.musWho)}`:k==='opera'&&st&&st.opWork?opWorkName(st.opWork):(THEME_NAME[k]||'反復記號');
 const thLabel=st=>isMulti(st)?st.themes.map(k=>thName1(k,st)).join('＋')+(st.mix==='zone'?'（棋盤分區）':st.mix==='rand'?'（每題隨機）':''):thName1((st&&st.theme)||'repeat',st);
 const zoneTheme=pos=>{const n=S.themes.length;return S.themes[Math.min(n-1,Math.floor(((pos||0)%SQ.length)*n/SQ.length))];};
 const lvLabel=(lv,th)=>((th||curTheme())==='musOLD'?(lv===0?'自選音樂家':MLV_NAME[lv]):LV_NAME[lv])||'';
@@ -918,6 +933,7 @@ function makeQ(level,pos){
   return makeQ1(level);
 }
 function makeQ1(level){
+  if(curTheme()==='theory')return thQ(level);
   if(curTheme()==='mus')return mwQ(level);
   if(curTheme()==='guo')return guoQ(level);
   if(curTheme()==='68')return r68Q(level);
@@ -1030,7 +1046,7 @@ function renderCenter(){
   const t=cur();
   const bi=avImg(t,S.cur);$('#turnName').innerHTML=(bi?`<img class="beast" src="${bi}" style="background:#fff;border-radius:50%;margin-right:.2em">`:'')+t.name;$('#turnName').style.background=t.color;
   {const k=bgKey(S);if(k!==LAST_BG&&$('#center')){LAST_BG=k;$('#center').style.background=`${bgLayer(k,.45)},linear-gradient(160deg,#fffaf0,#fdeccc)`;}}
-  $('#lvChip').textContent=isMulti(S)?`${S.className?S.className+'・':''}🔀 ${unTs68(thLabel(S))}・${lvLabel(S.level)}`:`${S.className?S.className+'・':''}${curTheme()==='mus'?`🎼 音樂家・${mwName(S.musWho)}・`:curTheme()==='guo'?'🏮 國樂器・':curTheme()==='68'?'🎵 68 拍・':curTheme()==='opera'?`🎭 ${opWorkName(S.opWork)}・`:'‖: 反復記號・'}${lvLabel(S.level)}`;
+  $('#lvChip').textContent=isMulti(S)?`${S.className?S.className+'・':''}🔀 ${unTs68(thLabel(S))}・${lvLabel(S.level)}`:`${S.className?S.className+'・':''}${curTheme()==='theory'?`🎹 ${thWorkName(S.thWork)}・`:curTheme()==='mus'?`🎼 音樂家・${mwName(S.musWho)}・`:curTheme()==='guo'?'🏮 國樂器・':curTheme()==='68'?'🎵 68 拍・':curTheme()==='opera'?`🎭 ${opWorkName(S.opWork)}・`:'‖: 反復記號・'}${lvLabel(S.level)}`;
   $('#log').innerHTML=S.log.map(l=>`<div><i style="background:${l.c}"></i>${l.msg}</div>`).join('');
   $('#rollBtn').disabled=!!S.busy||!!S.over;
   const rr=roles(t);$('#rolesBox').innerHTML=rr?rolesHtml(rr):'';$('#rollTxt').innerHTML=t.cpu?'🤖 電腦回合…':rr?`${gemSeat(t,rr.roll)}<br>擲骰子`:'擲骰子';if(t.cpu)$('#rollBtn').disabled=true;
@@ -1399,8 +1415,8 @@ function bindSide(){
   $('#memSel').onchange=e=>{S.members=+e.target.value;log(S.members?`組員輪流任務：每組 ${S.members} 人`:'組員輪流任務：關閉');render();save();};
   $('#allChk').onchange=e=>{S.allAnswer=e.target.checked;if(!S.allBonus)S.allBonus=20;log(`全班同時作答：${S.allAnswer?'開啟':'關閉'}`);save();};
   $('#sndChk').onchange=e=>{SOUND=e.target.checked;S.sound=SOUND;save();};
-  $('#helpBtn').onclick=async()=>{if(isMulti(S)){const v=await modal({manual:true,title:'📖 要看哪一個主題的說明？',html:'',buttons:S.themes.map(k=>({label:`${TH_IC[k]} ${unTs68(THEME_NAME[k])}`,v:k,cls:'primary'})).concat([{label:'關閉',v:0}])});if(!v)return;const o=S.theme;S.theme=v;try{v==='mus'?showMusHelp():v==='guo'?showGuoHelp():v==='68'?showR68Help():v==='opera'?showOperaHelp():showHelp();}finally{S.theme=o;}return;}curTheme()==='mus'?showMusHelp():curTheme()==='guo'?showGuoHelp():curTheme()==='68'?showR68Help():curTheme()==='opera'?showOperaHelp():showHelp();};
-  $('#thSel').onchange=e=>{if(e.target.value==='mix')return;S.themes=null;S.mix=null;S.theme=e.target.value;S.level=Math.max(1,Math.min(S.level,3));if(S.theme==='mus'&&!S.musWho)S.musWho='puccini';syncSide();log(`老師把題目主題換成「${ts68(THEME_NAME[S.theme]||'反復記號')}」`);render();save();};
+  $('#helpBtn').onclick=async()=>{if(isMulti(S)){const v=await modal({manual:true,title:'📖 要看哪一個主題的說明？',html:'',buttons:S.themes.map(k=>({label:`${TH_IC[k]} ${unTs68(THEME_NAME[k])}`,v:k,cls:'primary'})).concat([{label:'關閉',v:0}])});if(!v)return;const o=S.theme;S.theme=v;try{v==='theory'?showThHelp():v==='mus'?showMusHelp():v==='guo'?showGuoHelp():v==='68'?showR68Help():v==='opera'?showOperaHelp():showHelp();}finally{S.theme=o;}return;}curTheme()==='theory'?showThHelp():curTheme()==='mus'?showMusHelp():curTheme()==='guo'?showGuoHelp():curTheme()==='68'?showR68Help():curTheme()==='opera'?showOperaHelp():showHelp();};
+  $('#thSel').onchange=e=>{if(e.target.value==='mix')return;S.themes=null;S.mix=null;S.theme=e.target.value;S.level=Math.max(1,Math.min(S.level,3));if(S.theme==='mus'&&!S.musWho)S.musWho='puccini';if(S.theme==='theory'){if(!S.thWork)S.thWork='sol';if(!S.thR)S.thR=thLoadR();}syncSide();log(`老師把題目主題換成「${ts68(THEME_NAME[S.theme]||'反復記號')}」`);render();save();};
   $('#tutSideBtn').onclick=showTutorial;
   $('#remoteBtn').onclick=showConnect;
   $('#seatBtn').onclick=async()=>{if(!S)return;if(!S.members){S.members=6;syncSide();}await editSeats(S.teams,S.members,false,S.className||'');log('老師更新了寶石座號');render();save();};
@@ -1409,7 +1425,7 @@ function bindSide(){
   $('#newBtn').onclick=async()=>{if(S&&S.busy)return;const v=await modal({manual:true,title:'存檔並回到班級選單？',html:`「${S&&S.className||'未命名班級'}」的進度會存在這台電腦上，下次可以從班級選單繼續。`,buttons:[{label:'取消',v:0},{label:'💾 存檔並離開',v:1,cls:'primary'}]});if(v){save();showSetup();}};
   document.addEventListener('keydown',e=>{if(e.code==='Space'&&!document.querySelector('.ov')&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();hostRoll();}});
 }
-function syncSide(){{if(false){S.theme='repeat';S.level=Math.max(1,Math.min(S.level||1,3));}const mo=document.querySelector('#thSel option[value="mus"]');if(mo){mo.disabled=false;mo.textContent='🎼 音樂家';}const th=curTheme();$('#thSel').value=isMulti(S)?'mix':th;$('#lvSel').innerHTML=isMulti(S)?[1,2,3].map(v=>`<option value="${v}">${LV_NAME[v]}</option>`).join(''):th==='musOLD'?Object.entries(MLV_NAME).map(([v,n])=>`<option value="${v}">${n}（累積到${n}）</option>`).join('')+`<option value="0">✏️ 自選音樂家${S.musSel&&S.musSel.length?`（${S.musSel.length} 位）`:''}…</option>`:(th==='guo'||th==='68'||th==='opera'||th==='mus')?[1,2,3].map(v=>`<option value="${v}">${LV_NAME[v]}：${unTs68((th==='mus'?MW_LV[S.musWho||'puccini']:th==='68'?R68_LV_TXT:th==='opera'?OP_LV_TXT:GUO_LV_TXT)[v]).slice(0,14)}…</option>`).join(''):'<option value="1">初級：‖: :‖ 反復</option><option value="2">中級：＋第一、二反復、D.C.、Fine</option><option value="3">高級：＋D.S.、Segno、Coda</option>';}$('#memSel').value=S.members||0;$('#allChk').checked=S.allAnswer!==false;$('#lvSel').value=S.level;$('#tmSel').value=S.timer;$('#sndChk').checked=SOUND;}
+function syncSide(){{if(false){S.theme='repeat';S.level=Math.max(1,Math.min(S.level||1,3));}const mo=document.querySelector('#thSel option[value="mus"]');if(mo){mo.disabled=false;mo.textContent='🎼 音樂家';}const th=curTheme();$('#thSel').value=isMulti(S)?'mix':th;$('#lvSel').innerHTML=isMulti(S)?[1,2,3].map(v=>`<option value="${v}">${LV_NAME[v]}</option>`).join(''):th==='musOLD'?Object.entries(MLV_NAME).map(([v,n])=>`<option value="${v}">${n}（累積到${n}）</option>`).join('')+`<option value="0">✏️ 自選音樂家${S.musSel&&S.musSel.length?`（${S.musSel.length} 位）`:''}…</option>`:(th==='guo'||th==='68'||th==='opera'||th==='mus'||th==='theory')?[1,2,3].map(v=>`<option value="${v}">${LV_NAME[v]}：${unTs68((th==='theory'?{1:thLv(S.thWork,1),2:thLv(S.thWork,2),3:thLv(S.thWork,3)}:th==='mus'?MW_LV[S.musWho||'puccini']:th==='68'?R68_LV_TXT:th==='opera'?OP_LV_TXT:GUO_LV_TXT)[v]).slice(0,14)}…</option>`).join(''):'<option value="1">初級：‖: :‖ 反復</option><option value="2">中級：＋第一、二反復、D.C.、Fine</option><option value="3">高級：＋D.S.、Segno、Coda</option>';}$('#memSel').value=S.members||0;$('#allChk').checked=S.allAnswer!==false;$('#lvSel').value=S.level;$('#tmSel').value=S.timer;$('#sndChk').checked=SOUND;}
 function showHelp(){
   const lv=S?S.level:3;
   const items=SYMS.map(s=>`<div class="help-item"><div>${s.svg()}</div><div><div class="hn">${s.name}<span class="lvtag">${LV_NAME[s.lv]}</span></div><div class="hm">${s.mean}</div></div></div>`).join('');
@@ -2013,17 +2029,18 @@ function showSetup(prefill=''){
   const HAS_FB=typeof fbAdapter==='function';
   let slots=loadSlots(),page='game',step=1,adv=false,GAME=(()=>{try{return localStorage.getItem('mm_game')||'mono';}catch(e){return 'mono';}})();
   const toBattle=(topic,themes)=>{location.href='battle.html?setup=1&topic='+encodeURIComponent(topic)+(themes?'&themes='+encodeURIComponent(themes):'')+(MOCK?'&mock=1':'');};
-  let cfg={themes:null,mix:'rand',mixSel:null,solo:false,cpuN:1,cpuAcc:.7,musSel:[],theme:'repeat',className:prefill,n:4,level:1,money:1000,timer:0,order:'dice',endMode:'time',minutes:20,rounds:8,score:'money',allAnswer:true,allBonus:20,members:6,names:DEFAULT_NAMES.slice(),av:[null,null,null,null,null,null],pick:null};
-  const THEMES=[{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'歌劇小知識、《魔笛》、《杜蘭朵》',col:'#b8860b'},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'浦契尼、李姆斯基-柯薩科夫',col:'#6636a3'}];
+  let cfg={themes:null,mix:'rand',mixSel:null,thR:thLoadR(),solo:false,cpuN:1,cpuAcc:.7,musSel:[],theme:'repeat',className:prefill,n:4,level:1,money:1000,timer:0,order:'dice',endMode:'time',minutes:20,rounds:8,score:'money',allAnswer:true,allBonus:20,members:6,names:DEFAULT_NAMES.slice(),av:[null,null,null,null,null,null],pick:null};
+  const THEMES=[{k:'theory',ic:'🎹',name:'基本樂理',sub:'唱名、音符休止符、直笛指法',col:'#1f9e89'},{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'歌劇小知識、《魔笛》、《杜蘭朵》',col:'#b8860b'},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'浦契尼、李姆斯基-柯薩科夫',col:'#6636a3'}];
   const thOf=k=>THEMES.find(t=>t.k===k)||THEMES[0];
   const multiC=()=>Array.isArray(cfg.themes)&&cfg.themes.length>1;
-  const lvTxt=(k,v)=>k==='mus'?MW_LV[cfg.musWho||'puccini'][v]:k==='guo'?GUO_LV_TXT[v]:k==='68'?ts68(R68_LV_TXT[v]):k==='opera'?opLv(cfg.opWork,v):REP_LV_TXT[v];
+  const lvTxt=(k,v)=>k==='theory'?thLv(cfg.thWork,v):k==='mus'?MW_LV[cfg.musWho||'puccini'][v]:k==='guo'?GUO_LV_TXT[v]:k==='68'?ts68(R68_LV_TXT[v]):k==='opera'?opLv(cfg.opWork,v):REP_LV_TXT[v];
   const mixLvHtml=()=>`<div class='sec'>題目怎麼混？</div><div class='seg' id='segMix'><button data-x='rand' class='${cfg.mix==='rand'?'on':''}'>🎲 每題隨機抽主題</button><button data-x='zone' class='${cfg.mix==='zone'?'on':''}'>🗺️ 棋盤分區</button></div><div class='stip'>${cfg.mix==='zone'?`棋盤分成 ${cfg.themes.length} 區，每區考一個主題：${cfg.themes.map(k=>`<b style='color:${TH_COL[k]}'>${TH_IC[k]===TS68?'':TH_IC[k]} ${THEME_NAME[k]==='6/8 拍'?TS68+' 拍':THEME_NAME[k]}</b>`).join('、')}。格子左上角會標出主題。`:'每次答題都從選的主題中隨機抽一個出題，題目上方會標出是哪個主題。'}</div>
+    ${cfg.themes.includes('theory')?`<div class='sec'>基本樂理要考哪些？</div>${thWorkSeg(cfg.thWork||'sol','wzTw')}${thRangeHtml(cfg.thWork||'sol',cfg.thR)}`:''}
     ${cfg.themes.includes('mus')?`<div class='sec'>音樂家要考哪一位？</div>${mwSeg(cfg.musWho||'puccini','wzMw')}`:''}
     ${cfg.themes.includes('opera')?`<div class='sec'>歌劇要考哪一種？</div>${opWorkSeg(cfg.opWork||'general','wzOw')}`:''}
     <div class='sec'>難易度（所有主題一起）</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${cfg.themes.map(k=>`<div class='mixlv'><i style='background:${TH_COL[k]}'>${k==='68'?'68':TH_IC[k]}</i>${lvTxt(k,v)}</div>`).join('')}</button>`).join('')}</div>`;
   const ov=document.createElement('div');ov.className='ov';
-  const lvHtml=()=>multiC()?mixLvHtml():cfg.theme==='mus'?`<div class='sec'>選擇音樂家</div>${mwSeg(cfg.musWho||'puccini','wzMw')}<div class='sec'>難易度</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${MW_LV[cfg.musWho||'puccini'][v]}</button>`).join('')}</div><div class='stip'>目前有浦契尼、李姆斯基-柯薩科夫的題目，其他音樂家準備中。</div>`:cfg.theme==='musOLD'?`<div class='lvcards' style='grid-template-columns:repeat(5,1fr)'>${[1,2,3,4,0].map(v=>v===0?`<button class='lvc${cfg.level===0?' on':''}' data-lv='0'><b>✏️ 自選</b>自己挑要考哪幾位音樂家</button>`:`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${MLV_NAME[v]}</b>${v>1?`<small style='color:var(--muted)'>前面年級全部＋</small><br>`:''}${MUS.filter(m=>m.g===v+2).map(m=>m.name).join('、')}</button>`).join('')}</div>${cfg.level===0?musPickerHtml(cfg.musSel):''}<div class='stip'>選年級：會考到該年級以前學過的所有音樂家；選「自選」：只考您勾選的音樂家。</div>`
+  const lvHtml=()=>multiC()?mixLvHtml():cfg.theme==='theory'?`<div class='sec'>選擇內容</div>${thWorkSeg(cfg.thWork||'sol','wzTw')}<div class='sec'>範圍（點一下加入或拿掉）</div>${thRangeHtml(cfg.thWork||'sol',cfg.thR)}<div class='sec'>難易度</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${thLv(cfg.thWork||'sol',v)}</button>`).join('')}</div>`:cfg.theme==='mus'?`<div class='sec'>選擇音樂家</div>${mwSeg(cfg.musWho||'puccini','wzMw')}<div class='sec'>難易度</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${MW_LV[cfg.musWho||'puccini'][v]}</button>`).join('')}</div><div class='stip'>目前有浦契尼、李姆斯基-柯薩科夫的題目，其他音樂家準備中。</div>`:cfg.theme==='musOLD'?`<div class='lvcards' style='grid-template-columns:repeat(5,1fr)'>${[1,2,3,4,0].map(v=>v===0?`<button class='lvc${cfg.level===0?' on':''}' data-lv='0'><b>✏️ 自選</b>自己挑要考哪幾位音樂家</button>`:`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${MLV_NAME[v]}</b>${v>1?`<small style='color:var(--muted)'>前面年級全部＋</small><br>`:''}${MUS.filter(m=>m.g===v+2).map(m=>m.name).join('、')}</button>`).join('')}</div>${cfg.level===0?musPickerHtml(cfg.musSel):''}<div class='stip'>選年級：會考到該年級以前學過的所有音樂家；選「自選」：只考您勾選的音樂家。</div>`
     :cfg.theme==='opera'?`<div class='sec'>選擇內容</div>${opWorkSeg(cfg.opWork||'general','wzOw')}<div class='sec'>難易度</div><div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${opLv(cfg.opWork,v)}</button>`).join('')}</div><div class='stip'>「歌劇」考歌劇的基本知識；「魔笛」考莫札特《魔笛》的角色、劇情和曲目；「杜蘭朵」考浦契尼《杜蘭朵》的角色和劇情。</div>`
     :cfg.theme==='68'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${ts68(R68_LV_TXT[v])}</button>`).join('')}</div><div class='stip'>音符會畫在一條線的節奏譜上，建議五年級學過 6/8 拍後使用。</div>`
     :cfg.theme==='guo'?`<div class='lvcards'>${[1,2,3].map(v=>`<button class='lvc${cfg.level===v?' on':''}' data-lv='${v}'><b>${LV_NAME[v]}</b>${GUO_LV_TXT[v]}</button>`).join('')}</div><div class='stip'>題型有樂器分類、猜猜我是誰；中級以上加找不同類、演奏方式。</div>`
@@ -2069,7 +2086,7 @@ function showSetup(prefill=''){
     }else{
       ov.innerHTML=`<div class='md setup wz' style='--c:${T.col}'><div class='wzhead'><button class='btn' id='wzHome'>◀ 換主題</button><div class='wzth'><span class='thi sm'>${T.ic}</span>${T.name}</div>
         <div class='wzsteps'>${STEPS.map((n,i)=>`<button class='wzs${step===i+1?' on':''}${step>i+1?' done':''}' data-step='${i+1}'><i>${step>i+1?'✔':i+1}</i>${n}</button>`).join('')}</div></div>
-        <div class='wzbody'>${step===1?`${cfg.theme==='opera'||cfg.theme==='mus'||multiC()?'':`<div class='sec'>選擇難易度</div>`}${lvHtml()}`:step===2?teamHtml():endHtml()}</div>
+        <div class='wzbody'>${step===1?`${cfg.theme==='opera'||cfg.theme==='mus'||cfg.theme==='theory'||multiC()?'':`<div class='sec'>選擇難易度</div>`}${lvHtml()}`:step===2?teamHtml():endHtml()}</div>
         <div class='btns'>${step>1?`<button class='btn' id='wzPrev'>◀ 上一步</button>`:''}${step<3?`<button class='btn primary big' id='wzNext'>下一步 ▶</button>`:`<button class='btn good big' id='go'>開始遊戲 ▶</button>`}</div></div>`;
     }
     const on=(sel,fn)=>{const e=ov.querySelector(sel);if(e)e.onclick=fn;};
@@ -2091,6 +2108,8 @@ function showSetup(prefill=''){
     on('#wzNext',()=>{if(step===1&&cfg.theme==='mus'&&cfg.level===0&&!cfg.musSel.length){toast('請至少選 1 位音樂家');return;}step++;cfg.pick=null;draw();ov.querySelector('.md').scrollTop=0;});
     ov.querySelectorAll('.wzs').forEach(b=>b.onclick=()=>{step=+b.dataset.step;cfg.pick=null;draw();});
     on('#advTog',()=>{adv=!adv;draw();});
+    ov.querySelectorAll('#wzTw .opw').forEach(b=>b.onclick=()=>{cfg.thWork=thToggle(cfg.thWork||'sol',b.dataset.w);draw();});
+    if(ov.querySelector('.thrngs'))thRangeBind(ov,cfg.thR,draw);
     ov.querySelectorAll('#wzMw .opw').forEach(b=>b.onclick=()=>{if(b.disabled)return;cfg.musWho=b.dataset.w;draw();});
     ov.querySelectorAll('#wzOw .opw').forEach(b=>b.onclick=()=>{if(b.disabled)return;cfg.opWork=opToggle(cfg.opWork,b.dataset.w);draw();});
     ov.querySelectorAll('.lvc').forEach(b=>b.onclick=()=>{const v=+b.dataset.lv;if(v===0&&cfg.level!==0&&!cfg.musSel.length)MUS.filter(m=>m.g<=Math.max(cfg.level,1)+2).forEach(m=>cfg.musSel.push(m.id));cfg.level=v;draw();});
@@ -2133,7 +2152,7 @@ function showSetup(prefill=''){
       if(cfg.solo)teams.forEach((t,k)=>{if(k>0)t.cpu=true;});
       if(cfg.members)teams=await editSeats(teams,cfg.members,true,cfg.className);
       if(cfg.order==='dice')teams=await decideOrder(teams);
-      S={boardVer:BOARD_VER,className:cfg.className,teams,props:{},cur:0,round:1,theme:cfg.theme,level:cfg.level,musSel:cfg.theme==='mus'&&cfg.level===0?cfg.musSel.slice():null,timer:cfg.timer,log:[],busy:false,sound:SOUND,over:false,end:{mode:cfg.endMode,left:cfg.minutes*60,rounds:cfg.rounds,score:cfg.score,paused:false},allAnswer:cfg.allAnswer,allBonus:cfg.allBonus,members:cfg.members,solo:cfg.solo,cpuAcc:cfg.cpuAcc,opWork:(multiC()?cfg.themes.includes('opera'):cfg.theme==='opera')?(cfg.opWork||'general'):undefined,musWho:(multiC()?cfg.themes.includes('mus'):cfg.theme==='mus')?(cfg.musWho||'puccini'):undefined,themes:multiC()?cfg.themes.slice():undefined,mix:multiC()?cfg.mix:undefined};
+      S={boardVer:BOARD_VER,className:cfg.className,teams,props:{},cur:0,round:1,theme:cfg.theme,level:cfg.level,musSel:cfg.theme==='mus'&&cfg.level===0?cfg.musSel.slice():null,timer:cfg.timer,log:[],busy:false,sound:SOUND,over:false,end:{mode:cfg.endMode,left:cfg.minutes*60,rounds:cfg.rounds,score:cfg.score,paused:false},allAnswer:cfg.allAnswer,allBonus:cfg.allBonus,members:cfg.members,solo:cfg.solo,cpuAcc:cfg.cpuAcc,opWork:(multiC()?cfg.themes.includes('opera'):cfg.theme==='opera')?(cfg.opWork||'general'):undefined,musWho:(multiC()?cfg.themes.includes('mus'):cfg.theme==='mus')?(cfg.musWho||'puccini'):undefined,thWork:(multiC()?cfg.themes.includes('theory'):cfg.theme==='theory')?(cfg.thWork||'sol'):undefined,thR:(multiC()?cfg.themes.includes('theory'):cfg.theme==='theory')?JSON.parse(JSON.stringify(cfg.thR)):undefined,themes:multiC()?cfg.themes.slice():undefined,mix:multiC()?cfg.mix:undefined};
       start();setTimeout(announceTurn,400);log(`遊戲開始！主題：${ts68(thLabel(S))}・${lvLabel(S.level)}`);log(`遊玩順序：${S.teams.map(t=>t.name).join(' → ')}`);save();
     });
   };
@@ -2178,7 +2197,7 @@ function showDuelLobby(){
   ov.querySelector('#dlHost').onclick=()=>{ov.remove();showDuelHostSetup(W);};
 }
 function showDuelHostSetup(W){
-  let n=3,level=1,minutes=15,tb=0,ths=['repeat'],mix='rand',opw='general',mww='puccini';const names=['','','','','',''];
+  let n=3,level=1,minutes=15,tb=0,ths=['repeat'],mix='rand',opw='general',mww='puccini',thw='sol',thr=thLoadR();const names=['','','','','',''];
   const ov=document.createElement('div');ov.className='ov';
   const draw=()=>{
     ov.innerHTML=`<div class="md setup duelmd"><h1>🏠 開遊戲間</h1>
@@ -2189,7 +2208,7 @@ function showDuelHostSetup(W){
       <div class="sec">2. 每個人的名字（可以寫座號或名字）</div>
       <div class="dnames">${Array.from({length:n},(_,k)=>`<label style="--c:${TEAM_COLORS[k]}"><img src="${BEAST[k]}"><span>${k===0?'你（開遊戲間）':'玩家 '+(k+1)}</span><input data-k="${k}" maxlength="8" value="${esc(names[k])}" placeholder="${k===0?'你的名字':'名字或座號'}"></label>`).join('')}</div>
       <div class="sec">3. 題目主題 <small style="color:var(--muted);font-weight:400">（可以複選）</small></div>
-      <div class="seg" id="dsTh">${[['guo','🏮 國樂器'],['repeat','‖: 反復記號'],['68',`🎵 ${TS68} 拍`],['opera','🎭 歌劇'],['mus','🎼 音樂家']].map(([k,l])=>`<button data-v="${k}" class="${ths.includes(k)?'on':''}">${ths.includes(k)&&ths.length>1?'✔ ':''}${l}</button>`).join('')}</div>${ths.includes('opera')?opWorkSeg(opw,'dsOw'):''}${ths.includes('mus')?mwSeg(mww,'dsMw'):''}
+      <div class="seg" id="dsTh">${[['guo','🏮 國樂器'],['repeat','‖: 反復記號'],['68',`🎵 ${TS68} 拍`],['opera','🎭 歌劇'],['mus','🎼 音樂家'],['theory','🎹 基本樂理']].map(([k,l])=>`<button data-v="${k}" class="${ths.includes(k)?'on':''}">${ths.includes(k)&&ths.length>1?'✔ ':''}${l}</button>`).join('')}</div>${ths.includes('opera')?opWorkSeg(opw,'dsOw'):''}${ths.includes('mus')?mwSeg(mww,'dsMw'):''}${ths.includes('theory')?thWorkSeg(thw,'dsTw')+thRangeHtml(thw,thr):''}
       ${ths.length>1?`<div class="seg" id="dsMix" style="margin-top:8px"><button data-v="rand" class="${mix==='rand'?'on':''}">🎲 每題隨機抽主題</button><button data-v="zone" class="${mix==='zone'?'on':''}">🗺️ 棋盤分區</button></div>`:''}
       <div class="sec">難易度</div>
       <div class="seg" id="dsL"><button data-v="1" class="${level===1?'on':''}">初級</button><button data-v="2" class="${level===2?'on':''}">中級</button><button data-v="3" class="${level===3?'on':''}">高級</button></div>
@@ -2201,16 +2220,18 @@ function showDuelHostSetup(W){
     ov.querySelectorAll('#dsL button').forEach(b=>b.onclick=()=>{level=+b.dataset.v;draw();});
     ov.querySelectorAll('#dsT button').forEach(b=>b.onclick=()=>{minutes=+b.dataset.v;draw();});
     ov.querySelectorAll('#dsTb button').forEach(b=>b.onclick=()=>{tb=+b.dataset.v;draw();});
-    ov.querySelectorAll('#dsTh button').forEach(b=>b.onclick=()=>{const k=b.dataset.v,i=ths.indexOf(k);if(i>=0){if(ths.length>1)ths.splice(i,1);}else ths.push(k);ths=['guo','repeat','68','opera','mus'].filter(x=>ths.includes(x));draw();});
+    ov.querySelectorAll('#dsTh button').forEach(b=>b.onclick=()=>{const k=b.dataset.v,i=ths.indexOf(k);if(i>=0){if(ths.length>1)ths.splice(i,1);}else ths.push(k);ths=['theory','guo','repeat','68','opera','mus'].filter(x=>ths.includes(x));draw();});
     ov.querySelectorAll('#dsMix button').forEach(b=>b.onclick=()=>{mix=b.dataset.v;draw();});
     ov.querySelectorAll('#dsOw .opw').forEach(b=>b.onclick=()=>{if(!b.disabled){opw=opToggle(opw,b.dataset.w);draw();}});
     ov.querySelectorAll('#dsMw .opw').forEach(b=>b.onclick=()=>{if(!b.disabled){mww=b.dataset.w;draw();}});
+    ov.querySelectorAll('#dsTw .opw').forEach(b=>b.onclick=()=>{thw=thToggle(thw,b.dataset.w);draw();});
+    if(ov.querySelector('.thrngs'))thRangeBind(ov,thr,draw);
     ov.querySelector('#dsBack').onclick=()=>{ov.remove();showDuelLobby();};
     ov.querySelector('#dsGo').onclick=()=>{
       if(!tb){toast('請先選你們是第幾桌');ov.querySelector('#dsTb').scrollIntoView({block:'center'});return;}
       const teams=Array.from({length:n},(_,k)=>({no:k+1,av:k,name:(names[k]||'').trim()||(k===0?'玩家 1':'玩家 '+(k+1)),color:TEAM_COLORS[k],money:1000,pos:0,skip:0,qn:0,qc:0}));
       ov.remove();
-      S={boardVer:BOARD_VER,className:'學生對戰',teams,props:{},cur:0,round:1,theme:ths[0],themes:ths.length>1?ths.slice():undefined,mix:ths.length>1?mix:undefined,level,opWork:ths.includes('opera')?opw:undefined,musWho:ths.includes('mus')?mww:undefined,musSel:null,timer:30,log:[],busy:false,sound:SOUND,over:false,
+      S={boardVer:BOARD_VER,className:'學生對戰',teams,props:{},cur:0,round:1,theme:ths[0],themes:ths.length>1?ths.slice():undefined,mix:ths.length>1?mix:undefined,level,opWork:ths.includes('opera')?opw:undefined,musWho:ths.includes('mus')?mww:undefined,thWork:ths.includes('theory')?thw:undefined,thR:ths.includes('theory')?JSON.parse(JSON.stringify(thr)):undefined,musSel:null,timer:30,log:[],busy:false,sound:SOUND,over:false,
         end:{mode:'time',left:minutes*60,rounds:8,score:'assets',paused:false},allAnswer:true,allBonus:20,members:0,solo:false,cpuAcc:.7,
         duel:{w:W||'',host:0,tb}};
       S.roomCode=newRoomCode();
@@ -2393,7 +2414,7 @@ function qzScoreOf(r,cfg){if(!r)return null;const a=cfg.retake==='best'?(r.best|
 function qzMakeQuestions(cfg){
   const oldR=Math.random,oldS=S;
   Math.random=seedRng(cfg.seed);
-  S={theme:cfg.theme||'repeat',themes:Array.isArray(cfg.themes)&&cfg.themes.length>1?cfg.themes.slice():undefined,mix:'cycle',_ci:0,level:cfg.level,musSel:cfg.musSel||null,opWork:cfg.opWork||'magic',musWho:cfg.musWho||'puccini',teams:[]};
+  S={theme:cfg.theme||'repeat',themes:Array.isArray(cfg.themes)&&cfg.themes.length>1?cfg.themes.slice():undefined,mix:'cycle',_ci:0,level:cfg.level,musSel:cfg.musSel||null,opWork:cfg.opWork||'magic',musWho:cfg.musWho||'puccini',thWork:cfg.thWork||'sol',thR:cfg.thR||thDefR(),teams:[]};
   const out=[],seen=new Set();
   try{for(let tries=0;out.length<cfg.n&&tries<cfg.n*12;tries++){const q=makeQ(cfg.level);const key=q.svg?('S|'+q.svg):(q.prompt+'|'+q.options.map(o=>o.html).sort().join('|'));if(seen.has(key))continue;seen.add(key);out.push(q);}}
   finally{Math.random=oldR;S=oldS;}
@@ -2487,11 +2508,11 @@ async function showQuizMgr(W,CN,dba){
   };
   const showQr=id=>{const u=qurl(id),c=quizzes[id].cfg;modal({manual:true,title:`📱 ${esc(c.name)}`,html:`<div style="text-align:center">${qrSvg(u,300)}<p>學生掃描 QR Code，或把下面的連結貼到 Google Classroom</p>${urlBox(u)}${c.open?'':'<p style="color:#d64545;font-weight:900">⚠️ 這份測驗目前是關閉的，學生進不去，記得按「開放作答」。</p>'}</div>`,buttons:[{label:'複製連結',v:2},{label:'關閉',v:1,cls:'primary'}]}).then(v=>{if(v===2){try{navigator.clipboard.writeText(u);toast('已複製連結');}catch(e){}}});};
   const newQuiz=()=>{
-    let lv=1,n=10,fbm='end',rt='once',ths=['repeat'],opw='general',mww='puccini';
+    let lv=1,n=10,fbm='end',rt='once',ths=['repeat'],opw='general',mww='puccini',thw='sol',thr=thLoadR();
     const ov=document.createElement('div');ov.className='ov';
     const draw=()=>{ov.innerHTML=`<div class="md setup duelmd"><h1>📝 新增學習單測驗</h1>
       <div class="sec">測驗名稱</div><input id="qzN" class="qzin" maxlength="20" placeholder="例如：反復記號學習單（一）" value="${esc(ov.dataset.nm||'')}">
-      <div class="sec">題目主題 <small style="color:var(--muted);font-weight:400">（可以複選，題目會平均分配）</small></div><div class="seg" id="qzTh">${[['guo','🏮 國樂器'],['repeat','‖: 反復記號'],['68',`🎵 ${TS68} 拍`],['opera','🎭 歌劇'],['mus','🎼 音樂家']].map(([k,l])=>`<button data-v="${k}" class="${ths.includes(k)?'on':''}">${ths.includes(k)&&ths.length>1?'✔ ':''}${l}</button>`).join('')}</div>${ths.includes('opera')?opWorkSeg(opw,'qzOw'):''}${ths.includes('mus')?mwSeg(mww,'qzMw'):''}
+      <div class="sec">題目主題 <small style="color:var(--muted);font-weight:400">（可以複選，題目會平均分配）</small></div><div class="seg" id="qzTh">${[['guo','🏮 國樂器'],['repeat','‖: 反復記號'],['68',`🎵 ${TS68} 拍`],['opera','🎭 歌劇'],['mus','🎼 音樂家'],['theory','🎹 基本樂理']].map(([k,l])=>`<button data-v="${k}" class="${ths.includes(k)?'on':''}">${ths.includes(k)&&ths.length>1?'✔ ':''}${l}</button>`).join('')}</div>${ths.includes('opera')?opWorkSeg(opw,'qzOw'):''}${ths.includes('mus')?mwSeg(mww,'qzMw'):''}${ths.includes('theory')?thWorkSeg(thw,'qzTw')+thRangeHtml(thw,thr):''}
       <div class="sec">難易度</div><div class="seg" id="qzL">${[1,2,3].map(v=>`<button data-v="${v}" class="${lv===v?'on':''}">${lvLabel(v)}</button>`).join('')}</div>
       <div class="sec">題數</div><div class="seg" id="qzNn">${[5,10,15,20,25,30].map(v=>`<button data-v="${v}" class="${n===v?'on':''}">${v} 題</button>`).join('')}</div>
       <div class="sec">什麼時候知道對錯？</div><div class="seg" id="qzF">${Object.entries(QZ_FB).map(([k,v])=>`<button data-v="${k}" class="${fbm===k?'on':''}">${v}</button>`).join('')}</div>
@@ -2503,12 +2524,14 @@ async function showQuizMgr(W,CN,dba){
       ov.querySelectorAll('#qzNn button').forEach(b=>b.onclick=()=>{n=+b.dataset.v;draw();});
       ov.querySelectorAll('#qzF button').forEach(b=>b.onclick=()=>{fbm=b.dataset.v;draw();});
       ov.querySelectorAll('#qzR button').forEach(b=>b.onclick=()=>{rt=b.dataset.v;draw();});
-      ov.querySelectorAll('#qzTh button').forEach(b=>b.onclick=()=>{const k=b.dataset.v,i=ths.indexOf(k);if(i>=0){if(ths.length>1)ths.splice(i,1);}else ths.push(k);ths=['guo','repeat','68','opera','mus'].filter(x=>ths.includes(x));draw();});
+      ov.querySelectorAll('#qzTh button').forEach(b=>b.onclick=()=>{const k=b.dataset.v,i=ths.indexOf(k);if(i>=0){if(ths.length>1)ths.splice(i,1);}else ths.push(k);ths=['theory','guo','repeat','68','opera','mus'].filter(x=>ths.includes(x));draw();});
       ov.querySelectorAll('#qzOw .opw').forEach(b=>b.onclick=()=>{if(!b.disabled){opw=opToggle(opw,b.dataset.w);draw();}});
       ov.querySelectorAll('#qzMw .opw').forEach(b=>b.onclick=()=>{if(!b.disabled){mww=b.dataset.w;draw();}});
+      ov.querySelectorAll('#qzTw .opw').forEach(b=>b.onclick=()=>{thw=thToggle(thw,b.dataset.w);draw();});
+      if(ov.querySelector('.thrngs'))thRangeBind(ov,thr,draw);
       ov.querySelector('#qzC').onclick=()=>ov.remove();
-      ov.querySelector('#qzOk').onclick=async()=>{const th=ths[0],multi=ths.length>1;const name=(ov.dataset.nm||'').trim()||`${unTs68(thLabel({theme:th,themes:ths,opWork:ths.includes('opera')?opw:undefined,musWho:mww}))}學習單（${LV_NAME[lv]}）`;
-        const id=newRoomCode(),cfg={name,level:lv,n,fb:fbm,retake:rt,open:true,seed:Math.floor(Math.random()*2**31),theme:th,themes:multi?ths.slice():null,opWork:ths.includes('opera')?opw:null,musWho:ths.includes('mus')?mww:null,t:Date.now()};
+      ov.querySelector('#qzOk').onclick=async()=>{const th=ths[0],multi=ths.length>1;const name=(ov.dataset.nm||'').trim()||`${unTs68(thLabel({theme:th,themes:ths,opWork:ths.includes('opera')?opw:undefined,musWho:mww,thWork:thw}))}學習單（${LV_NAME[lv]}）`;
+        const id=newRoomCode(),cfg={name,level:lv,n,fb:fbm,retake:rt,open:true,seed:Math.floor(Math.random()*2**31),theme:th,themes:multi?ths.slice():null,opWork:ths.includes('opera')?opw:null,musWho:ths.includes('mus')?mww:null,thWork:ths.includes('theory')?thw:null,thR:ths.includes('theory')?JSON.parse(JSON.stringify(thr)):null,t:Date.now()};
         await dba.set('rooms/'+W+'/quizzes/'+id+'/cfg',cfg);ov.remove();setTimeout(()=>showQr(id),400);};
     };
     draw();document.body.appendChild(ov);

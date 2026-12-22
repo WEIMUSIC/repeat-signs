@@ -574,6 +574,166 @@ function showGuoHelp(){
   modal({manual:true,title:'📖 國樂器小百科',html:`<div class="guohelp">${html}</div>`,buttons:[{label:'關閉',v:1,cls:'primary'}]});
 }
 
+/* ---------- 基本樂理：五線譜、音符、休止符、直笛指法 ---------- */
+const TH_NAMES=['Do','Re','Mi','Fa','Sol','La','Si','高音Do','高音Re','高音Mi','高音Fa','高音Sol','高音La'];
+const TH_SEMI=[0,2,4,5,7,9,11,12,14,16,17,19,21];
+const TH_CLEF="M14.5 56.5c-1.9-2.6-.5-6.4 2.6-7.2 3.5-.9 6.6 1.9 6.4 5.4-.2 4.5-4.7 7.4-9 6.6C8.4 60.4 4.6 55 5.2 49.2c.7-6.6 6.4-11.4 11.6-15.3 4.9-3.7 9.4-8.6 9.9-15 .3-3.8-.9-8.5-4-10.1-3.4.3-5.8 5.4-6.4 9.7-1.1 8.2.8 16.6 2.5 24.6l6.5 31.4c.7 3.4.9 7.3-1.3 10-2.1 2.6-6.3 3.1-8.6.7-1.9-2-1.2-5.4 1.5-6.2 2.4-.7 4.7 1.3 4.2 3.8M17.7 41.6c-4.3 2.4-7.9 6.6-7.6 11.7.2 3.4 2.9 6.2 6.2 6.9 5.4 1.1 10.6-2.8 11.3-8.2.8-6.2-4.6-11.4-10.7-10.4";
+// 五線譜：s = 由下加一線 Do 起算的音階位置（0=Do … 12=高音La）
+function thStaff(list,o={}){
+  // list: [{s, dur:'q'|'w', label?}]
+  const G=12,Y0=70,yOf=s=>Y0-(s-2)*G/2,left=o.clef===false?8:46,step=o.step||46;
+  const W=left+list.length*step+12;
+  let b='';
+  for(let i=0;i<5;i++)b+=`<line x1='4' x2='${W-4}' y1='${Y0-i*G}' y2='${Y0-i*G}' stroke='#555' stroke-width='1.3'/>`;
+  if(o.clef!==false)b+=`<g transform='translate(6,${Y0-4*G-17}) scale(1.05)'><path d='${TH_CLEF}' fill='none' stroke='#222' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/></g>`;
+  list.forEach((n,i)=>{
+    const cx=left+i*step+step/2,y=yOf(n.s);
+    for(let s=0;s>=n.s;s-=2)b+=`<line x1='${cx-13}' x2='${cx+13}' y1='${yOf(s)}' y2='${yOf(s)}' stroke='#222' stroke-width='1.6'/>`;
+    for(let s=12;s<=n.s;s+=2)b+=`<line x1='${cx-13}' x2='${cx+13}' y1='${yOf(s)}' y2='${yOf(s)}' stroke='#222' stroke-width='1.6'/>`;
+    const open=n.dur==='w'||n.dur==='h';
+    b+=`<ellipse cx='${cx}' cy='${y}' rx='${n.dur==='w'?8.4:7.2}' ry='5.4' transform='rotate(${n.dur==='w'?-10:-22} ${cx} ${y})' fill='${open?'#fff':'#222'}' stroke='#222' stroke-width='${open?2.6:1.5}'/>`;
+    if(n.dur!=='w'){const up=n.s<6;b+=up?`<line x1='${cx+6.3}' x2='${cx+6.3}' y1='${y-1}' y2='${y-34}' stroke='#222' stroke-width='1.8'/>`:`<line x1='${cx-6.3}' x2='${cx-6.3}' y1='${y+1}' y2='${y+34}' stroke='#222' stroke-width='1.8'/>`;}
+    if(n.label)b+=`<text x='${cx}' y='${Y0+38}' text-anchor='middle' font-size='12' font-weight='700' fill='#334'>${n.label}</text>`;
+  });
+  const H=o.labels?118:104;
+  return `<svg class='thsvg${o.cls?' '+o.cls:''}' viewBox='0 -2 ${W} ${H}' width='${W*(o.k||1.7)}' height='${H*(o.k||1.7)}' xmlns='http://www.w3.org/2000/svg'>${b}</svg>`;
+}
+// 音符、休止符
+const TH_NR=[
+ {k:'w',n:'全音符',b:4,t:'n'},{k:'h',n:'二分音符',b:2,t:'n'},{k:'q',n:'四分音符',b:1,t:'n'},{k:'e',n:'八分音符',b:.5,t:'n'},{k:'s',n:'十六分音符',b:.25,t:'n'},
+ {k:'hd',n:'附點二分音符',b:3,t:'n'},{k:'qd',n:'附點四分音符',b:1.5,t:'n'},
+ {k:'rw',n:'全休止符',b:4,t:'r'},{k:'rh',n:'二分休止符',b:2,t:'r'},{k:'rq',n:'四分休止符',b:1,t:'r'},{k:'re',n:'八分休止符',b:.5,t:'r'},{k:'rs',n:'十六分休止符',b:.25,t:'r'}];
+const thBeat=b=>b===.5?'半':b===.25?'四分之一':b===1.5?'一拍半':b===3?'3':b===4?'4':b===2?'2':b===1?'1':String(b);
+const thBeatTxt=b=>b===.5?'半拍':b===.25?'四分之一拍':b===1.5?'一拍半':b+' 拍';
+function thNR(k,o={}){
+  const G=10,Y0=60,cx=40,W=o.w||80;
+  let b='';for(let i=0;i<5;i++)b+=`<line x1='4' x2='${W-4}' y1='${Y0-i*G}' y2='${Y0-i*G}' stroke='#888' stroke-width='1.2'/>`;
+  const y=Y0-2*G+5; // 音符放在第二間（A）
+  const head=(open,w)=>`<ellipse cx='${cx}' cy='${y}' rx='${w?7.6:6.6}' ry='5' transform='rotate(${w?-10:-22} ${cx} ${y})' fill='${open?'#fff':'#222'}' stroke='#222' stroke-width='${open?2.4:1.4}'/>`;
+  const stem=`<line x1='${cx+5.8}' x2='${cx+5.8}' y1='${y-1}' y2='${y-33}' stroke='#222' stroke-width='1.8'/>`;
+  const flag=i=>`<path d='M${cx+5.8} ${y-33+i*8}c1 6 11 8 9 19c-.3-6-4-9-9-11z' fill='#222'/>`;
+  const dot=`<circle cx='${cx+14}' cy='${y-1}' r='2.6' fill='#222'/>`;
+  switch(k){
+    case 'w':b+=head(true,true);break;
+    case 'h':b+=head(true)+stem;break;
+    case 'q':b+=head(false)+stem;break;
+    case 'e':b+=head(false)+stem+flag(0);break;
+    case 's':b+=head(false)+stem+flag(0)+flag(1);break;
+    case 'hd':b+=head(true)+stem+dot;break;
+    case 'qd':b+=head(false)+stem+dot;break;
+    case 'rw':b+=`<rect x='${cx-9}' y='${Y0-3*G}' width='18' height='6' fill='#222'/>`;break;
+    case 'rh':b+=`<rect x='${cx-9}' y='${Y0-2*G-6}' width='18' height='6' fill='#222'/>`;break;
+    case 'rq':b+=`<path d='M${cx-3} ${Y0-38}l7 9c-4 4-5 7-1 12l3 4c-5-2-9-1-8 3 0 3 2 5 3 6c-5-2-8-6-6-10 1-3 5-3 7-2l-6-7c3-3 5-6 1-11z' fill='#222' stroke='#222' stroke-width='1.2' stroke-linejoin='round'/>`;break;
+    case 're':b+=`<circle cx='${cx-4}' cy='${Y0-26}' r='3.6' fill='#222'/><path d='M${cx-6} ${Y0-24}c3 2 7 1 10-3l1 1-8 22h-2.5l7-18c-3 2-6 2-7.5-.5z' fill='#222'/>`;break;
+    case 'rs':b+=`<circle cx='${cx-2}' cy='${Y0-30}' r='3.4' fill='#222'/><circle cx='${cx-6}' cy='${Y0-20}' r='3.4' fill='#222'/><path d='M${cx-4} ${Y0-28}c3 2 7 1 10-3l1 1-11 32h-2.5l4-12c-3 2-6 2-7.5-.5l1-.5c3 2 6 1 8-1.5l4-12c-3 2-6 2-7.5-.5z' fill='#222'/>`;break;
+  }
+  return `<svg class='thsvg thnr' viewBox='0 6 ${W} 66' width='${W*(o.k||1.6)}' height='${66*(o.k||1.6)}' xmlns='http://www.w3.org/2000/svg'>${b}</svg>`;
+}
+// 直笛指法（高音直笛，與直笛冒險王國同一套）
+const TH_FGB={72:"11111111",74:"11111110",76:"11111100",77:"11111011",79:"11110000",81:"11100000",83:"11000000",84:"10100000",86:"00100000",88:"h1111100",89:"h1111010",91:"h1110000",93:"h1100000"};
+const TH_FGG=Object.assign({},TH_FGB,{77:"11111000"});
+function thFsvg(s,sys,o={}){
+  const c=(sys==='g'?TH_FGG:TH_FGB)[72+TH_SEMI[s]];if(!c)return '';
+  const sh=[];[...c].forEach((v,i)=>{const col=i===8?'#7a5a30':i<4?'#16a34a':'#dc2626';
+    if(i===0)sh.push({x:22,y:30,r:9,v,col,i});
+    else if(i<6)sh.push({x:51,y:i<4?48+(i-1)*20:58+(i-1)*20,r:9,v,col,i});
+    else if(i<8){const y=58+(i-1)*20;sh.push({x:47,y,r:8,v:v==='0'?'0':'1',col,i});sh.push({x:61,y,r:5,v:v==='1'?'1':'0',col,i,sm:1});}});
+  let b=`<rect x='38' y='6' width='26' height='186' rx='12' fill='#ecd3a3' stroke='#8a6532' stroke-width='2'/>`;
+  sh.forEach(h=>{b+=`<circle cx='${h.x}' cy='${h.y}' r='${h.r}' fill='${(h.v==='0'||h.v==='h')?'#fff':h.col}' stroke='${h.col}' stroke-width='${h.r>6?3:2}'/>`;if(h.v==='h')b+=`<path d='M${h.x} ${h.y-9}A9 9 0 0 0 ${h.x} ${h.y+9}Z' fill='${h.col}'/>`;
+    if(!h.sm){const th=h.i===0;b+=`<text x='${th?22:h.i<4?24:79}' y='${th?15:h.y+6}' text-anchor='middle' font-size='15' font-weight='900' fill='${h.col}' stroke='#fff' stroke-width='3' paint-order='stroke'>${h.i}</text>`;}});
+  b+=`<path d='M8 40V96' stroke='#16a34a' stroke-width='4' stroke-linecap='round'/><text x='-6' y='64' text-anchor='middle' font-size='15' font-weight='900' fill='#16a34a'><tspan x='-6'>左</tspan><tspan x='-6' dy='18'>手</tspan></text>`;
+  b+=`<path d='M98 108V188' stroke='#dc2626' stroke-width='4' stroke-linecap='round'/><text x='112' y='144' text-anchor='middle' font-size='15' font-weight='900' fill='#dc2626'><tspan x='112'>右</tspan><tspan x='112' dy='18'>手</tspan></text>`;
+  const k=o.k||.62;
+  return `<svg class='thsvg thfg' viewBox='-22 0 146 200' width='${146*k}' height='${200*k}' xmlns='http://www.w3.org/2000/svg'>${b}</svg>`;
+}
+// ---- 範圍設定（大富翁、搶地盤、學習單共用；存在這台電腦） ----
+const TH_WORKS=[{k:'sol',ic:'🎵',n:'認識唱名',sub:'看五線譜說唱名'},{k:'nr',ic:'♩',n:'音符休止符',sub:'名稱與拍數'},{k:'rec',ic:'🪈',n:'直笛指法',sub:'看指法、選指法'}];
+const TH_LV={sol:{1:'看五線譜選唱名',2:'＋看唱名選五線譜',3:'＋連續三個音的唱名'},nr:{1:'看符號選名稱、看名稱選符號',2:'＋幾拍（四分音符為一拍）',3:'＋哪一個一樣長'},rec:{1:'看指法選唱名',2:'＋看唱名選指法',3:'＋看五線譜選指法'}};
+const TH_KEY='th_range_v1';
+const thDefR=()=>({sol:[0,1,2,3,4,5,6,7],nr:['w','h','q','e','hd','qd','rw','rh','rq','re'],rec:[4,5,6,7,8],fs:'b'});
+function thLoadR(){let r=null;try{r=JSON.parse(localStorage.getItem(TH_KEY)||'null');}catch(e){}const d=thDefR();if(!r||typeof r!=='object')return d;
+  return{sol:Array.isArray(r.sol)&&r.sol.length?r.sol:d.sol,nr:Array.isArray(r.nr)&&r.nr.length?r.nr:d.nr,rec:Array.isArray(r.rec)&&r.rec.length?r.rec:d.rec,fs:r.fs==='g'?'g':'b'};}
+function thSaveR(r){try{localStorage.setItem(TH_KEY,JSON.stringify(r));}catch(e){}}
+const thWorkName=w=>{const a=String(w||'sol').split(',');return a.length>1?`基本樂理（${a.map(k=>(TH_WORKS.find(x=>x.k===k)||TH_WORKS[0]).n.replace('認識','')).join('＋')}）`:`基本樂理・${(TH_WORKS.find(x=>x.k===a[0])||TH_WORKS[0]).n}`;};
+const thToggle=(cur,k)=>{let a=String(cur||'sol').split(',');if(a.includes(k)){if(a.length>1)a=a.filter(x=>x!==k);}else a.push(k);return TH_WORKS.map(w=>w.k).filter(x=>a.includes(x)).join(',');};
+const thWorkSeg=(cur,id)=>`<div class='stip' style='margin:0 0 4px'>可以複選，選兩個以上就會混合出題</div><div class='opworks' id='${id}'>${TH_WORKS.map(w=>`<button class='opw${String(cur||'').split(',').includes(w.k)?' on':''}' data-w='${w.k}'><span>${w.ic}</span><b>${w.n}</b><small>${w.sub}</small></button>`).join('')}</div>`;
+const thLv=(w,v)=>String(w||'sol').split(',').map(k=>TH_LV[k]?TH_LV[k][v]:'').join(' ／ ');
+function thRangeHtml(work,R){
+  const ws=String(work||'sol').split(','),row=(k,label,items,presets,extra='')=>`<div class='thrng'><b>${label}</b><div class='thchips'>${items.map(([v,t])=>`<button class='thchip${R[k].includes(v)?' on':''}' data-k='${k}' data-v='${v}'>${t}</button>`).join('')}</div><div class='thpre'>快速選：${presets.map(([t,vs],i)=>`<button class='mini' data-pk='${k}' data-pi='${i}'>${t}</button>`).join('')}${extra}</div></div>`;
+  let h='';
+  if(ws.includes('sol'))h+=row('sol','🎵 唱名範圍',TH_NAMES.map((n,i)=>[i,n]),TH_PRE.sol);
+  if(ws.includes('nr'))h+=row('nr','♩ 音符休止符',TH_NR.map(x=>[x.k,x.n]),TH_PRE.nr);
+  if(ws.includes('rec'))h+=row('rec','🪈 直笛指法範圍',TH_NAMES.map((n,i)=>[i,n]),TH_PRE.rec,` <span class='thfs'>指法：<button class='mini${R.fs!=='g'?' on':''}' data-fs='b'>英式（巴洛克）</button><button class='mini${R.fs==='g'?' on':''}' data-fs='g'>德式</button></span>`);
+  return `<div class='thrngs'>${h}</div>`;
+}
+const TH_PRE={sol:[['Do～Sol',[0,1,2,3,4]],['Do～高音Do',[0,1,2,3,4,5,6,7]],['全部（到高音La）',[0,1,2,3,4,5,6,7,8,9,10,11,12]]],
+  nr:[['只考音符',['w','h','q','e','s','hd','qd']],['只考休止符',['rw','rh','rq','re','rs']],['基本（不含十六分）',['w','h','q','e','hd','qd','rw','rh','rq','re']],['全部',TH_NR.map(x=>x.k)]],
+  rec:[['Sol La Si',[4,5,6]],['Sol～高音Re',[4,5,6,7,8]],['Do～高音Do',[0,1,2,3,4,5,6,7]],['全部（到高音La）',[0,1,2,3,4,5,6,7,8,9,10,11,12]]]};
+function thRangeBind(root,R,redraw){
+  root.querySelectorAll('.thchip').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=k==='nr'?b.dataset.v:+b.dataset.v,a=R[k],i=a.indexOf(v);
+    if(i>=0){if(a.length<=1)return;a.splice(i,1);}else a.push(v);
+    if(k!=='nr')a.sort((x,y)=>x-y);else R.nr=TH_NR.map(x=>x.k).filter(x=>a.includes(x));thSaveR(R);redraw();});
+  root.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const k=b.dataset.pk;R[k]=TH_PRE[k][+b.dataset.pi][1].slice();thSaveR(R);redraw();});
+  root.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{R.fs=b.dataset.fs;thSaveR(R);redraw();});
+}
+// ---- 出題 ----
+const thR=()=>(S&&S.thR)||thLoadR();
+function thFill(pool,all,ans,n,eq=(a,b)=>a===b){
+  // 從範圍內挑干擾選項，不夠就從鄰近的補
+  let c=shuffle(pool.filter(x=>!eq(x,ans)));
+  if(c.length<n){const extra=all.filter(x=>!eq(x,ans)&&!c.some(y=>eq(y,x)));extra.sort((a,b)=>Math.abs(all.indexOf(a)-all.indexOf(ans))-Math.abs(all.indexOf(b)-all.indexOf(ans)));c=c.concat(extra);}
+  return c.slice(0,n);
+}
+const TH_ALL13=[0,1,2,3,4,5,6,7,8,9,10,11,12];
+function thSolQ(level,R){
+  const pool=R.sol,s=pick(pool),r=Math.random();
+  if(level>=3&&r<.3&&pool.length>=2){
+    const seq=[pick(pool),pick(pool),pick(pool)],ans=seq.map(x=>TH_NAMES[x]).join(' ');
+    const opts=new Set([ans]);let g=0;while(opts.size<4&&g++<60){const t=seq.map(x=>Math.random()<.5?x:pick(TH_ALL13.filter(y=>Math.abs(y-x)<=2)));opts.add(t.map(x=>TH_NAMES[x]).join(' '));}
+    return{title:'🎵 唱名題',prompt:`這三個音的唱名，依序是？<div class='thq'>${thStaff(seq.map(x=>({s:x,dur:'q'})))}</div>`,one:true,options:shuffle([...opts].map(h=>({html:h,ok:h===ans}))),explain:`依序是 <b>${ans}</b>。${thStaff(seq.map(x=>({s:x,dur:'q',label:TH_NAMES[x]})),{labels:true,k:1.2})}`};
+  }
+  const ds=thFill(pool,TH_ALL13,s,3);
+  if(level>=2&&r<.5){
+    return{title:'🎵 唱名題',prompt:`哪一個是「<b>${TH_NAMES[s]}</b>」？`,options:shuffle([s,...ds].map(x=>({html:thStaff([{s:x,dur:'q'}],{k:1.15}),ok:x===s}))),explain:`${thStaff([{s,dur:'q',label:TH_NAMES[s]}],{labels:true,k:1.2})}<br>這個音是 <b>${TH_NAMES[s]}</b>。`};
+  }
+  return{title:'🎵 唱名題',prompt:`這個音的唱名是？<div class='thq'>${thStaff([{s,dur:'q'}])}</div>`,options:shuffle([s,...ds].map(x=>({html:TH_NAMES[x],ok:x===s}))),explain:`這個音是 <b>${TH_NAMES[s]}</b>。`};
+}
+function thNrQ(level,R){
+  const keys=R.nr,k=pick(keys),x=TH_NR.find(o=>o.k===k),r=Math.random(),ALL=TH_NR.map(o=>o.k);
+  const ex=`${thNR(k,{k:1.1})}<br><b>${x.n}</b>：以四分音符為一拍，是 <b>${thBeatTxt(x.b)}</b>。`;
+  if(level>=3&&r<.25){
+    const same=TH_NR.filter(o=>o.b===x.b&&o.k!==k);
+    if(same.length){const a=pick(same),ds=thFill(keys.filter(v=>TH_NR.find(o=>o.k===v).b!==x.b),ALL.filter(v=>TH_NR.find(o=>o.k===v).b!==x.b),a.k,3);
+      return{title:'♩ 音符休止符',prompt:`哪一個和這個符號<b>一樣長</b>？<div class='thq'>${thNR(k)}</div>`,options:shuffle([a.k,...ds].map(v=>({html:thNR(v,{k:1.1}),ok:v===a.k}))),explain:`${x.n}和${a.n}都是 <b>${thBeatTxt(x.b)}</b>。`};}
+  }
+  if(level>=2&&r<.55){
+    const bs=[...new Set(TH_NR.map(o=>o.b))].filter(b=>b!==x.b);const ds=shuffle(bs).slice(0,3);
+    return{title:'♩ 音符休止符',prompt:`以四分音符為一拍，這個符號是幾拍？<div class='thq'>${thNR(k)}</div>`,options:shuffle([x.b,...ds].map(b=>({html:thBeatTxt(b),ok:b===x.b}))),explain:ex};
+  }
+  const ds=thFill(keys,ALL,k,3);
+  if(r<.5)return{title:'♩ 音符休止符',prompt:`這個符號叫做什麼？<div class='thq'>${thNR(k)}</div>`,options:shuffle([k,...ds].map(v=>({html:TH_NR.find(o=>o.k===v).n,ok:v===k}))),explain:ex};
+  return{title:'♩ 音符休止符',prompt:`哪一個是「<b>${x.n}</b>」？`,options:shuffle([k,...ds].map(v=>({html:thNR(v,{k:1.1}),ok:v===k}))),explain:ex};
+}
+function thRecQ(level,R){
+  const pool=R.rec,s=pick(pool),r=Math.random(),ds=thFill(pool,TH_ALL13,s,3),fs=R.fs;
+  const ex=`${thFsvg(s,fs,{k:.75})}<br><b>${TH_NAMES[s]}</b> 的指法（${fs==='g'?'德式':'英式'}）。實心的孔要按住，空心的孔放開${[9,10,11,12].includes(s)?'，◐ 是拇指孔留一細縫':''}。`;
+  if(level>=3&&r<.3)return{title:'🪈 直笛指法',prompt:`吹這個音，指法是哪一個？<div class='thq'>${thStaff([{s,dur:'q'}])}</div>`,options:shuffle([s,...ds].map(x=>({html:thFsvg(x,fs),ok:x===s}))),explain:ex};
+  if(level>=2&&r<.6)return{title:'🪈 直笛指法',prompt:`「<b>${TH_NAMES[s]}</b>」的指法是哪一個？`,options:shuffle([s,...ds].map(x=>({html:thFsvg(x,fs),ok:x===s}))),explain:ex};
+  return{title:'🪈 直笛指法',prompt:`這是哪一個音的指法？<div class='thq'>${thFsvg(s,fs,{k:.8})}</div>`,options:shuffle([s,...ds].map(x=>({html:TH_NAMES[x],ok:x===s}))),explain:ex};
+}
+function thQ(level){
+  const ws=String((S&&S.thWork)||'sol').split(','),w=ws[Math.floor(Math.random()*ws.length)],R=thR();
+  return w==='nr'?thNrQ(level,R):w==='rec'?thRecQ(level,R):thSolQ(level,R);
+}
+function showThHelp(){
+  const R=thR(),ws=String((S&&S.thWork)||'sol').split(',');
+  let h='';
+  if(ws.includes('sol')||ws.includes('rec'))h+=`<h3>🎵 五線譜上的唱名</h3><div style='overflow-x:auto'>${thStaff(TH_NAMES.map((n,i)=>({s:i,dur:'q',label:n.replace('高音','高')})),{labels:true,k:1.05,step:40})}</div>`;
+  if(ws.includes('nr'))h+=`<h3>♩ 音符與休止符（四分音符為一拍）</h3><div class='thhelpnr'>${TH_NR.map(o=>`<div>${thNR(o.k,{k:.9})}<b>${o.n}</b><small>${thBeatTxt(o.b)}</small></div>`).join('')}</div>`;
+  if(ws.includes('rec'))h+=`<h3>🪈 直笛指法（${R.fs==='g'?'德式':'英式（巴洛克）'}）</h3><div class='thhelpfg'>${R.rec.map(s=>`<div>${thFsvg(s,R.fs,{k:.55})}<b>${TH_NAMES[s]}</b></div>`).join('')}</div>`;
+  modal({manual:true,title:'📖 基本樂理小百科',html:`<div class='ophelp'>${h}</div>`,buttons:[{label:'關閉',v:1,cls:'primary'}]});
+}
+
 /* ---------- 反復記號：三種題型隨機 ---------- */
 function repQ(level){
   const r=Math.random(),p=level===1?[.4,.45]:[.25,.55];

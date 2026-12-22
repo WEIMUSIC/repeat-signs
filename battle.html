@@ -236,6 +236,21 @@ svg.score.r68{max-height:30vh;width:auto!important;max-width:100%!important}
 .opev{margin:8px 0 0;display:flex;flex-direction:column;gap:4px;font-size:.62em}
 .opev>div{background:#fff8e6;border:2px solid #e8d7a8;border-radius:10px;padding:4px 10px}
 body{background:linear-gradient(rgba(255,250,240,.35),rgba(255,250,240,.35)),#f3e6c8 url(bg/battle.jpg) center/cover fixed no-repeat}
+.thsvg{max-width:100%;height:auto;vertical-align:middle}
+.thq{margin-top:8px;text-align:center}.thq .thsvg{height:22vh;width:auto;max-width:100%}
+.thq .thsvg.thfg{height:26vh}
+.opt .thsvg{height:15vh;width:auto;max-width:100%}.opt .thsvg.thfg{height:20vh}
+.thrngs{display:flex;flex-direction:column;gap:10px;margin:6px 0 10px}
+.thrng{background:#f4fbf9;border:2px solid #cde9e3;border-radius:14px;padding:8px 12px;text-align:left}
+.thrng>b{display:block;margin-bottom:6px;color:#14705f}
+.thchips{display:flex;flex-wrap:wrap;gap:6px}
+.thchip{font:inherit;cursor:pointer;border:2px solid #b9ddd5;background:#fff;border-radius:999px;padding:3px 12px;font-weight:700;color:#557}
+.thchip.on{background:#1f9e89;border-color:#1f9e89;color:#fff}
+.thpre{margin-top:6px;font-size:.9em;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.thpre .mini.on{background:#1f9e89;color:#fff}
+.thhelpnr,.thhelpfg{display:flex;flex-wrap:wrap;gap:8px}
+.thhelpnr>div,.thhelpfg>div{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid #e3e3e3;border-radius:10px;padding:4px 6px}
+.thhelpnr small{color:#888}
 </style>
 </head>
 <body>
@@ -279,7 +294,7 @@ let S=null,ROOM=null,FB_CFG,FB_CODE=null,IS_REMOTE=false,GROUP_K,lastState=null,
 let PRIV=null,privSub=null,privOff=null,GROUP_S=0,pendTeam=null,lastSig='',lastSig0='',shownSeq=null,remoteSeq=null,remoteSel=-1,remoteQid=null,pickPending=false;
 
 </script>
-<script src="bank.js?v=20261217a"></script>
+<script src="bank.js?v=20261222a"></script>
 <script>
 /* ---------- 題庫：6/8 拍（老師提供） ---------- */
 const BANK68=[
@@ -313,9 +328,9 @@ function q68(){
 }
 const bgLayer=(k,a)=>`linear-gradient(rgba(255,250,240,${a}),rgba(255,250,240,${a})),url(bg/${k}.jpg) center/cover no-repeat`;
 let LAST_BG='';
-const TH_MAP={guo:'guo',repeat:'repeat','68':'r68',r68:'r68',opera:'opera',mus:'mus',six8:'six8'};
-const topicName=st=>st.topic==='multi'?'混合：'+String(st.themes||'').split(',').map(k=>{const t=TH_MAP[k]||k;return t==='opera'?opWorkName(st.opWork||'general'):t==='mus'?'音樂家・'+mwName(st.musWho):(TOPICS[t]||TOPICS.repeat).name;}).join('＋'):st.topic==='opera'?opWorkName(st.opWork):st.topic==='mus'?'音樂家・'+mwName(st.musWho):(TOPICS[st.topic]||TOPICS.repeat).name;
-const TOPICS={guo:{name:'國樂器',make:lv=>guoQ(lv)},repeat:{name:'反復記號',make:lv=>repQ(lv)},r68:{name:'68 拍',make:lv=>r68Q(lv)},six8:{name:'單拍子與複拍子',make:()=>q68()},mix:{name:'反復記號＋單拍子與複拍子（混合）',make:lv=>Math.random()<.5?repQ(lv):q68()},opera:{name:'歌劇',make:lv=>opQ(lv)},mus:{name:'音樂家',make:lv=>mwQ(lv)},multi:{name:'混合主題（從大富翁首頁選）',make:lv=>{const ks=String((S&&S.themes)||'repeat').split(',');const t=TH_MAP[pick(ks)]||'repeat';return TOPICS[t].make(lv);}}};
+const TH_MAP={theory:'theory',guo:'guo',repeat:'repeat','68':'r68',r68:'r68',opera:'opera',mus:'mus',six8:'six8'};
+const topicName=st=>st.topic==='theory'?thWorkName(st.thWork):st.topic==='multi'?'混合：'+String(st.themes||'').split(',').map(k=>{const t=TH_MAP[k]||k;return t==='theory'?thWorkName(st.thWork):t==='opera'?opWorkName(st.opWork||'general'):t==='mus'?'音樂家・'+mwName(st.musWho):(TOPICS[t]||TOPICS.repeat).name;}).join('＋'):st.topic==='opera'?opWorkName(st.opWork):st.topic==='mus'?'音樂家・'+mwName(st.musWho):(TOPICS[st.topic]||TOPICS.repeat).name;
+const TOPICS={theory:{name:'基本樂理',make:lv=>thQ(lv)},guo:{name:'國樂器',make:lv=>guoQ(lv)},repeat:{name:'反復記號',make:lv=>repQ(lv)},r68:{name:'68 拍',make:lv=>r68Q(lv)},six8:{name:'單拍子與複拍子',make:()=>q68()},mix:{name:'反復記號＋單拍子與複拍子（混合）',make:lv=>Math.random()<.5?repQ(lv):q68()},opera:{name:'歌劇',make:lv=>opQ(lv)},mus:{name:'音樂家',make:lv=>mwQ(lv)},multi:{name:'混合主題（從大富翁首頁選）',make:lv=>{const ks=String((S&&S.themes)||'repeat').split(',');const t=TH_MAP[pick(ks)]||'repeat';return TOPICS[t].make(lv);}}};
 
 /* ---------- 音效 ---------- */
 let AC=null;
@@ -468,7 +483,7 @@ const now=()=>Date.now();
 const curPicker=()=>S&&S.phase==='claim'&&S.pick?S.pick.queue[S.pick.qi]:null;
 function logMsg(msg,k){S.log.unshift({m:msg,c:k!=null&&S.teams[k]?S.teams[k].color:'#bbb'});S.log=S.log.slice(0,30);}
 function newGame(cfg){
-  S={v:1,className:cfg.className,n:cfg.n,level:cfg.level,topic:cfg.topic||'repeat',opWork:cfg.opWork||'general',musWho:cfg.musWho||'puccini',themes:cfg.themes||'',qTime:cfg.qTime,pickTime:cfg.pickTime,protect:cfg.protect?1:0,
+  S={v:1,className:cfg.className,n:cfg.n,level:cfg.level,topic:cfg.topic||'repeat',opWork:cfg.opWork||'general',musWho:cfg.musWho||'puccini',thWork:cfg.thWork||'sol',thR:thLoadR(),themes:cfg.themes||'',qTime:cfg.qTime,pickTime:cfg.pickTime,protect:cfg.protect?1:0,
     end:cfg.endMode==='time'?{mode:'time',min:cfg.min,left:cfg.min*60}:{mode:'rounds',rounds:cfg.rounds},
     teams:cfg.names.slice(0,cfg.n).map((nm,k)=>({name:nm||DEFAULT_NAMES[k],color:TEAM_COLORS[k],av:TEAM_AV[k]??-1})),
     bgm:cfg.bgm!==false,bgmMode:cfg.bgmMode||'auto',bgmSrc:cfg.bgmSrc||'',mode:cfg.mode||'classic',map:cfg.mode==='brawl'?(cfg.map||'isle3'):'star',wrongCd:cfg.wrongCd||5,bTime:cfg.bTime||0,sq:cfg.mode==='brawl'?(cfg.sq||6):1,sqs:{},stars:{},streak:{},ach:[],achSeq:0,cards:{},armed:{},wrongN:{},tst:{},train:null,trainN:cfg.trainN==null?5:cfg.trainN,awards:null,lockSec:cfg.lockSec==null?15:cfg.lockSec,ff:{},cd:{},fb:{},cq:null,
@@ -966,13 +981,19 @@ function showSetup(){
   const drawEnd=()=>{q('#sEndBox').innerHTML=q('#sEnd').value==='time'?`<label>遊戲時間</label>${sel('sMin',[3,5,10],[3,5,10].includes(+p.min)?p.min:10,x=>x+' 分鐘')}`:`<label>題數</label>${sel('sRounds',[5,8,10,12,15,20],p.rounds,x=>x+' 題')}`;};
   const drawMode=()=>{const b=q('#sMode').value==='brawl';ov.querySelectorAll('.onlyB').forEach(e=>e.style.display=b?'':'none');ov.querySelectorAll('.onlyC').forEach(e=>e.style.display=b?'none':'');if(b&&q('#sEnd').value!=='time'){q('#sEnd').value='time';drawEnd();}};
   const OPW_OPTS=['general','magic','turandot','general,magic','magic,turandot','general,magic,turandot'];
-  const drawSub=()=>{const t=q('#sTopic').value,tt=String(p.themes||'');q('#sSubBox').innerHTML=(t==='opera'||(t==='multi'&&tt.split(',').includes('opera')))?`<label>歌劇內容</label>${sel('sOpw',OPW_OPTS,p.opWork||'general',x=>x.includes(',')?'混合：'+x.split(',').map(k=>k==='general'?'歌劇小知識':k==='magic'?'魔笛':'杜蘭朵').join('＋'):opWorkName1(x))}`:(t==='mus'||(t==='multi'&&tt.split(',').includes('mus')))?`<label>音樂家</label>${sel('sMw',MW_WHO.filter(w=>!w.lock).map(w=>w.k),p.musWho||'puccini',mwName)}`:'';};
+  const THW_OPTS=['sol','nr','rec','sol,nr','sol,rec','nr,rec','sol,nr,rec'];const THR=thLoadR();
+  const drawSub=()=>{const t=q('#sTopic').value,tt=String(p.themes||'').split(','),has=k=>t===k||(t==='multi'&&tt.includes(k)),keepW=q('#sThw')?q('#sThw').value:(p.thWork||'sol');let h='';
+    if(has('opera'))h+=`<label>歌劇內容</label>${sel('sOpw',OPW_OPTS,p.opWork||'general',x=>x.includes(',')?'混合：'+x.split(',').map(k=>k==='general'?'歌劇小知識':k==='magic'?'魔笛':'杜蘭朵').join('＋'):opWorkName1(x))}`;
+    if(has('mus'))h+=`<label>音樂家</label>${sel('sMw',MW_WHO.filter(w=>!w.lock).map(w=>w.k),p.musWho||'puccini',mwName)}`;
+    if(has('theory'))h+=`<label>基本樂理內容</label>${sel('sThw',THW_OPTS,keepW,x=>thWorkName(x).replace('基本樂理・','').replace('基本樂理',''))}<div id='sThR'>${thRangeHtml(keepW,THR)}</div>`;
+    q('#sSubBox').innerHTML=h;
+    if(q('#sThw')){q('#sThw').onchange=()=>{p.thWork=q('#sThw').value;drawSub();};thRangeBind(q('#sSubBox'),THR,drawSub);}};
   drawSub();q('#sTopic').onchange=drawSub;
   drawNames();drawEnd();drawMode();q('#sN').onchange=drawNames;q('#sEnd').onchange=drawEnd;q('#sMode').onchange=drawMode;
   q('#sHelp').onclick=showHelp;q('#sHome').onclick=()=>{location.href='./'+(MOCK?'?mock=1':'');};q('#sBank').onclick=()=>showBank('six8');
   if(q('#sRes'))q('#sRes').onclick=()=>{S=cur;S.paused=true;S.rem={q:S.phase==='q'?S.qTime*1000:null,p:S.phase==='claim'&&S.pick&&S.pick.deadline?S.pickTime*1000:null};ov.remove();startHost();toast('已接回上一局（目前暫停中，按 ▶ 繼續）');};
   q('#sGo').onclick=()=>{
-    const cfg={trainN:+q('#sTrain').value,mode:q('#sMode').value,sq:+q('#sSq').value,bTime:+q('#sBt').value,map:q('#sMap').value,wrongCd:+q('#sWcd').value,lockSec:+q('#sLock').value,className:q('#sCls').value.trim(),n:+q('#sN').value,topic:q('#sTopic').value,themes:p.themes||'',opWork:q('#sOpw')?q('#sOpw').value:(p.opWork||'general'),musWho:q('#sMw')?q('#sMw').value:(p.musWho||'puccini'),level:+q('#sLv').value,qTime:+q('#sQt').value,pickTime:+q('#sPt').value,
+    const cfg={trainN:+q('#sTrain').value,mode:q('#sMode').value,sq:+q('#sSq').value,bTime:+q('#sBt').value,map:q('#sMap').value,wrongCd:+q('#sWcd').value,lockSec:+q('#sLock').value,className:q('#sCls').value.trim(),n:+q('#sN').value,topic:q('#sTopic').value,themes:p.themes||'',opWork:q('#sOpw')?q('#sOpw').value:(p.opWork||'general'),musWho:q('#sMw')?q('#sMw').value:(p.musWho||'puccini'),thWork:q('#sThw')?q('#sThw').value:(p.thWork||'sol'),level:+q('#sLv').value,qTime:+q('#sQt').value,pickTime:+q('#sPt').value,
       endMode:q('#sEnd').value,min:q('#sMin')?+q('#sMin').value:10,rounds:q('#sRounds')?+q('#sRounds').value:p.rounds,protect:q('#sProt').checked,
       bgm:q('#sBgm').checked,bgmMode:q('#sBgmMode').value,bgmSrc:q('#sBgmSrc').value.trim(),names:Array.from({length:6},(_,k)=>names[k]||DEFAULT_NAMES[k]),sound:q('#sSnd').checked};
     SOUND=cfg.sound;try{localStorage.setItem(PREF_KEY,JSON.stringify(cfg));}catch(e){}
