@@ -552,6 +552,7 @@ body.duel .fbrow::after{content:'⏳ 馬上進到下一步…';font-weight:900;c
 .qzexp{margin-top:10px;padding:10px 14px;border-radius:12px;background:#f6f1e6;font-size:.85em}.qzexp.g{background:#e3f5e8}.qzexp.b{background:#fde8e8}
 .qznav{display:flex;gap:12px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .qzdone{background:#fff;border-radius:20px;padding:24px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.qztab .fast{background:#fff1d6;color:#b86b00;border-radius:6px;padding:1px 5px;font-weight:800;white-space:nowrap}.qztab .low{color:#d64545;font-weight:800}
 .qzscore{font-size:4.5em;font-weight:900;line-height:1;color:#2e9e5b}.qzscore.b{color:#d64545}.qzscore small{font-size:.35em}
 .qzrvh{margin:22px 0 10px}.qzrv{margin-bottom:12px;border-left:10px solid #2e9e5b}.qzrv.b{border-left-color:#d64545}
 .qzrv .opt{cursor:default}.qzrv .mine{background:#3d3556;color:#fff;border-radius:8px;padding:0 .4em;font-size:.75em}
@@ -2409,6 +2410,9 @@ function seedRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;le
 function strSeed(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
 const QZ_FB={end:'交卷後看答案',instant:'每題馬上知道對錯',score:'只給分數'};
 const QZ_RT={once:'只能考一次',best:'可重考・取最高分',last:'可重考・取最後一次'};
+const qzSeedK=(s,k)=>k?(((s>>>0)+Math.imul(k,0x9E3779B1))>>>0):s;
+const qzFast=g=>!!(g&&g.dur>=0&&g.n&&g.dur<g.n*3);
+const qzFirst=r=>{if(!r)return null;if(r.first)return r.first;return (r.tries||0)<=1?(r.last||r.best||null):null;};
 const qzDur=d=>d==null||!(d>=0)?'':d<60?`${d} 秒`:`${Math.floor(d/60)} 分 ${String(d%60).padStart(2,'0')} 秒`;
 function qzScoreOf(r,cfg){if(!r)return null;const a=cfg.retake==='best'?(r.best||r.last):(r.last||r.best);return a||null;}
 // 用同一個種子產生題目：全班題目一樣
@@ -2442,27 +2446,27 @@ async function qzXlsx(c,rows,CN,cr,ct){
   const thin={style:'thin',color:{argb:'FFD9CFBC'}},bd={top:thin,left:thin,bottom:thin,right:thin};
   const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
   const ws=wb.addWorksheet('成績',{views:[{state:'frozen',xSplit:2,ySplit:3}]});
-  const ncol=8+qn;
+  const ncol=10+qn;
   ws.mergeCells(1,1,1,ncol);ws.getCell(1,1).value=`${CN}　${c.name}`;ws.getCell(1,1).font={bold:true,size:16,color:{argb:'FF3D3556'}};
   ws.mergeCells(2,1,2,ncol);ws.getCell(2,1).value=`主題：${th}　難易度：${LV_NAME[c.level]}　題數：${qn} 題　${QZ_RT[c.retake]}　匯出時間：${fmtT(Date.now())}`;ws.getCell(2,1).font={size:11,color:{argb:'FF6F6A7C'}};
-  const head=['座號','姓名','成績','次數','答對','題數','花費時間','交卷時間'];for(let i=0;i<qn;i++)head.push(`第${i+1}題`);
+  const head=['座號','姓名','成績','次數','答對','題數','花費時間','交卷時間','第一次成績','第一次花費'];for(let i=0;i<qn;i++)head.push(`第${i+1}題`);
   const hr=ws.getRow(3);hr.values=head;hr.height=22;
   hr.eachCell(cl=>{cl.font={bold:true,color:{argb:'FFFFFFFF'}};cl.fill=fill('FF3D3556');cl.alignment={horizontal:'center',vertical:'middle'};cl.border=bd;});
   let r=4;const scs=[];
-  rows.forEach(x=>{const g=x.g||{},ok=String(g.okl||'');const vals=[x.seat,x.r.name||'',g.sc??'',x.r.tries||0,g.c??'',g.n??'',qzDur(g.dur),fmtT(g.t)];for(let i=0;i<qn;i++)vals.push(ok[i]==='1'?'O':ok[i]==='0'?'X':'');
+  rows.forEach(x=>{const g=x.g||{},ok=String(g.okl||'');const f=(x.r.tries||0)>1?qzFirst(x.r):null;const vals=[x.seat,x.r.name||'',g.sc??'',x.r.tries||0,g.c??'',g.n??'',qzDur(g.dur)+(qzFast(g)?' ⚡太快':''),fmtT(g.t),f?f.sc:'',f?qzDur(f.dur)+(qzFast(f)?' ⚡太快':''):''];for(let i=0;i<qn;i++)vals.push(ok[i]==='1'?'O':ok[i]==='0'?'X':'');
     const row=ws.getRow(r);row.values=vals;if(g.sc!=null)scs.push(g.sc);
     row.eachCell({includeEmpty:true},(cl,ci)=>{if(ci>ncol)return;cl.border=bd;cl.alignment={horizontal:ci===2?'left':'center',vertical:'middle'};
       if(r%2===1)cl.fill=fill('FFFBF7EE');
       if(ci===3&&g.sc!=null){cl.font={bold:true,size:12,color:{argb:g.sc<60?'FFD64545':'FF2E7DE0'}};if(g.sc<60)cl.fill=fill('FFFDE8E8');}
-      if(ci>8){if(cl.value==='O')cl.font={bold:true,color:{argb:'FF2E9E5B'}};else if(cl.value==='X'){cl.font={bold:true,color:{argb:'FFD64545'}};cl.fill=fill('FFFDE8E8');}}});
+      if(ci>10){if(cl.value==='O')cl.font={bold:true,color:{argb:'FF2E9E5B'}};else if(cl.value==='X'){cl.font={bold:true,color:{argb:'FFD64545'}};cl.fill=fill('FFFDE8E8');}}});
     r++;});
   // 平均與各題答對率
   const avg=scs.length?Math.round(scs.reduce((a,b)=>a+b,0)/scs.length*10)/10:'';
-  const ar=ws.getRow(r);{const ds=rows.map(x=>x.g&&x.g.dur).filter(d=>d>=0);ar.values=['','全班平均',avg,'','','',ds.length?qzDur(Math.round(ds.reduce((a,b)=>a+b,0)/ds.length)):'',`交卷 ${rows.length} 人`];}
-  const rr=ws.getRow(r+1);const rv=['','每題答對率','','','','','',''];for(let i=0;i<qn;i++)rv.push(ct[i]?Math.round(cr[i]/ct[i]*100)/100:'');rr.values=rv;
+  const ar=ws.getRow(r);{const ds=rows.map(x=>x.g&&x.g.dur).filter(d=>d>=0);ar.values=['','全班平均',avg,'','','',ds.length?qzDur(Math.round(ds.reduce((a,b)=>a+b,0)/ds.length)):'',`交卷 ${rows.length} 人`,'',''];}
+  const rr=ws.getRow(r+1);const rv=['','每題答對率（第一次）','','','','','','','',''];for(let i=0;i<qn;i++)rv.push(ct[i]?Math.round(cr[i]/ct[i]*100)/100:'');rr.values=rv;
   [ar,rr].forEach(row=>row.eachCell({includeEmpty:true},(cl,ci)=>{if(ci>ncol)return;cl.border=bd;cl.fill=fill('FFEFE7FA');cl.font={bold:true,color:{argb:'FF6636A3'}};cl.alignment={horizontal:'center'};}));
-  for(let i=0;i<qn;i++){const cl=rr.getCell(9+i);cl.numFmt='0%';if(typeof cl.value==='number'&&cl.value<.5){cl.font={bold:true,color:{argb:'FFD64545'}};cl.fill=fill('FFFDE8E8');}}
-  ws.getColumn(1).width=6;ws.getColumn(2).width=12;ws.getColumn(3).width=7;ws.getColumn(4).width=6;ws.getColumn(5).width=6;ws.getColumn(6).width=6;ws.getColumn(7).width=12;ws.getColumn(8).width=12;for(let i=0;i<qn;i++)ws.getColumn(9+i).width=6.5;
+  for(let i=0;i<qn;i++){const cl=rr.getCell(11+i);cl.numFmt='0%';if(typeof cl.value==='number'&&cl.value<.5){cl.font={bold:true,color:{argb:'FFD64545'}};cl.fill=fill('FFFDE8E8');}}
+  ws.getColumn(1).width=6;ws.getColumn(2).width=12;ws.getColumn(3).width=7;ws.getColumn(4).width=6;ws.getColumn(5).width=6;ws.getColumn(6).width=6;ws.getColumn(7).width=12;ws.getColumn(8).width=12;ws.getColumn(9).width=10;ws.getColumn(10).width=12;for(let i=0;i<qn;i++)ws.getColumn(11+i).width=6.5;
   ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
   // 第二頁：題目與答案
   const Q=qzMakeQuestions(c),L='ABCD';
@@ -2543,16 +2547,16 @@ async function showQuizMgr(W,CN,dba){
     const ds=rows.map(x=>x.g&&x.g.dur).filter(d=>d>=0),avgD=ds.length?Math.round(ds.reduce((a,b)=>a+b,0)/ds.length):null;
     const gs=rows.filter(x=>x.g).map(x=>x.g.sc),avg=gs.length?Math.round(gs.reduce((a,b)=>a+b,0)/gs.length):0;
     const qn=c.n,cr=Array(qn).fill(0),ct=Array(qn).fill(0);
-    rows.forEach(x=>{if(x.g&&x.g.okl)String(x.g.okl).split('').forEach((v,i)=>{if(i<qn){ct[i]++;if(v==='1')cr[i]++;}});});
+    rows.forEach(x=>{const f=qzFirst(x.r)||(x.g&&!x.g.k?x.g:null);if(f&&f.okl)String(f.okl).split('').forEach((v,i)=>{if(i<qn){ct[i]++;if(v==='1')cr[i]++;}});});
     box.innerHTML=`<div class="whead"><b>📊 ${esc(c.name)}</b><span class="wcode">${esc(CN)}</span><span style="flex:1"></span>
         <button class="btn" id="pvB">👀 看題目和答案</button><button class="btn" id="qrB">📱 QR Code</button><button class="btn" id="csvB">📥 下載成績（Excel）</button><button class="btn" id="bkB">◀ 回測驗列表</button></div>
       <div class="qzsum"><span>已交卷 <b>${rows.length}</b> 人</span><span>平均 <b>${avg}</b> 分</span>${avgD!=null?`<span>平均花費 <b>${qzDur(avgD)}</b></span>`:''}<span>${ts68(thLabel(c))}・${qn} 題・${LV_NAME[c.level]}・${QZ_FB[c.fb]}・${QZ_RT[c.retake]}</span><span class="qzst ${c.open?'on':''}">${c.open?'🟢 開放作答中':'⚪ 已關閉'}</span></div>
       <div class="qztimer">${c.endAt?`<span>⏱ 剩下</span><b class="qzclk big" data-end="${c.endAt}"></b><button class="btn" data-add="1">＋1 分鐘</button><button class="btn" data-add="5">＋5 分鐘</button><button class="btn" id="tmBig">📺 投影大倒數</button><button class="btn" id="tmStop">⏹ 停止計時</button><span class="wtip">時間到會自動幫還在作答的學生交卷；之後要重考的學生不受影響。</span>`:`<span>⏱ 開始計時：</span>${[5,10,15,20,30].map(m=>`<button class="btn" data-tm="${m}">${m} 分鐘</button>`).join('')}<span class="wtip">按下後，每位學生的平板會同步顯示剩下的時間。</span>`}</div>
-      <div class="qzqrate"><b>各題答對率</b>${cr.map((v,i)=>{const p=ct[i]?Math.round(v/ct[i]*100):0;return `<span class="${ct[i]&&p<50?'low':''}" title="第${i+1}題">第${i+1}題<br><b>${ct[i]?p+'%':'—'}</b></span>`;}).join('')}</div>
-      <table class="qztab"><tr><th>座號</th><th>姓名</th><th>成績</th><th>次數</th><th>答對</th><th>花費時間</th><th>交卷時間</th><th></th></tr>
-      ${rows.map(x=>`<tr><td>${x.seat}</td><td>${esc(x.r.name||'')}</td><td class="sc ${x.g&&x.g.sc<60?'low':''}">${x.g?x.g.sc:'—'}</td><td>${x.r.tries||0}${c.retake==='once'&&x.r.allow?' <small class="allow">可重考</small>':''}</td><td>${x.g?`${x.g.c}/${x.g.n}`:''}</td><td>${x.g?qzDur(x.g.dur)||'—':''}</td><td>${fmtT(x.g&&x.g.t)}</td>
-        <td>${c.retake==='once'?(x.r.allow?`<button class="mini" data-noallow="${x.seat}">取消重考</button>`:`<button class="mini" data-allow="${x.seat}">開放重考</button>`):''}<button class="mini" data-rm="${x.seat}">刪除</button></td></tr>`).join('')||'<tr><td colspan="8" class="rmsg">還沒有人交卷</td></tr>'}</table>
-      <p class="wtip">成績＝答對題數 ÷ 總題數 × 100。「只能考一次」時，可以按「開放重考」讓個別學生再考一次（以重考成績為準）。</p>`;
+      <div class="qzqrate"><b>各題答對率<br><small>（第一次作答）</small></b>${cr.map((v,i)=>{const p=ct[i]?Math.round(v/ct[i]*100):0;return `<span class="${ct[i]&&p<50?'low':''}" title="第${i+1}題">第${i+1}題<br><b>${ct[i]?p+'%':'—'}</b></span>`;}).join('')}</div>
+      <table class="qztab"><tr><th>座號</th><th>姓名</th><th>成績</th><th>次數</th><th>答對</th><th>花費時間</th><th>第一次</th><th>交卷時間</th><th></th></tr>
+      ${rows.map(x=>`<tr><td>${x.seat}</td><td>${esc(x.r.name||'')}</td><td class="sc ${x.g&&x.g.sc<60?'low':''}">${x.g?x.g.sc:'—'}</td><td>${x.r.tries||0}${c.retake==='once'&&x.r.allow?' <small class="allow">可重考</small>':''}</td><td>${x.g?`${x.g.c}/${x.g.n}`:''}</td><td>${x.g?(qzDur(x.g.dur)||'—')+(qzFast(x.g)?' <small class="fast">⚡太快</small>':''):''}</td><td>${(()=>{const f=qzFirst(x.r);return (x.r.tries||0)>1&&f?`<span class="${f.sc<60?'low':''}">${f.sc} 分</span>・${qzDur(f.dur)||'—'}${qzFast(f)?' <small class="fast">⚡太快</small>':''}`:'';})()}</td><td>${fmtT(x.g&&x.g.t)}</td>
+        <td>${c.retake==='once'?(x.r.allow?`<button class="mini" data-noallow="${x.seat}">取消重考</button>`:`<button class="mini" data-allow="${x.seat}">開放重考</button>`):''}<button class="mini" data-rm="${x.seat}">刪除</button></td></tr>`).join('')||'<tr><td colspan="9" class="rmsg">還沒有人交卷</td></tr>'}</table>
+      <p class="wtip">成績＝答對題數 ÷ 總題數 × 100。「只能考一次」時，可以按「開放重考」讓個別學生再考一次（以重考成績為準）。<br>重考時會換一份同主題、同難度的題目；「各題答對率」只統計第一次作答。平均每題不到 3 秒就交卷，會標示「⚡太快」。</p>`;
     box.querySelector('#bkB').onclick=()=>{view=null;drawList();};
     box.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{setEnd(view,now()+ +b.dataset.tm*60000);if(!c.open)dba.set('rooms/'+W+'/quizzes/'+view+'/cfg/open',true);});
     box.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>setEnd(view,Math.max(c.endAt,now())+ +b.dataset.add*60000));
@@ -2569,8 +2573,8 @@ async function showQuizMgr(W,CN,dba){
     box.querySelectorAll('[data-noallow]').forEach(b=>b.onclick=()=>dba.set(`rooms/${W}/quizzes/${view}/res/${b.dataset.noallow}/allow`,false));
     box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const v=await modal({manual:true,title:`刪除 ${b.dataset.rm} 號的成績？`,html:'刪除後這位學生可以重新作答。',buttons:[{label:'取消',v:0},{label:'刪除',v:1,cls:'primary'}]});if(v)dba.remove(`rooms/${W}/quizzes/${view}/res/${b.dataset.rm}`);});
     box.querySelector('#csvB').onclick=async()=>{const bt=box.querySelector('#csvB');bt.disabled=true;bt.textContent='⏳ 產生 Excel 中…';try{await qzXlsx(c,rows,CN,cr,ct);bt.disabled=false;bt.textContent='📥 下載成績（Excel）';return;}catch(e){console.warn(e);toast('Excel 產生失敗，改下載 CSV');bt.disabled=false;bt.textContent='📥 下載成績（Excel）';}
-      const head=['班級','測驗','座號','姓名','成績','次數','答對','題數','花費時間','交卷時間'];for(let i=0;i<qn;i++)head.push('第'+(i+1)+'題');
-      const out=[head];rows.forEach(x=>{const g=x.g||{};const r=[CN,c.name,x.seat,x.r.name||'',g.sc??'',x.r.tries||0,g.c??'',g.n??'',qzDur(g.dur),fmtT(g.t)];const ok=String(g.okl||'');for(let i=0;i<qn;i++)r.push(ok[i]==='1'?'O':ok[i]==='0'?'X':'');out.push(r);});
+      const head=['班級','測驗','座號','姓名','成績','次數','答對','題數','花費時間','交卷時間','第一次成績','第一次花費'];for(let i=0;i<qn;i++)head.push('第'+(i+1)+'題');
+      const out=[head];rows.forEach(x=>{const g=x.g||{};const f=(x.r.tries||0)>1?qzFirst(x.r):null;const r=[CN,c.name,x.seat,x.r.name||'',g.sc??'',x.r.tries||0,g.c??'',g.n??'',qzDur(g.dur)+(qzFast(g)?' 太快':''),fmtT(g.t),f?f.sc:'',f?qzDur(f.dur):''];const ok=String(g.okl||'');for(let i=0;i<qn;i++)r.push(ok[i]==='1'?'O':ok[i]==='0'?'X':'');out.push(r);});
       const csv='﻿'+out.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${CN}_${c.name}_成績.csv`;a.click();};
   };
@@ -2619,8 +2623,9 @@ async function showQuizStudent(W,QID){
     };
   };
   const start=(seat,name,prev)=>{
-    const Q=qzForStudent(qzMakeQuestions(cfg),cfg,seat);
-    let st=saved&&saved.seat===seat&&saved.qs===cfg.seed&&saved.ans?saved:{seat,name,qs:cfg.seed,ans:Array(Q.length).fill(-1),cur:0,t0:Date.now()};
+    const K=(prev&&prev.tries)||0;// 第幾次重考：重考會換一份題目
+    const Q=qzForStudent(qzMakeQuestions(K?Object.assign({},cfg,{seed:qzSeedK(cfg.seed,K)}):cfg),cfg,seat);
+    let st=saved&&saved.seat===seat&&saved.qs===cfg.seed&&(saved.k||0)===K&&saved.ans?saved:{seat,name,qs:cfg.seed,k:K,ans:Array(Q.length).fill(-1),cur:0,t0:Date.now()};
     st.name=name;
     const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){}};keep();
     const L='ABCD';
@@ -2649,9 +2654,9 @@ async function showQuizStudent(W,QID){
       const okl=Array(Q.length).fill('0'),pick=Array(Q.length).fill('-');
       Q.forEach((q,k)=>{const a=st.ans[k];if(a>=0&&q.options[a].ok)okl[q.no]='1';if(a>=0)pick[q.no]='ABCD'[a];});
       const c=okl.filter(x=>x==='1').length,n=Q.length,sc=Math.round(c/n*100);
-      const att={sc,c,n,t:Date.now(),okl:okl.join(''),dur:Math.round((Date.now()-st.t0)/1000)};
+      const att={sc,c,n,t:Date.now(),okl:okl.join(''),dur:Math.round((Date.now()-st.t0)/1000),k:K};
       const cur=await qzOnce(dba,`${base}/res/${seat}`)||{};
-      const rec={name,tries:(cur.tries||0)+1,last:att,best:(!cur.best||att.sc>=cur.best.sc)?att:cur.best,allow:false};
+      const rec={name,tries:(cur.tries||0)+1,last:att,best:(!cur.best||att.sc>=cur.best.sc)?att:cur.best,first:cur.first||(cur.tries?qzFirst(cur):att)||null,allow:false};if(!rec.first)delete rec.first;
       box.innerHTML=head+'<div class="rmsg">⏳ 交卷中…</div>';
       try{await dba.set(`${base}/res/${seat}`,rec);}catch(e){box.innerHTML=head+'<div class="rmsg">⚠️ 交卷失敗，請檢查網路後再按一次。</div><div class="qznav"><button class="btn good big" id="qzRe">再交一次</button></div>';box.querySelector('#qzRe').onclick=submit;return;}
       try{localStorage.removeItem(LS);}catch(e){}saved=null;if(ACT)ACT.done=true;
