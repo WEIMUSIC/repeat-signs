@@ -198,8 +198,8 @@ function tdQ(level){
     const c=pick(TD_CHARS),others=shuffle(TD_CHARS.filter(x=>x!==c)).slice(0,3);
     return{title:'🐉 角色配對題',prompt:`《杜蘭朵》裡，哪一個角色是：<b>${c.who}</b>？`,options:shuffle([{html:c.n,ok:true},...others.map(o=>({html:o.n,ok:false}))]),explain:`<b>${c.n}</b>：${c.who}。`};
   }
-  const pool=TD_Q.filter(q=>q.lv<=level),cur=pool.filter(q=>q.lv===level);
-  const q=Math.random()<.6&&cur.length?pick(cur):pick(pool);
+  const pool=TD_Q.filter(q=>q.lv<=level);
+  const q=bagDraw('td'+level,pool,q=>q.p);
   return{title:'🐉 歌劇《杜蘭朵》',prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};
 }
 function showTdHelp(){
@@ -360,12 +360,53 @@ function showMwHelp(){if(S&&S.musWho==='rimsky')return modal({manual:true,title:
   <h3>🎤 歌劇中的女高音</h3><p>咪咪、柳兒、托絲卡、杜蘭朵公主、蝴蝶夫人</p></div>`,buttons:[{label:'關閉',v:1,cls:'primary'}]});
 }
 
+
+/* ---------- 不重複抽題：一輪抽完才會再出現 ---------- */
+const QBAG={},QRECENT=[];
+function bagDraw(key,items,keyOf){
+  let b=QBAG[key];
+  if(!b||b.n!==items.length||!b.q.length){const old=b&&b.last;b={n:items.length,q:shuffle(items.map((_,i)=>i)),last:old};
+    if(b.q.length>1&&b.q[b.q.length-1]===old)b.q.unshift(b.q.pop());QBAG[key]=b;}
+  for(let t=0;t<b.q.length;t++){const i=b.q[b.q.length-1-t],k=keyOf?keyOf(items[i]):i;
+    if(t===b.q.length-1||!QRECENT.includes(k)){b.q.splice(b.q.length-1-t,1);b.last=i;if(keyOf){QRECENT.push(k);if(QRECENT.length>12)QRECENT.shift();}return items[i];}}
+}
+const stdQ=(title,q)=>({title,prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e});
+/* 《魔笛》由角色、歌曲資料自動變化的題目 */
+function mfGenQ(level){
+  const out=[],S3=OP_SONGS,C=OP_CHARS,o3=(a,all)=>shuffle(all.filter(x=>x!==a)).slice(0,3);
+  const solo=S3.filter(x=>x.k==='詠嘆調');
+  S3.forEach(x=>{
+    out.push({lv:1,p:`〈${x.n}〉是《魔笛》裡誰唱的？`,a:x.who,d:o3(x.who,['夜后','帕帕基諾','帕帕基諾和帕帕基娜','塔米諾','帕米娜','塔米諾和帕米娜']).slice(0,3),e:`〈${x.n}〉是<b>${x.who}</b>唱的。`});
+    out.push({lv:2,p:`〈${x.n}〉是什麼形式的歌曲？`,a:x.k,d:o3(x.k,['詠嘆調','二重唱','朗誦調','序曲','合唱曲']),e:`〈${x.n}〉是<b>${x.k}</b>。`});
+    out.push({lv:2,p:`〈${x.n}〉是由哪一種聲部演唱的？`,a:x.v,d:o3(x.v,['女高音','男中音','男中音和女高音','男高音','女低音','男高音和女中音']),e:`〈${x.n}〉由<b>${x.v}</b>演唱。`});
+    out.push({lv:3,p:`〈${x.n}〉的速度是？`,a:x.sp,d:o3(x.sp,['甚快板','行板','快板','慢板','中板']),e:`〈${x.n}〉是<b>${x.sp}</b>。（〈復仇的火焰〉甚快板、〈快樂的捕鳥人〉行板、〈捕鳥人二重唱〉快板）`});
+    out.push({lv:3,p:`下面哪一首歌曲的特色是：「${x.f}」？`,a:`〈${x.n}〉`,d:S3.filter(y=>y!==x).map(y=>`〈${y.n}〉`).concat(['〈茉莉花〉']),e:`<b>〈${x.n}〉</b>：${x.f}。`});
+  });
+  solo.forEach(x=>out.push({lv:1,p:`<b>${x.who}</b>在《魔笛》裡唱的是哪一首歌？`,a:`〈${x.n}〉`,d:S3.filter(y=>y!==x).map(y=>`〈${y.n}〉`).concat(['〈茉莉花〉']),e:`${x.who}唱的是<b>〈${x.n}〉</b>。`}));
+  out.push({lv:2,p:'《魔笛》的三首歌中，哪一首是「二重唱」？',a:'〈捕鳥人二重唱〉',d:['〈復仇的火焰〉','〈快樂的捕鳥人〉','〈茉莉花〉'],e:'<b>〈捕鳥人二重唱〉</b>由帕帕基諾和帕帕基娜一起唱。'});
+  out.push({lv:2,p:'下面哪一首是由<b>男中音</b>獨唱的詠嘆調？',a:'〈快樂的捕鳥人〉',d:['〈復仇的火焰〉','〈捕鳥人二重唱〉','〈茉莉花〉'],e:'<b>〈快樂的捕鳥人〉</b>由男中音演唱。'});
+  out.push({lv:2,p:'下面哪一首是由<b>女高音</b>獨唱的詠嘆調？',a:'〈復仇的火焰〉',d:['〈快樂的捕鳥人〉','〈捕鳥人二重唱〉','〈茉莉花〉'],e:'<b>〈復仇的火焰〉</b>由女高音演唱。'});
+  out.push({lv:3,p:'《魔笛》的三首歌中，哪一首速度最快？',a:'〈復仇的火焰〉',d:['〈快樂的捕鳥人〉','〈捕鳥人二重唱〉','三首一樣快'],e:'〈復仇的火焰〉是<b>甚快板</b>，最快；〈捕鳥人二重唱〉快板；〈快樂的捕鳥人〉行板。'});
+  out.push({lv:3,p:'《魔笛》的三首歌中，哪一首速度最慢？',a:'〈快樂的捕鳥人〉',d:['〈復仇的火焰〉','〈捕鳥人二重唱〉','三首一樣快'],e:'〈快樂的捕鳥人〉是<b>行板</b>，最慢。'});
+  C.forEach(c=>out.push({lv:2,p:`《魔笛》裡的「${c.n}」是什麼樣的角色？`,a:c.who,d:o3(c,C).map(x=>x.who),e:`<b>${c.n}</b>：${c.who}。`}));
+  out.push(
+    {lv:1,p:'《魔笛》裡，誰是夜后的女兒？',a:'帕米娜',d:['帕帕基娜','三名侍女','杜蘭朵'],e:'夜后的女兒是<b>帕米娜</b>。'},
+    {lv:1,p:'《魔笛》裡，誰是捕鳥人？',a:'帕帕基諾',d:['塔米諾','薩拉斯妥','帕帕基娜'],e:'捕鳥人是<b>帕帕基諾</b>。'},
+    {lv:1,p:'《魔笛》裡，誰是王子？',a:'塔米諾',d:['帕帕基諾','薩拉斯妥','帕米娜'],e:'王子是<b>塔米諾</b>。'},
+    {lv:1,p:'「魔笛」這個寶物送給了誰？',a:'塔米諾',d:['帕帕基諾','帕米娜','夜后'],e:'侍女們把<b>魔笛</b>送給<b>塔米諾</b>，銀鈴送給帕帕基諾。'},
+    {lv:1,p:'「銀鈴」這個寶物送給了誰？',a:'帕帕基諾',d:['塔米諾','帕米娜','薩拉斯妥'],e:'侍女們把<b>銀鈴</b>送給<b>帕帕基諾</b>，魔笛送給塔米諾。'},
+    {lv:1,p:'侍女們為什麼送魔笛和銀鈴給塔米諾和帕帕基諾？',a:'讓他們遇到危險時可以保護自己',d:['當作生日禮物','拿去賣錢','用來抓鳥'],e:'魔笛和銀鈴讓兩人<b>遇到危險時可以保護自己</b>。'},
+    {lv:2,p:'塔米諾看了帕米娜的肖像之後，發生了什麼事？',a:'愛上帕米娜，發誓要救她',d:['害怕得逃走','把肖像丟掉','去找夜后報仇'],e:'塔米諾看了肖像就<b>愛上帕米娜，發誓要從薩拉斯妥那裡救出她</b>。'},
+    {lv:2,p:'是誰要塔米諾接受一連串的試煉？',a:'薩拉斯妥',d:['夜后','帕帕基諾','三名侍女'],e:'<b>薩拉斯妥</b>要塔米諾接受試煉。'});
+  OP_EVENTS.forEach((ev,i)=>{if(i<OP_EVENTS.length-1)out.push({lv:3,p:`《魔笛》的故事裡，「${ev}」之後，接著發生什麼事？`,a:OP_EVENTS[i+1],d:shuffle(OP_EVENTS.filter((_,j)=>j!==i&&j!==i+1)).slice(0,3),e:`接著是：<b>${OP_EVENTS[i+1]}</b>。`});});
+  return out.filter(q=>q.lv<=level&&q.d.length>=3).map(q=>({...q,d:q.d.slice(0,3)}));
+}
 function opQ(level){
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   if(S&&S.opWork&&String(S.opWork).includes(',')){const ks=String(S.opWork).split(','),o=S.opWork;S.opWork=ks[Math.floor(Math.random()*ks.length)];try{return opQ(level);}finally{S.opWork=o;}}
   const W=(S&&S.opWork)||'magic';
   if(W==='turandot')return tdQ(level);
-  if(W==='general'){const pool=OP_Q.filter(q=>q.g&&q.lv<=level),cur=pool.filter(q=>q.lv===level);const q=Math.random()<.6&&cur.length?pick(cur):pick(pool);return{title:'🎭 歌劇小知識',prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};}
+  if(W==='general'){const pool=OP_Q.filter(q=>q.g&&q.lv<=level);return stdQ('🎭 歌劇小知識',bagDraw('opg'+level,pool,q=>q.p));}
   if(level>=3&&Math.random()<.25){
     const idx=shuffle([0,1,2,3,4,5]).slice(0,3).sort((a,b)=>a-b),mk=['①','②','③'];
     const shown=shuffle(idx.slice());
@@ -374,13 +415,13 @@ function opQ(level){
     const opts=shuffle([correct,...shuffle(perms.filter(x=>x!==correct)).slice(0,3)]);
     return{title:'🎭 故事順序題',prompt:`《魔笛》的故事裡，下面三件事發生的先後順序是？<div class='opev'>${shown.map((i,k)=>`<div>${mk[k]} ${OP_EVENTS[i]}</div>`).join('')}</div>`,options:opts.map(h=>({html:h,ok:h===correct})),explain:`正確順序：${idx.map(i=>OP_EVENTS[i]).join(' → ')}。`};
   }
-  if(Math.random()<.18){
+  if(Math.random()<.1){
     const c=pick(OP_CHARS),others=shuffle(OP_CHARS.filter(x=>x!==c)).slice(0,3);
     return{title:'🎭 角色配對題',prompt:`《魔笛》裡，哪一個角色是：<b>${c.who}</b>？`,options:shuffle([{html:c.n,ok:true},...others.map(o=>({html:o.n,ok:false}))]),explain:`<b>${c.n}</b>：${c.who}。`};
   }
-  const pool=OP_Q.filter(q=>!q.g&&q.lv<=level),cur=pool.filter(q=>q.lv===level);
-  const q=Math.random()<.6&&cur.length?pick(cur):pick(pool);
-  return{title:'🎭 歌劇《魔笛》',prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};
+  const pool=OP_Q.filter(q=>!q.g&&q.lv<=level).concat(mfGenQ(level));
+  const q=bagDraw('opm'+level,pool,q=>q.p);
+  return{...stdQ('🎭 歌劇《魔笛》',q),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))])};
 }
 function showOperaHelp(){if(S&&S.opWork&&String(S.opWork).includes(',')){const ks=String(S.opWork).split(',');return modal({manual:true,title:'📖 要看哪一個內容的說明？',html:'',buttons:ks.map(k=>({label:opWorkName1(k),v:k,cls:'primary'})).concat([{label:'關閉',v:0}])}).then(v=>{if(!v)return;const o=S.opWork;S.opWork=v;try{showOperaHelp();}finally{S.opWork=o;}});}
   if(S&&S.opWork==='turandot')return showTdHelp();
