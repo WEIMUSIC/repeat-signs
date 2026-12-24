@@ -769,7 +769,7 @@ const CI=`<img class="coin" src="${COIN}" alt="音符幣">`;
 const LV_NAME={1:'初級',2:'中級',3:'高級'};
 
 </script>
-<script src="bank.js?v=20261224b"></script>
+<script src="bank.js?v=20261224c"></script>
 <script>
 /* ---------- 主題：音樂家的生平 ---------- */
 // sem：上課學期（3=三年級…）；era：b=巴洛克 c=古典 r=浪漫（不確定的不填，不會出時期題）
@@ -2415,9 +2415,9 @@ function qzMakeQuestions(cfg){
   const oldR=Math.random,oldS=S;
   Math.random=seedRng(cfg.seed);
   S={theme:cfg.theme||'repeat',themes:Array.isArray(cfg.themes)&&cfg.themes.length>1?cfg.themes.slice():undefined,mix:'cycle',_ci:0,level:cfg.level,musSel:cfg.musSel||null,opWork:cfg.opWork||'magic',musWho:cfg.musWho||'puccini',thWork:cfg.thWork||'sol',thR:cfg.thR||thDefR(),teams:[]};
-  const out=[],seen=new Set();
+  const out=[],seen=new Set(),bag0=Object.assign({},QBAG),rec0=QRECENT.slice();Object.keys(QBAG).forEach(k=>delete QBAG[k]);QRECENT.length=0;
   try{for(let tries=0;out.length<cfg.n&&tries<cfg.n*12;tries++){const q=makeQ(cfg.level);const key=q.svg?('S|'+q.svg):(q.prompt+'|'+q.options.map(o=>o.html).sort().join('|'));if(seen.has(key))continue;seen.add(key);out.push(q);}}
-  finally{Math.random=oldR;S=oldS;}
+  finally{Math.random=oldR;S=oldS;Object.keys(QBAG).forEach(k=>delete QBAG[k]);Object.assign(QBAG,bag0);QRECENT.length=0;QRECENT.push(...rec0);}
   out.forEach((q,i)=>q.no=i);
   return out;
 }

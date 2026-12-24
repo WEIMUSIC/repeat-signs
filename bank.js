@@ -186,7 +186,9 @@ const TD_Q=[
 {lv:3,p:'《杜蘭朵》的結局是？',a:'公主宣布下嫁王子',d:['王子回到家鄉','公主離開北京','王子當上大臣'],e:'公主沒有公布王子的真名，反而<b>宣布下嫁王子</b>，說王子的名字叫「愛」。'}];
 function tdQ(level){
   const pick=a=>a[Math.floor(Math.random()*a.length)];
-  if(level>=3&&Math.random()<.25){
+  const pool=TD_Q.filter(q=>q.lv<=level).concat(level>=2?[{sp:'char'},{sp:'char'}]:[{sp:'char'}],level>=3?[{sp:'order'},{sp:'order'}]:[]);
+  const q=bagDraw('td'+level,pool,q=>q.sp||q.p);
+  if(q.sp==='order'){
     const idx=shuffle([0,1,2,3,4,5]).slice(0,3).sort((a,b)=>a-b),mk=['①','②','③'];
     const shown=shuffle(idx.slice());
     const correct=idx.map(i=>mk[shown.indexOf(i)]).join(' → ');
@@ -194,12 +196,10 @@ function tdQ(level){
     const opts=shuffle([correct,...shuffle(perms.filter(x=>x!==correct)).slice(0,3)]);
     return{title:'🐉 故事順序題',prompt:`《杜蘭朵》的故事裡，下面三件事發生的先後順序是？<div class='opev'>${shown.map((i,k)=>`<div>${mk[k]} ${TD_EVENTS[i]}</div>`).join('')}</div>`,options:opts.map(h=>({html:h,ok:h===correct})),explain:`正確順序：${idx.map(i=>TD_EVENTS[i]).join(' → ')}。`};
   }
-  if(Math.random()<.18){
+  if(q.sp==='char'){
     const c=pick(TD_CHARS.filter(x=>x.n!=='杜蘭朵')),others=shuffle(TD_CHARS.filter(x=>x!==c)).slice(0,3);
     return{title:'🐉 角色配對題',prompt:`《杜蘭朵》裡，哪一個角色是：<b>${c.c||c.who}</b>？`,options:shuffle([{html:c.n,ok:true},...others.map(o=>({html:o.n,ok:false}))]),explain:`<b>${c.n}</b>：${c.who}。`};
   }
-  const pool=TD_Q.filter(q=>q.lv<=level);
-  const q=bagDraw('td'+level,pool,q=>q.p);
   return{title:'🐉 歌劇《杜蘭朵》',prompt:q.p,one:q.a.length>6||q.d.some(x=>x.length>8),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))]),explain:q.e};
 }
 function showTdHelp(){
@@ -406,7 +406,9 @@ function opQ(level){
   const W=(S&&S.opWork)||'magic';
   if(W==='turandot')return tdQ(level);
   if(W==='general'){const pool=OP_Q.filter(q=>q.g&&q.lv<=level);return stdQ('🎭 歌劇小知識',bagDraw('opg'+level,pool,q=>q.p));}
-  if(level>=3&&Math.random()<.25){
+  const pool=OP_Q.filter(q=>!q.g&&q.lv<=level).concat(mfGenQ(level),[{sp:'char'},{sp:'char'}],level>=3?[{sp:'order'},{sp:'order'},{sp:'order'}]:[]);
+  const q=bagDraw('opm'+level,pool,q=>q.sp||q.p);
+  if(q.sp==='order'){
     const idx=shuffle([0,1,2,3,4,5]).slice(0,3).sort((a,b)=>a-b),mk=['①','②','③'];
     const shown=shuffle(idx.slice());
     const correct=idx.map(i=>mk[shown.indexOf(i)]).join(' → ');
@@ -414,12 +416,10 @@ function opQ(level){
     const opts=shuffle([correct,...shuffle(perms.filter(x=>x!==correct)).slice(0,3)]);
     return{title:'🎭 故事順序題',prompt:`《魔笛》的故事裡，下面三件事發生的先後順序是？<div class='opev'>${shown.map((i,k)=>`<div>${mk[k]} ${OP_EVENTS[i]}</div>`).join('')}</div>`,options:opts.map(h=>({html:h,ok:h===correct})),explain:`正確順序：${idx.map(i=>OP_EVENTS[i]).join(' → ')}。`};
   }
-  if(Math.random()<.1){
+  if(q.sp==='char'){
     const c=pick(OP_CHARS),others=shuffle(OP_CHARS.filter(x=>x!==c)).slice(0,3);
     return{title:'🎭 角色配對題',prompt:`《魔笛》裡，哪一個角色是：<b>${c.c||c.who}</b>？`,options:shuffle([{html:c.n,ok:true},...others.map(o=>({html:o.n,ok:false}))]),explain:`<b>${c.n}</b>：${c.who}。`};
   }
-  const pool=OP_Q.filter(q=>!q.g&&q.lv<=level).concat(mfGenQ(level));
-  const q=bagDraw('opm'+level,pool,q=>q.p);
   return{...stdQ('🎭 歌劇《魔笛》',q),options:shuffle([{html:q.a,ok:true},...q.d.map(h=>({html:h,ok:false}))])};
 }
 function showOperaHelp(){if(S&&S.opWork&&String(S.opWork).includes(',')){const ks=String(S.opWork).split(',');return modal({manual:true,title:'📖 要看哪一個內容的說明？',html:'',buttons:ks.map(k=>({label:opWorkName1(k),v:k,cls:'primary'})).concat([{label:'關閉',v:0}])}).then(v=>{if(!v)return;const o=S.opWork;S.opWork=v;try{showOperaHelp();}finally{S.opWork=o;}});}
