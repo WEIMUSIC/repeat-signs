@@ -2637,18 +2637,23 @@ async function showQuizStudent(W,QID){
         <div class="qzq"><div class="qzt">${q.title}</div><div class="prompt">${q.prompt}</div>${q.svg?`<div class="svgwrap">${q.svg}</div>`:''}
           <div class="opts${q.one?' one':''}">${q.options.map((o,k)=>`<button class="opt${a===k?' pick':''}${locked&&o.ok?' ok':''}${locked&&a===k&&!o.ok?' no':''}" data-i="${k}" ${locked?'disabled':''}><span class="lt">${L[k]}</span><span style="flex:1">${o.html}</span></button>`).join('')}</div>
           ${locked?`<div class="qzexp ${q.options[a].ok?'g':'b'}"><b>${q.options[a].ok?'✔ 答對了！':'✘ 答錯了'}</b> 正確答案：${L[q.options.findIndex(o=>o.ok)]}<div>${q.explain||''}</div></div>`:''}</div>
-        <div class="qznav"><button class="btn" id="qzPrev" ${i===0?'disabled':''}>◀ 上一題</button>${i<Q.length-1?`<button class="btn primary big" id="qzNext">下一題 ▶</button>`:''}<button class="btn good big" id="qzSub">交卷 ✔</button></div>`;
-      box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{st.ans[i]=+b.dataset.i;keep();tone(660,.06);if(inst){Q[i].options[st.ans[i]].ok?sfx.ok():sfx.no();}draw();});
+        <div class="qznav"><button class="btn" id="qzPrev" ${i===0?'disabled':''}>◀ 上一題</button>${i<Q.length-1?`<button class="btn primary big" id="qzNext">下一題 ▶</button>`:''}${left===0||i===Q.length-1?`<button class="btn good big" id="qzSub">交卷 ✔</button>`:''}</div>
+        ${left>0&&i<Q.length-1?`<p class="wtip" style="text-align:center">全部作答完，才會出現「交卷」按鈕</p>`:''}`;
+      box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const first=st.ans[i]<0;st.ans[i]=+b.dataset.i;keep();tone(660,.06);if(inst){Q[i].options[st.ans[i]].ok?sfx.ok():sfx.no();}draw();
+        // 第一次作答後自動跳到下一題沒答的題目（「每題馬上知道對錯」要看解析，不自動跳）
+        if(first&&!inst){const nx=st.ans.findIndex((x,k)=>k>i&&x<0),nx2=nx>=0?nx:st.ans.findIndex(x=>x<0);if(nx2>=0){box.querySelectorAll('.opt').forEach(o=>o.disabled=true);setTimeout(()=>{if(st.cur===i){st.cur=nx2;keep();draw();}},450);}}});
       box.querySelectorAll('.qzdot').forEach(b=>b.onclick=()=>{st.cur=+b.dataset.k;keep();draw();});
       const pv=box.querySelector('#qzPrev');if(pv)pv.onclick=()=>{st.cur--;keep();draw();};
       const nx=box.querySelector('#qzNext');if(nx)nx.onclick=()=>{st.cur++;keep();draw();};
-      box.querySelector('#qzSub').onclick=()=>submit(false);tick();
+      {const sb=box.querySelector('#qzSub');if(sb)sb.onclick=()=>submit(false);}tick();
       window.scrollTo(0,0);
     };
     ACT={t0:st.t0,done:false,auto:()=>{document.querySelectorAll('.ov').forEach(o=>o.remove());toast('⏰ 時間到！已經自動幫你交卷');submit(true);}};
     const submit=async(auto)=>{
       const left=st.ans.filter(x=>x<0).length;
-      const v=auto?1:await modal({manual:true,title:'確定要交卷嗎？',html:left?`<b style="color:#d64545">還有 ${left} 題沒有作答！</b><br>交卷後就不能再改了。`:'交卷後就不能再改了。',buttons:[{label:'再檢查一下',v:0},{label:'交卷',v:1,cls:'primary'}]});
+      const miss=st.ans.map((x,k)=>x<0?k+1:0).filter(Boolean);
+      const v=auto?1:left?await modal({manual:true,title:`⚠️ 還有 ${left} 題沒有作答！`,html:`<b style="color:#d64545">沒答的題目：第 ${miss.join('、')} 題</b><br>沒答的題目會算錯，交卷後就不能再改了。`,buttons:[{label:'還是要交卷',v:1},{label:'回去作答',v:2,cls:'primary'}]}):await modal({manual:true,title:'確定要交卷嗎？',html:'交卷後就不能再改了。',buttons:[{label:'再檢查一下',v:0},{label:'交卷',v:1,cls:'primary'}]});
+      if(v===2){st.cur=miss[0]-1;keep();draw();return;}
       if(!v)return;
       // 依原始題號記錄對錯
       const okl=Array(Q.length).fill('0'),pick=Array(Q.length).fill('-');
