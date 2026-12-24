@@ -162,7 +162,7 @@ const opWorkName1=w=>w==='general'?'歌劇小知識':w==='turandot'?'歌劇《�
 const opWorkName=w=>String(w||'general').includes(',')?`歌劇（${String(w).split(',').map(k=>k==='general'?'小知識':k==='turandot'?'杜蘭朵':'魔笛').join('＋')}）`:opWorkName1(w);
 const opLv=(w,v)=>String(w||'general').split(',').map(k=>OP_WLV[k]?OP_WLV[k][v]:'').join(' ／ ');
 const opToggle=(cur,k)=>{let a=String(cur||'general').split(',');if(a.includes(k)){if(a.length>1)a=a.filter(x=>x!==k);}else a.push(k);return OP_WORKS.map(w=>w.k).filter(x=>a.includes(x)).join(',');};
-const TD_CHARS=[{n:'杜蘭朵',who:'美麗又冷漠的公主，要求婚的人猜三道謎題'},{n:'卡拉富',who:'流亡中國的韃靼（蒙古）王子，答對了三道謎題'},{n:'帖木兒',who:'卡拉富王子的父親'},{n:'柳兒',who:'侍女，堅守王子名字的秘密'},{n:'平、龐、彭',who:'三位大臣，曾勸王子不要應婚'}];
+const TD_CHARS=[{n:'杜蘭朵',who:'美麗又冷漠的公主，要求婚的人猜三道謎題'},{n:'卡拉富',who:'流亡中國的韃靼（蒙古）王子，答對了三道謎題'},{n:'帖木兒',who:'卡拉富王子的父親'},{n:'柳兒',who:'侍女，堅守王子名字的秘密'},{n:'平、龐、彭',who:'三位大臣，曾勸王子不要應婚',c:'曾經勸王子不要應婚的大臣'}];
 const TD_EVENTS=['卡拉富王子和父親帖木兒、侍女柳兒在北京城重逢','卡拉富被杜蘭朵公主的美貌吸引，決定應婚','卡拉富答對了公主的三道謎題','杜蘭朵不願認輸，卡拉富出謎題：天亮前猜出他的名字','公主派人找帖木兒和柳兒，柳兒堅守王子名字的秘密','天亮時，公主宣布王子的名字叫「愛」'];
 const TD_Q=[
 {lv:1,p:'歌劇《杜蘭朵》是哪一位作曲家的作品？',a:'浦契尼',d:['莫札特','貝多芬','巴赫'],e:'《杜蘭朵》是義大利作曲家<b>浦契尼</b>的歌劇；《魔笛》才是莫札特的作品。'},
@@ -172,7 +172,7 @@ const TD_Q=[
 {lv:1,p:'《杜蘭朵》的故事發生在哪一座城市？',a:'北京',d:['羅馬','維也納','巴黎'],e:'故事發生在中國的<b>北京城</b>。'},
 {lv:1,p:'想娶杜蘭朵公主的人，要猜對公主的幾個謎語？',a:'3 個',d:['1 個','5 個','10 個'],e:'要猜對公主的<b>三個謎語</b>。'},
 {lv:1,p:'《杜蘭朵》裡出現了哪一首中國民謠的旋律？',a:'〈茉莉花〉',d:['〈小星星〉','〈望春風〉','〈生日快樂〉'],e:'浦契尼把中國民謠<b>〈茉莉花〉</b>的旋律放進歌劇裡。'},
-{lv:2,p:'杜蘭朵公主三道謎題的答案是？',a:'希望、鮮血、杜蘭朵',d:['勇氣、太陽、愛','月亮、星星、公主','希望、音樂、北京'],e:'三道謎題的答案是<b>希望、鮮血、杜蘭朵</b>。'},
+{lv:2,p:'杜蘭朵公主三道謎題的答案是？',a:'希望、鮮血、杜蘭朵',d:['希望、勇氣、杜蘭朵','月亮、鮮血、杜蘭朵','希望、鮮血、北京'],e:'三道謎題的答案是<b>希望、鮮血、杜蘭朵</b>。'},
 {lv:2,p:'《杜蘭朵》裡的三位大臣是誰？',a:'平、龐、彭',d:['柳兒、帖木兒、卡拉富','三名侍女','三位小天使'],e:'三位大臣是<b>平（Ping）、龐（Pang）、彭（Pong）</b>。'},
 {lv:2,p:'帖木兒是卡拉富王子的什麼人？',a:'父親',d:['哥哥','老師','大臣'],e:'<b>帖木兒</b>（Timur）是卡拉富王子的<b>父親</b>。'},
 {lv:2,p:'公主不願認輸，卡拉富王子出了什麼謎題給公主？',a:'天亮前猜出他的名字',d:['猜出他從哪裡來','猜出他幾歲','猜出他最喜歡的歌'],e:'王子說：只要公主在<b>天亮前</b>知道他的<b>名字</b>，他就不娶公主。'},
@@ -195,8 +195,8 @@ function tdQ(level){
     return{title:'🐉 故事順序題',prompt:`《杜蘭朵》的故事裡，下面三件事發生的先後順序是？<div class='opev'>${shown.map((i,k)=>`<div>${mk[k]} ${TD_EVENTS[i]}</div>`).join('')}</div>`,options:opts.map(h=>({html:h,ok:h===correct})),explain:`正確順序：${idx.map(i=>TD_EVENTS[i]).join(' → ')}。`};
   }
   if(Math.random()<.18){
-    const c=pick(TD_CHARS),others=shuffle(TD_CHARS.filter(x=>x!==c)).slice(0,3);
-    return{title:'🐉 角色配對題',prompt:`《杜蘭朵》裡，哪一個角色是：<b>${c.who}</b>？`,options:shuffle([{html:c.n,ok:true},...others.map(o=>({html:o.n,ok:false}))]),explain:`<b>${c.n}</b>：${c.who}。`};
+    const c=pick(TD_CHARS.filter(x=>x.n!=='杜蘭朵')),others=shuffle(TD_CHARS.filter(x=>x!==c)).slice(0,3);
+    return{title:'🐉 角色配對題',prompt:`《杜蘭朵》裡，哪一個角色是：<b>${c.c||c.who}</b>？`,options:shuffle([{html:c.n,ok:true},...others.map(o=>({html:o.n,ok:false}))]),explain:`<b>${c.n}</b>：${c.who}。`};
   }
   const pool=TD_Q.filter(q=>q.lv<=level);
   const q=bagDraw('td'+level,pool,q=>q.p);
@@ -211,13 +211,13 @@ function showTdHelp(){
 
 const opWorkSeg=(cur,id)=>`<div class='stip' style='margin:0 0 4px'>可以複選，選兩個以上就會混合出題</div><div class='opworks' id='${id}'>${OP_WORKS.map(w=>`<button class='opw${String(cur||'').split(',').includes(w.k)?' on':''}${w.lock?' locked':''}' data-w='${w.k}' ${w.lock?'disabled':''}><span>${w.ic}</span><b>${w.n}</b><small>${w.sub}</small></button>`).join('')}</div>`;
 const OP_CHARS=[
-  {n:'塔米諾',who:'王子，被巨蟒追趕而昏倒，後來愛上帕米娜'},
+  {n:'塔米諾',who:'王子，被巨蟒追趕而昏倒，後來愛上帕米娜',c:'王子，被巨蟒追趕而昏倒，後來發誓要救出公主'},
   {n:'帕米娜',who:'夜后的女兒，塔米諾要解救的公主'},
   {n:'夜后',who:'帕米娜的媽媽，唱〈復仇的火焰〉'},
   {n:'帕帕基諾',who:'詼諧逗趣的捕鳥人，塔米諾的同伴，唱〈快樂的捕鳥人〉'},
-  {n:'帕帕基娜',who:'帕帕基諾的女性朋友，和他一起唱〈捕鳥人二重唱〉'},
+  {n:'帕帕基娜',who:'帕帕基諾的女性朋友，和他一起唱〈捕鳥人二重唱〉',c:'捕鳥人的女性朋友，和他一起唱二重唱'},
   {n:'薩拉斯妥',who:'要求塔米諾接受一連串試煉的人'},
-  {n:'三名侍女',who:'夜后的侍女，救了昏倒的塔米諾'}];
+  {n:'三名侍女',who:'夜后的侍女，救了昏倒的塔米諾',c:'夜后派來的人，救了昏倒的王子'}];
 const OP_SONGS=[
   {n:'復仇的火焰',who:'夜后',v:'女高音',k:'詠嘆調',sp:'甚快板',f:'快速同音反覆且斷奏的高音群，表現夜后的角色特質和緊張的劇情氣氛'},
   {n:'快樂的捕鳥人',who:'帕帕基諾',v:'男中音',k:'詠嘆調',sp:'行板',f:'用八分音符、十六分音符搭配附點音符，讓樂曲輕快活潑'},
@@ -377,18 +377,17 @@ function mfGenQ(level){
   const solo=S3.filter(x=>x.k==='詠嘆調');
   S3.forEach(x=>{
     out.push({lv:1,p:`〈${x.n}〉是《魔笛》裡誰唱的？`,a:x.who,d:o3(x.who,['夜后','帕帕基諾','帕帕基諾和帕帕基娜','塔米諾','帕米娜','塔米諾和帕米娜']).slice(0,3),e:`〈${x.n}〉是<b>${x.who}</b>唱的。`});
-    out.push({lv:2,p:`〈${x.n}〉是什麼形式的歌曲？`,a:x.k,d:o3(x.k,['詠嘆調','二重唱','朗誦調','序曲','合唱曲']),e:`〈${x.n}〉是<b>${x.k}</b>。`});
+    if(!x.n.includes(x.k))out.push({lv:2,p:`〈${x.n}〉是什麼形式的歌曲？`,a:x.k,d:o3(x.k,['詠嘆調','二重唱','朗誦調','序曲','合唱曲']),e:`〈${x.n}〉是<b>${x.k}</b>。`});
     out.push({lv:2,p:`〈${x.n}〉是由哪一種聲部演唱的？`,a:x.v,d:o3(x.v,['女高音','男中音','男中音和女高音','男高音','女低音','男高音和女中音']),e:`〈${x.n}〉由<b>${x.v}</b>演唱。`});
     out.push({lv:3,p:`〈${x.n}〉的速度是？`,a:x.sp,d:o3(x.sp,['甚快板','行板','快板','慢板','中板']),e:`〈${x.n}〉是<b>${x.sp}</b>。（〈復仇的火焰〉甚快板、〈快樂的捕鳥人〉行板、〈捕鳥人二重唱〉快板）`});
     out.push({lv:3,p:`下面哪一首歌曲的特色是：「${x.f}」？`,a:`〈${x.n}〉`,d:S3.filter(y=>y!==x).map(y=>`〈${y.n}〉`).concat(['〈茉莉花〉']),e:`<b>〈${x.n}〉</b>：${x.f}。`});
   });
   solo.forEach(x=>out.push({lv:1,p:`<b>${x.who}</b>在《魔笛》裡唱的是哪一首歌？`,a:`〈${x.n}〉`,d:S3.filter(y=>y!==x).map(y=>`〈${y.n}〉`).concat(['〈茉莉花〉']),e:`${x.who}唱的是<b>〈${x.n}〉</b>。`}));
-  out.push({lv:2,p:'《魔笛》的三首歌中，哪一首是「二重唱」？',a:'〈捕鳥人二重唱〉',d:['〈復仇的火焰〉','〈快樂的捕鳥人〉','〈茉莉花〉'],e:'<b>〈捕鳥人二重唱〉</b>由帕帕基諾和帕帕基娜一起唱。'});
   out.push({lv:2,p:'下面哪一首是由<b>男中音</b>獨唱的詠嘆調？',a:'〈快樂的捕鳥人〉',d:['〈復仇的火焰〉','〈捕鳥人二重唱〉','〈茉莉花〉'],e:'<b>〈快樂的捕鳥人〉</b>由男中音演唱。'});
   out.push({lv:2,p:'下面哪一首是由<b>女高音</b>獨唱的詠嘆調？',a:'〈復仇的火焰〉',d:['〈快樂的捕鳥人〉','〈捕鳥人二重唱〉','〈茉莉花〉'],e:'<b>〈復仇的火焰〉</b>由女高音演唱。'});
   out.push({lv:3,p:'《魔笛》的三首歌中，哪一首速度最快？',a:'〈復仇的火焰〉',d:['〈快樂的捕鳥人〉','〈捕鳥人二重唱〉','三首一樣快'],e:'〈復仇的火焰〉是<b>甚快板</b>，最快；〈捕鳥人二重唱〉快板；〈快樂的捕鳥人〉行板。'});
   out.push({lv:3,p:'《魔笛》的三首歌中，哪一首速度最慢？',a:'〈快樂的捕鳥人〉',d:['〈復仇的火焰〉','〈捕鳥人二重唱〉','三首一樣快'],e:'〈快樂的捕鳥人〉是<b>行板</b>，最慢。'});
-  C.forEach(c=>out.push({lv:2,p:`《魔笛》裡的「${c.n}」是什麼樣的角色？`,a:c.who,d:o3(c,C).map(x=>x.who),e:`<b>${c.n}</b>：${c.who}。`}));
+  C.forEach(c=>out.push({lv:2,p:`《魔笛》裡的「${c.n}」是什麼樣的角色？`,a:c.c||c.who,d:o3(c,C).map(x=>x.c||x.who),e:`<b>${c.n}</b>：${c.who}。`}));
   out.push(
     {lv:1,p:'《魔笛》裡，誰是夜后的女兒？',a:'帕米娜',d:['帕帕基娜','三名侍女','杜蘭朵'],e:'夜后的女兒是<b>帕米娜</b>。'},
     {lv:1,p:'《魔笛》裡，誰是捕鳥人？',a:'帕帕基諾',d:['塔米諾','薩拉斯妥','帕帕基娜'],e:'捕鳥人是<b>帕帕基諾</b>。'},
@@ -396,7 +395,7 @@ function mfGenQ(level){
     {lv:1,p:'「魔笛」這個寶物送給了誰？',a:'塔米諾',d:['帕帕基諾','帕米娜','夜后'],e:'侍女們把<b>魔笛</b>送給<b>塔米諾</b>，銀鈴送給帕帕基諾。'},
     {lv:1,p:'「銀鈴」這個寶物送給了誰？',a:'帕帕基諾',d:['塔米諾','帕米娜','薩拉斯妥'],e:'侍女們把<b>銀鈴</b>送給<b>帕帕基諾</b>，魔笛送給塔米諾。'},
     {lv:1,p:'侍女們為什麼送魔笛和銀鈴給塔米諾和帕帕基諾？',a:'讓他們遇到危險時可以保護自己',d:['當作生日禮物','拿去賣錢','用來抓鳥'],e:'魔笛和銀鈴讓兩人<b>遇到危險時可以保護自己</b>。'},
-    {lv:2,p:'塔米諾看了帕米娜的肖像之後，發生了什麼事？',a:'愛上帕米娜，發誓要救她',d:['害怕得逃走','把肖像丟掉','去找夜后報仇'],e:'塔米諾看了肖像就<b>愛上帕米娜，發誓要從薩拉斯妥那裡救出她</b>。'},
+    {lv:2,p:'塔米諾看了帕米娜的肖像之後，發生了什麼事？',a:'愛上了她，發誓要救她',d:['害怕得逃走','把肖像丟掉','去找夜后報仇'],e:'塔米諾看了肖像就<b>愛上帕米娜，發誓要從薩拉斯妥那裡救出她</b>。'},
     {lv:2,p:'是誰要塔米諾接受一連串的試煉？',a:'薩拉斯妥',d:['夜后','帕帕基諾','三名侍女'],e:'<b>薩拉斯妥</b>要塔米諾接受試煉。'});
   OP_EVENTS.forEach((ev,i)=>{if(i<OP_EVENTS.length-1)out.push({lv:3,p:`《魔笛》的故事裡，「${ev}」之後，接著發生什麼事？`,a:OP_EVENTS[i+1],d:shuffle(OP_EVENTS.filter((_,j)=>j!==i&&j!==i+1)).slice(0,3),e:`接著是：<b>${OP_EVENTS[i+1]}</b>。`});});
   return out.filter(q=>q.lv<=level&&q.d.length>=3).map(q=>({...q,d:q.d.slice(0,3)}));
@@ -417,7 +416,7 @@ function opQ(level){
   }
   if(Math.random()<.1){
     const c=pick(OP_CHARS),others=shuffle(OP_CHARS.filter(x=>x!==c)).slice(0,3);
-    return{title:'🎭 角色配對題',prompt:`《魔笛》裡，哪一個角色是：<b>${c.who}</b>？`,options:shuffle([{html:c.n,ok:true},...others.map(o=>({html:o.n,ok:false}))]),explain:`<b>${c.n}</b>：${c.who}。`};
+    return{title:'🎭 角色配對題',prompt:`《魔笛》裡，哪一個角色是：<b>${c.c||c.who}</b>？`,options:shuffle([{html:c.n,ok:true},...others.map(o=>({html:o.n,ok:false}))]),explain:`<b>${c.n}</b>：${c.who}。`};
   }
   const pool=OP_Q.filter(q=>!q.g&&q.lv<=level).concat(mfGenQ(level));
   const q=bagDraw('opm'+level,pool,q=>q.p);
