@@ -548,7 +548,9 @@ body.duel .fbrow::after{content:'⏳ 馬上進到下一步…';font-weight:900;c
 .qzq .prompt,.qzrv .prompt{font-size:1.15em}
 .qzq svg.score,.qzrv svg.score{width:100%;max-height:40vh}
 .qzq .opt{font-size:1.1em;min-height:3em}.qzq .opt svg.score{max-height:20vh}
-.opt.pick{border-color:#2e7de0;background:#e8f1ff;box-shadow:0 0 0 3px #2e7de0}
+.opt.pick,.opt.pick:hover:not(:disabled),.opt.pick:disabled{border-color:#2e7de0;background:#e8f1ff;box-shadow:0 0 0 3px #2e7de0;opacity:1}
+@media (hover:none){.qzq .opt:hover:not(:disabled):not(.pick){border-color:#e6dcc8;background:#fffaf0}}
+.qzq.qzin{animation:qzin .35s ease}@keyframes qzin{from{opacity:.2;transform:translateX(24px)}to{opacity:1;transform:none}}
 .qzexp{margin-top:10px;padding:10px 14px;border-radius:12px;background:#f6f1e6;font-size:.85em}.qzexp.g{background:#e3f5e8}.qzexp.b{background:#fde8e8}
 .qznav{display:flex;gap:12px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .qzdone{background:#fff;border-radius:20px;padding:24px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -2628,7 +2630,7 @@ async function showQuizStudent(W,QID){
     let st=saved&&saved.seat===seat&&saved.qs===cfg.seed&&(saved.k||0)===K&&saved.ans?saved:{seat,name,qs:cfg.seed,k:K,ans:Array(Q.length).fill(-1),cur:0,t0:Date.now()};
     st.name=name;
     const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){}};keep();
-    const L='ABCD';
+    const L='ABCD';let LOCKT=0;// 自動跳題後短暫鎖住，避免連點到下一題
     const draw=()=>{
       const i=st.cur,q=Q[i],a=st.ans[i],inst=cfg.fb==='instant',locked=inst&&a>=0;
       const left=st.ans.filter(x=>x<0).length;
@@ -2639,9 +2641,9 @@ async function showQuizStudent(W,QID){
           ${locked?`<div class="qzexp ${q.options[a].ok?'g':'b'}"><b>${q.options[a].ok?'✔ 答對了！':'✘ 答錯了'}</b> 正確答案：${L[q.options.findIndex(o=>o.ok)]}<div>${q.explain||''}</div></div>`:''}</div>
         <div class="qznav"><button class="btn" id="qzPrev" ${i===0?'disabled':''}>◀ 上一題</button>${i<Q.length-1?`<button class="btn primary big" id="qzNext">下一題 ▶</button>`:''}${left===0||i===Q.length-1?`<button class="btn good big" id="qzSub">交卷 ✔</button>`:''}</div>
         ${left>0&&i<Q.length-1?`<p class="wtip" style="text-align:center">全部作答完，才會出現「交卷」按鈕</p>`:''}`;
-      box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const first=st.ans[i]<0;st.ans[i]=+b.dataset.i;keep();tone(660,.06);if(inst){Q[i].options[st.ans[i]].ok?sfx.ok():sfx.no();}draw();
+      box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(Date.now()<LOCKT)return;const first=st.ans[i]<0;st.ans[i]=+b.dataset.i;keep();tone(660,.06);if(inst){Q[i].options[st.ans[i]].ok?sfx.ok():sfx.no();}draw();
         // 第一次作答後自動跳到下一題沒答的題目（「每題馬上知道對錯」要看解析，不自動跳）
-        if(first&&!inst){const nx=st.ans.findIndex((x,k)=>k>i&&x<0),nx2=nx>=0?nx:st.ans.findIndex(x=>x<0);if(nx2>=0){box.querySelectorAll('.opt').forEach(o=>o.disabled=true);setTimeout(()=>{if(st.cur===i){st.cur=nx2;keep();draw();}},450);}}});
+        if(first&&!inst){const nx=st.ans.findIndex((x,k)=>k>i&&x<0),nx2=nx>=0?nx:st.ans.findIndex(x=>x<0);if(nx2>=0){box.querySelectorAll('.opt').forEach(o=>o.disabled=true);setTimeout(()=>{if(st.cur===i){st.cur=nx2;keep();draw();LOCKT=Date.now()+700;const qq=box.querySelector('.qzq');if(qq){qq.classList.add('qzin');}}},600);}}});
       box.querySelectorAll('.qzdot').forEach(b=>b.onclick=()=>{st.cur=+b.dataset.k;keep();draw();});
       const pv=box.querySelector('#qzPrev');if(pv)pv.onclick=()=>{st.cur--;keep();draw();};
       const nx=box.querySelector('#qzNext');if(nx)nx.onclick=()=>{st.cur++;keep();draw();};
