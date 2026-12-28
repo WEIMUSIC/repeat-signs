@@ -436,7 +436,7 @@ const ts68=h=>typeof h==='string'?h.replace(/6\/8/g,TS68):h;
 const unTs68=h=>String(h||'').replace(/<span class='ts68'><i>6<\/i><i>8<\/i><\/span>/g,'68').replace(/6\/8/g,'68');
 const R68_V={s:.5,ss:1,e:1,ee:2,eee:3,q:2,qd:3,h:4,hd:6};
 const R68_NAME={eee:'三個八分音符',ee:'兩個八分音符',e:'八分音符',q:'四分音符',qd:'附點四分音符',h:'二分音符',hd:'附點二分音符',s:'十六分音符',ss:'兩個十六分音符'};
-const R68_LV_TXT={1:'拍號的意思、哪些音符是一大拍、6/8 拍小知識',2:'＋算幾大拍、找出完整的小節、還差幾小拍',3:'＋補上缺少的音符、和 3/4 拍比較'};
+const R68_LV_TXT={1:'拍號的意思、複拍子、哪些音符是一大拍、6/8 拍小知識',2:'＋算幾大拍、找出完整的小節、還差幾小拍',3:'＋補上缺少的音符、和 3/4 拍比較'};
 const r68Sum=u=>u.reduce((a,x)=>a+R68_V[x],0);
 const r68Beat=v=>v===.5?'半拍':`${v} 拍`;
 function r68Svg(units,o={}){
@@ -475,7 +475,7 @@ function r68Q(level){const q=r68Q0(level);q.title=ts68(q.title);q.prompt=ts68(q.
 function r68Q0(level){
   // 6/8 拍：每小節 2 大拍，附點四分音符為一大拍；八分音符是一小拍（一大拍＝三小拍）。內部長度以「八分音符」為單位。
   const pick=a=>a[Math.floor(Math.random()*a.length)];
-  const types=level===1?[['mean',.3],['val',.4],['fact',.3]]:level===2?[['val',.2],['count',.3],['full',.25],['need',.25]]:[['count',.15],['full',.2],['fill',.3],['cmp',.15],['need',.2]];
+  const types=level===1?[['mean',.25],['comp',.2],['val',.3],['fact',.25]]:level===2?[['comp',.12],['val',.18],['count',.25],['full',.22],['need',.23]]:[['comp',.1],['count',.15],['full',.18],['fill',.27],['cmp',.12],['need',.18]];
   let r=Math.random(),acc=0,ty=types[0][0];for(const [t,p] of types){acc+=p;if(r<acc){ty=t;break;}}
   const txtOpts=a=>shuffle(a.map(([h,ok])=>({html:h,ok:!!ok})));
   const KEY='<b>6/8 拍</b>：每小節有 <b>2 大拍</b>，<b>附點四分音符</b>是一大拍，<b>八分音符</b>是一小拍（一大拍＝3 小拍）。';
@@ -489,6 +489,14 @@ function r68Q0(level){
       {p:'6/8 拍上面的數字「<b>6</b>」代表什麼？',o:[['每小節有 6 小拍',1],['每小節有 6 大拍',0],['以六分音符為一拍',0],['每小節有 8 拍',0]]},
       {p:'6/8 拍下面的數字「<b>8</b>」代表什麼？',o:[['以八分音符為一小拍',1],['每小節有 8 拍',0],['以四分音符為一拍',0],['每小節有 8 個小節',0]]}]);
     return{title:'🎼 拍號的意思',prompt:f.p,one:true,options:txtOpts(f.o),explain:KEY+'6/8 表示每小節有 6 小拍（八分音符），每 3 小拍合成一大拍（附點四分音符），所以一小節是 2 大拍。'};
+  }
+  if(ty==='comp'){
+    const f=pick([
+      {p:'什麼是「<b>複拍子</b>」？',o:[['一大拍再平均細分成 3 小拍',1],['一大拍再平均細分成 2 小拍',0],['每小節有兩個拍號',0],['每一拍都重複唱兩次',0]]},
+      {p:'在<b>複拍子</b>中，一大拍會平均細分成幾小拍？',o:[['3 小拍',1],['2 小拍',0],['4 小拍',0],['6 小拍',0]]},
+      {p:'6/8 拍是哪一種拍子？',o:[['複拍子（一大拍細分成 3 小拍）',1],['單拍子（一拍細分成 2 小拍）',0],['每小節 6 大拍的拍子',0],['每小節 8 大拍的拍子',0]]},
+      {p:'6/8 拍是<b>複拍子</b>，它的一大拍（附點四分音符）可以平均分成什麼？',o:[['3 個八分音符',1],['2 個八分音符',0],['2 個四分音符',0],['4 個十六分音符',0]]}]);
+    return{title:'🎼 複拍子',prompt:f.p,one:true,options:txtOpts(f.o),explain:'<b>複拍子</b>：一大拍再<b>平均細分成 3 小拍</b>。6/8 拍就是複拍子：一大拍是附點四分音符，平均分成 3 個八分音符（3 小拍），每小節 2 大拍。'};
   }
   if(ty==='fact'){
     const f=pick([
@@ -537,7 +545,7 @@ function r68Q0(level){
 }
 function showR68Help(){
   const rows=[[['e'],'1 小拍'],[['q'],'2 小拍'],[['eee'],'3 小拍＝1 大拍'],[['q','e'],'合起來 1 大拍'],[['qd'],'1 大拍'],[['hd'],'2 大拍（剛好一小節）']].map(([u,t])=>`<tr><td>${r68Svg(u,{ts:false,bar:false,mini:true})}</td><td><b>${u.map(x=>R68_NAME[x]).join('＋')}</b></td><td class='n'>${t}</td></tr>`).join('');
-  modal({manual:true,title:ts68('📖 6/8 拍小百科'),html:ts68(`<p><b>6/8 拍</b>：每小節有 <b>2 大拍</b>，<b>附點四分音符</b>是一大拍。</p><p><b>八分音符</b>是一小拍，一大拍＝<b>3 小拍</b>，所以一小節是 6 小拍（拍號的 6 和 8 就是這樣來的）。</p><p>強弱：每小節兩大拍「<b>強、弱</b>」；每一大拍裡的三小拍是「強、弱、弱」。</p><table class='rank r68tab'><tr><th>音符</th><th>名稱</th><th>在 6/8 拍的長度</th></tr>${rows}</table><p style='margin-top:8px'>範例小節（2 大拍）：</p><div class='svgwrap'>${r68Svg(['eee','q','e'])}</div>`),buttons:[{label:'關閉',v:1,cls:'primary'}]});
+  modal({manual:true,title:ts68('📖 6/8 拍小百科'),html:ts68(`<p><b>複拍子</b>：一大拍再<b>平均細分成 3 小拍</b>。<b>6/8 拍</b>就是複拍子。</p><p><b>6/8 拍</b>：每小節有 <b>2 大拍</b>，<b>附點四分音符</b>是一大拍。</p><p><b>八分音符</b>是一小拍，一大拍＝<b>3 小拍</b>，所以一小節是 6 小拍（拍號的 6 和 8 就是這樣來的）。</p><p>強弱：每小節兩大拍「<b>強、弱</b>」；每一大拍裡的三小拍是「強、弱、弱」。</p><table class='rank r68tab'><tr><th>音符</th><th>名稱</th><th>在 6/8 拍的長度</th></tr>${rows}</table><p style='margin-top:8px'>範例小節（2 大拍）：</p><div class='svgwrap'>${r68Svg(['eee','q','e'])}</div>`),buttons:[{label:'關閉',v:1,cls:'primary'}]});
 }
 
 /* ---------- 主題：國樂器 ---------- */
