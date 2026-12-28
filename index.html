@@ -772,7 +772,7 @@ const CI=`<img class="coin" src="${COIN}" alt="音符幣">`;
 const LV_NAME={1:'初級',2:'中級',3:'高級'};
 
 </script>
-<script src="bank.js?v=20261224c"></script>
+<script src="bank.js?v=20261228a"></script>
 <script>
 /* ---------- 主題：音樂家的生平 ---------- */
 // sem：上課學期（3=三年級…）；era：b=巴洛克 c=古典 r=浪漫（不確定的不填，不會出時期題）
@@ -2033,7 +2033,7 @@ function showSetup(prefill=''){
   let slots=loadSlots(),page='game',step=1,adv=false,GAME=(()=>{try{return localStorage.getItem('mm_game')||'mono';}catch(e){return 'mono';}})();
   const toBattle=(topic,themes)=>{location.href='battle.html?setup=1&topic='+encodeURIComponent(topic)+(themes?'&themes='+encodeURIComponent(themes):'')+(MOCK?'&mock=1':'');};
   let cfg={themes:null,mix:'rand',mixSel:null,thR:thLoadR(),solo:false,cpuN:1,cpuAcc:.7,musSel:[],theme:'repeat',className:prefill,n:4,level:1,money:1000,timer:0,order:'dice',endMode:'time',minutes:20,rounds:8,score:'money',allAnswer:true,allBonus:20,members:6,names:DEFAULT_NAMES.slice(),av:[null,null,null,null,null,null],pick:null};
-  const THEMES=[{k:'theory',ic:'🎹',name:'基本樂理',sub:'唱名、音符休止符、直笛指法',col:'#1f9e89'},{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'以八分音符為一拍、每小節六拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'歌劇小知識、《魔笛》、《杜蘭朵》',col:'#b8860b'},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'浦契尼、李姆斯基-柯薩科夫',col:'#6636a3'}];
+  const THEMES=[{k:'theory',ic:'🎹',name:'基本樂理',sub:'唱名、音符休止符、直笛指法',col:'#1f9e89'},{k:'guo',ic:'🏮',name:'國樂器',sub:'吹管、彈撥、拉弦、打擊四大類樂器',col:'#c0392b'},{k:'repeat',ic:'‖:',name:'反復記號',sub:'反復記號、第一二反復、D.C.、D.S.、Coda',col:'#e4572e'},{k:'68',ic:TS68,name:TS68+' 拍',sub:'每小節兩大拍、附點四分音符為一大拍',col:'#2e86de'},{k:'opera',ic:'🎭',name:'歌劇',sub:'歌劇小知識、《魔笛》、《杜蘭朵》',col:'#b8860b'},{k:'musical',ic:'🎤',name:'音樂劇',sub:'',col:'#d6336c',lock:true},{k:'mus',ic:'🎼',name:'音樂家',sub:'浦契尼、李姆斯基-柯薩科夫',col:'#6636a3'}];
   const thOf=k=>THEMES.find(t=>t.k===k)||THEMES[0];
   const multiC=()=>Array.isArray(cfg.themes)&&cfg.themes.length>1;
   const lvTxt=(k,v)=>k==='theory'?thLv(cfg.thWork,v):k==='mus'?MW_LV[cfg.musWho||'puccini'][v]:k==='guo'?GUO_LV_TXT[v]:k==='68'?ts68(R68_LV_TXT[v]):k==='opera'?opLv(cfg.opWork,v):REP_LV_TXT[v];
