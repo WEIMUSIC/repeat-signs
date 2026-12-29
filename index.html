@@ -2439,6 +2439,90 @@ async function qzDb(){FB_CFG=FB_CFG||await getCfg();if(!FB_CFG)throw new Error('
 const qzOnce=(dba,path)=>new Promise(res=>{let off=null,done=false;off=dba.onValue(path,v=>{if(done)return;done=true;res(v);try{typeof off==='function'&&setTimeout(off,0);}catch(e){}});setTimeout(()=>{if(!done){done=true;res(null);}},10000);});
 
 let EXCELJS_P=null;
+
+/* ---------- 學習單題目匯出 Word（試題＋解答） ---------- */
+let DOCX_P=null;
+function loadDocx(){if(window.docx)return Promise.resolve(window.docx);if(!DOCX_P)DOCX_P=loadScript('https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js').then(()=>window.docx);return DOCX_P;}
+function qzSvgPng(svgStr,hpx){
+  // SVG 轉 PNG（給 Word 用），回傳 {data,w,h}
+  return new Promise(res=>{
+    const d=document.createElement('div');d.innerHTML=svgStr;const el=d.querySelector('svg');if(!el)return res(null);
+    if(!el.getAttribute('xmlns'))el.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    let w=parseFloat(el.getAttribute('width')),h=parseFloat(el.getAttribute('height'));
+    const vb=(el.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number);
+    if(!(w>0&&h>0)){if(vb.length===4){w=vb[2];h=vb[3];}else{w=200;h=100;}}
+    const k=hpx/h,W=Math.round(w*k),H=Math.round(hpx),sc=3;
+    el.setAttribute('width',W);el.setAttribute('height',H);el.removeAttribute('class');el.removeAttribute('style');
+    const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+      cv.toBlob(b=>b.arrayBuffer().then(buf=>res({data:new Uint8Array(buf),w:W,h:H})),'image/png');};
+    img.onerror=()=>res(null);
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(el.outerHTML);
+  });
+}
+const qzTsSvg=(a,b)=>`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 40' width='20' height='40'><text x='10' y='18' font-size='19' font-weight='900' font-family='Times New Roman,serif' text-anchor='middle'>${a}</text><text x='10' y='37' font-size='19' font-weight='900' font-family='Times New Roman,serif' text-anchor='middle'>${b}</text></svg>`;
+async function qzHtmlParas(html,o){
+  // 把題目 HTML 拆成段落：文字（粗體）＋圖片（五線譜、指法…）
+  const D=window.docx,root=document.createElement('div');root.innerHTML=html||'';
+  const paras=[];let runs=[];
+  const flush=()=>{if(runs.length){paras.push(new D.Paragraph({children:runs,spacing:{after:60},...(o.indent?{indent:{left:o.indent}}:{})}));runs=[];}};
+  const walk=async(n,bold)=>{
+    for(const c of [...n.childNodes]){
+      if(c.nodeType===3){const t=c.textContent.replace(/[ \t\n\r]+/g,' ');if(t.trim()||t===' ')runs.push(new D.TextRun({text:t,bold,size:o.size||26}));continue;}
+      if(c.nodeType!==1)continue;
+      const tg=c.tagName.toLowerCase();
+      if(tg==='br'){flush();continue;}
+      if(tg==='svg'){const big=!!(c.closest&&c.closest('.thq'))||o.big;const fg=c.classList&&c.classList.contains('thfg');const pic=await qzSvgPng(c.outerHTML,(big?(o.bigH||120):(o.imgH||70))*(fg?1.5:1));if(pic){if(big)flush();runs.push(new D.ImageRun({type:'png',data:pic.data,transformation:{width:pic.w,height:pic.h}}));if(big)flush();}continue;}
+      if(c.classList&&c.classList.contains('ts68')){const is=[...c.querySelectorAll('i')].map(x=>x.textContent);const pic=await qzSvgPng(qzTsSvg(is[0]||'',is[1]||''),(o.size||26)*1.1);if(pic)runs.push(new D.ImageRun({type:'png',data:pic.data,transformation:{width:pic.w,height:pic.h}}));continue;}
+      if(tg==='img'){continue;}
+      const blk=/^(div|p|h\d|li|table|tr)$/.test(tg);
+      if(blk)flush();
+      await walk(c,bold||tg==='b'||tg==='strong');
+      if(blk)flush();
+    }
+  };
+  await walk(root,false);flush();
+  return paras;
+}
+async function qzWord(c,CN){
+  const tip=document.createElement('div');tip.className='toast';tip.textContent='📄 正在製作 Word 檔…';tip.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#333;color:#fff;padding:8px 16px;border-radius:10px;z-index:99999';document.body.appendChild(tip);
+  try{
+    const D=await loadDocx(),Q=qzMakeQuestions(c),L='ABCD',body=[],key=[];
+    const FONT={ascii:'Times New Roman',hAnsi:'Times New Roman',eastAsia:'微軟正黑體'};
+    body.push(new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{after:120},children:[new D.TextRun({text:unTs68(c.name||'學習單'),bold:true,size:36})]}));
+    body.push(new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{after:240},children:[new D.TextRun({text:`班級：${CN||'＿＿＿＿'}　　座號：＿＿＿　　姓名：＿＿＿＿＿＿　　得分：＿＿＿＿`,size:24})]}));
+    for(let k=0;k<Q.length;k++){
+      const q=Q[k];
+      const pr=await qzHtmlParas(q.prompt,{size:26,bigH:110});
+      // 題號放在第一段前面
+      body.push(new D.Paragraph({keepNext:true,spacing:{before:200,after:60},children:[new D.TextRun({text:`${k+1}. `,bold:true,size:26}),new D.TextRun({text:`（${unTs68(String(q.title||'').replace(/<[^>]+>/g,''))}）`,size:20,color:'777777'})]}));
+      pr.forEach(p=>body.push(p));
+      if(q.svg)(await qzHtmlParas(q.svg,{big:true,bigH:110})).forEach(p=>body.push(p));
+      const hasImg=q.options.some(o=>/<svg/.test(o.html));
+      if(hasImg){
+        const cells=[];for(let j=0;j<q.options.length;j++){const ps=await qzHtmlParas(`(${L[j]}) `+q.options[j].html,{imgH:72,size:24});cells.push(ps.length?ps:[new D.Paragraph('')]);}
+        const NB={style:D.BorderStyle.NONE,size:0,color:'FFFFFF'},nb={top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB};
+        const rows=[];for(let j=0;j<cells.length;j+=2)rows.push(new D.TableRow({children:[0,1].map(t=>new D.TableCell({width:{size:4680,type:D.WidthType.DXA},borders:nb,children:cells[j+t]||[new D.Paragraph('')]}))}));
+        body.push(new D.Table({width:{size:9360,type:D.WidthType.DXA},columnWidths:[4680,4680],borders:nb,rows}));
+      }else{
+        const txt=q.options.map((o,j)=>({j,t:o.html}));
+        const short=txt.every(x=>x.t.replace(/<[^>]+>/g,'').length<=10);
+        if(short){// 短選項：同一行
+          const line=await qzHtmlParas(txt.map(x=>`(${L[x.j]}) ${x.t}`).join('　　'),{size:24,indent:360});line.forEach(p=>body.push(p));
+        }else for(const x of txt)(await qzHtmlParas(`(${L[x.j]}) ${x.t}`,{size:24,indent:360})).forEach(p=>body.push(p));
+      }
+      const ai=q.options.findIndex(o=>o.ok);key.push({k,a:L[ai],e:q.explain||''});
+    }
+    // 解答
+    body.push(new D.Paragraph({children:[new D.PageBreak()]}));
+    body.push(new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{after:200},children:[new D.TextRun({text:`${unTs68(c.name||'學習單')}・解答`,bold:true,size:32})]}));
+    body.push(new D.Paragraph({spacing:{after:200},children:[new D.TextRun({text:key.map(x=>`${x.k+1}.(${x.a})`).join('　'),bold:true,size:26})]}));
+    for(const x of key){const ps=await qzHtmlParas(`<b>${x.k+1}. (${x.a})</b> `+x.e,{size:22,imgH:50,bigH:60});ps.forEach(p=>body.push(p));}
+    const doc=new D.Document({styles:{default:{document:{run:{font:FONT,size:24}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1000,bottom:1000,left:1100,right:1100}}},children:body}]});
+    const blob=await D.Packer.toBlob(doc);
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${unTs68(c.name||'學習單').replace(/[\\/:*?"<>|]/g,'_')}_題目.docx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+  }catch(e){console.error(e);modal({title:'Word 檔製作失敗',html:'請確認網路連線後再試一次。<br><small>'+esc(String(e&&e.message||e))+'</small>'});}
+  finally{tip.remove();}
+}
 function loadExcelJS(){if(window.ExcelJS)return Promise.resolve(window.ExcelJS);if(!EXCELJS_P)EXCELJS_P=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';sc.onload=()=>res(window.ExcelJS);sc.onerror=()=>{EXCELJS_P=null;rej(new Error('load'));};document.head.appendChild(sc);});return EXCELJS_P;}
 const qzPlain=h=>{const d=document.createElement('div');d.innerHTML=unTs68(h).replace(/<br\s*\/?>/gi,' ').replace(/<svg[\s\S]*?<\/svg>/gi,'');return d.textContent.replace(/\s+/g,' ').trim();};
 async function qzXlsx(c,rows,CN,cr,ct){
@@ -2551,7 +2635,7 @@ async function showQuizMgr(W,CN,dba){
     const qn=c.n,cr=Array(qn).fill(0),ct=Array(qn).fill(0);
     rows.forEach(x=>{const f=qzFirst(x.r)||(x.g&&!x.g.k?x.g:null);if(f&&f.okl)String(f.okl).split('').forEach((v,i)=>{if(i<qn){ct[i]++;if(v==='1')cr[i]++;}});});
     box.innerHTML=`<div class="whead"><b>📊 ${esc(c.name)}</b><span class="wcode">${esc(CN)}</span><span style="flex:1"></span>
-        <button class="btn" id="pvB">👀 看題目和答案</button><button class="btn" id="qrB">📱 QR Code</button><button class="btn" id="csvB">📥 下載成績（Excel）</button><button class="btn" id="bkB">◀ 回測驗列表</button></div>
+        <button class="btn" id="pvB">👀 看題目和答案</button><button class="btn" id="wdB">📄 題目 Word 檔</button><button class="btn" id="qrB">📱 QR Code</button><button class="btn" id="csvB">📥 下載成績（Excel）</button><button class="btn" id="bkB">◀ 回測驗列表</button></div>
       <div class="qzsum"><span>已交卷 <b>${rows.length}</b> 人</span><span>平均 <b>${avg}</b> 分</span>${avgD!=null?`<span>平均花費 <b>${qzDur(avgD)}</b></span>`:''}<span>${ts68(thLabel(c))}・${qn} 題・${LV_NAME[c.level]}・${QZ_FB[c.fb]}・${QZ_RT[c.retake]}</span><span class="qzst ${c.open?'on':''}">${c.open?'🟢 開放作答中':'⚪ 已關閉'}</span></div>
       <div class="qztimer">${c.endAt?`<span>⏱ 剩下</span><b class="qzclk big" data-end="${c.endAt}"></b><button class="btn" data-add="1">＋1 分鐘</button><button class="btn" data-add="5">＋5 分鐘</button><button class="btn" id="tmBig">📺 投影大倒數</button><button class="btn" id="tmStop">⏹ 停止計時</button><span class="wtip">時間到會自動幫還在作答的學生交卷；之後要重考的學生不受影響。</span>`:`<span>⏱ 開始計時：</span>${[5,10,15,20,30].map(m=>`<button class="btn" data-tm="${m}">${m} 分鐘</button>`).join('')}<span class="wtip">按下後，每位學生的平板會同步顯示剩下的時間。</span>`}</div>
       <div class="qzqrate"><b>各題答對率<br><small>（第一次作答）</small></b>${cr.map((v,i)=>{const p=ct[i]?Math.round(v/ct[i]*100):0;return `<span class="${ct[i]&&p<50?'low':''}" title="第${i+1}題">第${i+1}題<br><b>${ct[i]?p+'%':'—'}</b></span>`;}).join('')}</div>
@@ -2566,11 +2650,12 @@ async function showQuizMgr(W,CN,dba){
     {const bg=box.querySelector('#tmBig');if(bg)bg.onclick=()=>{const o=document.createElement('div');o.className='ov qzbigov';o.innerHTML=`<div class="qzbig"><div class="qzbt">📝 ${esc(c.name)}</div><div id="qzBigClk" data-end="${c.endAt}">—</div><div class="qzbt sm">${esc(CN)}・剩下的作答時間</div><button class="btn" id="qzBigX">關閉</button></div>`;document.body.appendChild(o);o.querySelector('#qzBigX').onclick=()=>o.remove();};}
     {const bc=document.querySelector('#qzBigClk');if(bc)bc.dataset.end=c.endAt||0;}
     box.querySelector('#qrB').onclick=()=>showQr(view);
+    box.querySelector('#wdB').onclick=()=>qzWord(c,CN);
     box.querySelector('#pvB').onclick=()=>{const Q=qzMakeQuestions(c),L='ABCD';const ov=document.createElement('div');ov.className='ov';
       ov.innerHTML=`<div class="md setup duelmd" style="max-height:94vh;overflow:auto"><h1>👀 ${esc(c.name)}・題目和答案</h1><p class="wtip">這是題目的原始順序（和「各題答對率」的題號一致）；學生畫面上的題目和選項順序會打亂。</p>
         ${Q.map((q,k)=>{const p=ct[k]?Math.round(cr[k]/ct[k]*100)+'%':'—';return `<div class="qzrv"><div class="qzt">第 ${k+1} 題・${q.title}・答對率 ${p}</div><div class="prompt">${q.prompt}</div>${q.svg?`<div class="svgwrap">${q.svg}</div>`:''}<div class="opts${q.one?' one':''}">${q.options.map((o,j)=>`<div class="opt${o.ok?' ok':''}"><span class="lt">${L[j]}</span><span style="flex:1">${o.html}</span></div>`).join('')}</div><div class="qzexp">${q.explain||''}</div></div>`;}).join('')}
-        <div class="btns"><button class="btn primary" id="pvX">關閉</button></div></div>`;
-      document.body.appendChild(ov);ov.querySelector('#pvX').onclick=()=>ov.remove();};
+        <div class="btns"><button class="btn" id="pvW">📄 下載 Word 檔</button><button class="btn primary" id="pvX">關閉</button></div></div>`;
+      document.body.appendChild(ov);ov.querySelector('#pvX').onclick=()=>ov.remove();ov.querySelector('#pvW').onclick=()=>qzWord(c,CN);};
     box.querySelectorAll('[data-allow]').forEach(b=>b.onclick=()=>dba.set(`rooms/${W}/quizzes/${view}/res/${b.dataset.allow}/allow`,true));
     box.querySelectorAll('[data-noallow]').forEach(b=>b.onclick=()=>dba.set(`rooms/${W}/quizzes/${view}/res/${b.dataset.noallow}/allow`,false));
     box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const v=await modal({manual:true,title:`刪除 ${b.dataset.rm} 號的成績？`,html:'刪除後這位學生可以重新作答。',buttons:[{label:'取消',v:0},{label:'刪除',v:1,cls:'primary'}]});if(v)dba.remove(`rooms/${W}/quizzes/${view}/res/${b.dataset.rm}`);});
