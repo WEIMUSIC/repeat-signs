@@ -442,7 +442,7 @@ const r68Beat=v=>v===.5?'半拍':`${v} 拍`;
 function r68Svg(units,o={}){
   const ts=o.ts!==false,bar=o.bar!==false,W={e:30,s:22,q:34,qd:42,h:48,hd:64},Y=46,TOP=14;
   let x=ts?40:12,body='';
-  const head=(cx,open)=>`<ellipse cx='${cx}' cy='${Y}' rx='7.5' ry='5.5' transform='rotate(-20 ${cx} ${Y})' fill='${open?'#fff':'#222'}' stroke='#222' stroke-width='2.2'/>`;
+  const head=(cx,open)=>`<ellipse cx='${cx}' cy='${Y}' rx='7.5' ry='5.5' transform='rotate(-20 ${cx} ${Y})' fill='${open?'none':'#222'}' stroke='#222' stroke-width='2.2'/>`;
   const stem=cx=>`<line x1='${cx+6.5}' y1='${Y-2}' x2='${cx+6.5}' y2='${TOP}' stroke='#222' stroke-width='2.2'/>`;
   const dot=cx=>`<circle cx='${cx+15}' cy='${Y-1}' r='2.8' fill='#222'/>`;
   const flag=(cx,n)=>{let f='';for(let i=0;i<n;i++)f+=`<path d='M${cx+6.5} ${TOP+i*8} q10 8 9 20 q-1 -9 -9 -13' fill='#222'/>`;return f;};
@@ -656,7 +656,7 @@ function thStaff(list,o={}){
     for(let s=0;s>=n.s;s-=2)b+=`<line x1='${cx-13}' x2='${cx+13}' y1='${yOf(s)}' y2='${yOf(s)}' stroke='#222' stroke-width='1.6'/>`;
     for(let s=12;s<=n.s;s+=2)b+=`<line x1='${cx-13}' x2='${cx+13}' y1='${yOf(s)}' y2='${yOf(s)}' stroke='#222' stroke-width='1.6'/>`;
     const open=n.dur==='w'||n.dur==='h';
-    b+=`<ellipse cx='${cx}' cy='${y}' rx='${n.dur==='w'?8.4:7.2}' ry='5.4' transform='rotate(${n.dur==='w'?-10:-22} ${cx} ${y})' fill='${open?'#fff':'#222'}' stroke='#222' stroke-width='${open?2.6:1.5}'/>`;
+    b+=`<ellipse cx='${cx}' cy='${y}' rx='${n.dur==='w'?8.4:7.2}' ry='5.4' transform='rotate(${n.dur==='w'?-10:-22} ${cx} ${y})' fill='${open?'none':'#222'}' stroke='#222' stroke-width='${open?2.6:1.5}'/>`;
     if(n.dur!=='w'){const up=n.s<6;b+=up?`<line x1='${cx+6.3}' x2='${cx+6.3}' y1='${y-1}' y2='${y-34}' stroke='#222' stroke-width='1.8'/>`:`<line x1='${cx-6.3}' x2='${cx-6.3}' y1='${y+1}' y2='${y+34}' stroke='#222' stroke-width='1.8'/>`;}
     if(n.label)b+=`<text x='${cx}' y='${Y0+38}' text-anchor='middle' font-size='12' font-weight='700' fill='#334'>${n.label}</text>`;
   });
@@ -674,7 +674,7 @@ function thNR(k,o={}){
   const G=10,Y0=60,cx=40,W=o.w||80;
   let b='';for(let i=0;i<5;i++)b+=`<line x1='4' x2='${W-4}' y1='${Y0-i*G}' y2='${Y0-i*G}' stroke='#888' stroke-width='1.2'/>`;
   const y=Y0-2*G+5; // 音符放在第二間（A）
-  const head=(open,w)=>`<ellipse cx='${cx}' cy='${y}' rx='${w?7.6:6.6}' ry='5' transform='rotate(${w?-10:-22} ${cx} ${y})' fill='${open?'#fff':'#222'}' stroke='#222' stroke-width='${open?2.4:1.4}'/>`;
+  const head=(open,w)=>`<ellipse cx='${cx}' cy='${y}' rx='${w?7.6:6.6}' ry='5' transform='rotate(${w?-10:-22} ${cx} ${y})' fill='${open?'none':'#222'}' stroke='#222' stroke-width='${open?2.4:1.4}'/>`;
   const stem=`<line x1='${cx+5.8}' x2='${cx+5.8}' y1='${y-1}' y2='${y-33}' stroke='#222' stroke-width='1.8'/>`;
   const flag=i=>`<path d='M${cx+5.8} ${y-33+i*8}c1 6 11 8 9 19c-.3-6-4-9-9-11z' fill='#222'/>`;
   const dot=`<circle cx='${cx+14}' cy='${y-1}' r='2.6' fill='#222'/>`;
