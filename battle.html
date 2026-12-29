@@ -294,7 +294,7 @@ let S=null,ROOM=null,FB_CFG,FB_CODE=null,IS_REMOTE=false,GROUP_K,lastState=null,
 let PRIV=null,privSub=null,privOff=null,GROUP_S=0,pendTeam=null,lastSig='',lastSig0='',shownSeq=null,remoteSeq=null,remoteSel=-1,remoteQid=null,pickPending=false;
 
 </script>
-<script src="bank.js?v=20261229b"></script>
+<script src="bank.js?v=20261229c"></script>
 <script>
 /* ---------- 題庫：6/8 拍（老師提供） ---------- */
 const BANK68=[
@@ -981,7 +981,7 @@ function showSetup(){
   const drawEnd=()=>{q('#sEndBox').innerHTML=q('#sEnd').value==='time'?`<label>遊戲時間</label>${sel('sMin',[3,5,10],[3,5,10].includes(+p.min)?p.min:10,x=>x+' 分鐘')}`:`<label>題數</label>${sel('sRounds',[5,8,10,12,15,20],p.rounds,x=>x+' 題')}`;};
   const drawMode=()=>{const b=q('#sMode').value==='brawl';ov.querySelectorAll('.onlyB').forEach(e=>e.style.display=b?'':'none');ov.querySelectorAll('.onlyC').forEach(e=>e.style.display=b?'none':'');if(b&&q('#sEnd').value!=='time'){q('#sEnd').value='time';drawEnd();}};
   const OPW_OPTS=['general','magic','turandot','general,magic','magic,turandot','general,magic,turandot'];
-  const THW_OPTS=['sol','nr','rec','sol,nr','sol,rec','nr,rec','sol,nr,rec'];const THR=thLoadR();
+  const THW_OPTS=['sol','nr','rec','ts','sol,nr','sol,rec','nr,rec','nr,ts','sol,nr,rec','sol,nr,rec,ts'];const THR=thLoadR();
   const drawSub=()=>{const t=q('#sTopic').value,tt=String(p.themes||'').split(','),has=k=>t===k||(t==='multi'&&tt.includes(k)),keepW=q('#sThw')?q('#sThw').value:(p.thWork||'sol');let h='';
     if(has('opera'))h+=`<label>歌劇內容</label>${sel('sOpw',OPW_OPTS,p.opWork||'general',x=>x.includes(',')?'混合：'+x.split(',').map(k=>k==='general'?'歌劇小知識':k==='magic'?'魔笛':'杜蘭朵').join('＋'):opWorkName1(x))}`;
     if(has('mus'))h+=`<label>音樂家</label>${sel('sMw',MW_WHO.filter(w=>!w.lock).map(w=>w.k),p.musWho||'puccini',mwName)}`;
